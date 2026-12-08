@@ -48,4 +48,6 @@ git push origin main:gh-pages      # gh-pages 브랜치를 푸시하면 Pages가
 ./deploy.sh "허브에 ○○ 앱 추가"
 ```
 
-`main`과 `gh-pages` 두 브랜치에 밀고, 1~2분 뒤 주소에 반영됩니다.
+지금은 `gh-pages` 브랜치로만 밀립니다(같은 저장소의 `main`은 경품 데이터용이라 그대로 둡니다).
+`moaon-apps` 저장소로 옮긴 뒤에는 `PUSH_MAIN=1 ./deploy.sh "..."`로 `main`도 함께 밀면 됩니다.
+1~2분 뒤 주소에 반영됩니다.
