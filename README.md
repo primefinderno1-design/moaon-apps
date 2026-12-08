@@ -2,24 +2,18 @@
 
 앱 설치 없이 토스에서 바로 여는 미니앱을 한곳에 모은 허브 페이지입니다.
 
-- 공개 주소: https://primefinderno1-design.github.io/today-giveaway-data/
+- 공개 주소: https://primefinderno1-design.github.io/moaon-apps/
 - 파일: `index.html` 한 장 + `icons/` (webp 4장). 외부 폰트·스크립트·트래커 없음.
 
-## 지금 올라간 곳
+## 배포 구조
 
-`primefinderno1-design/moaon-apps` 저장소를 만들 수 있는 권한이 없어, 같은 계정의 공개
-저장소 `today-giveaway-data`의 **`gh-pages` 브랜치**로 배포했습니다. `main`(경품 데이터
-`events.json`·`announcements.json`)은 건드리지 않습니다.
-
-`moaon-apps` 저장소가 생기면 아래처럼 옮기면 됩니다.
-
-```bash
-git remote set-url origin https://github.com/primefinderno1-design/moaon-apps.git
-git push -u origin main
-git push origin main:gh-pages      # gh-pages 브랜치를 푸시하면 Pages가 자동으로 켜집니다
-```
-
-그 뒤 `today-giveaway-data`의 `gh-pages` 브랜치는 지우면 됩니다.
+- 이 저장소(`primefinderno1-design/moaon-apps`)의 **`main` 브랜치**를 그대로 올립니다.
+  GitHub Pages 설정은 `Deploy from a branch` → `main` / `/ (root)`.
+- 경품 데이터(`events.json`·`announcements.json`)는 별도 저장소
+  `primefinderno1-design/today-giveaway-data`의 `main`에 있고, 앱은
+  `raw.githubusercontent.com/.../main/events.json` 을 읽습니다. 이 저장소와는 무관합니다.
+- 예전에 임시로 쓰던 `today-giveaway-data`의 `gh-pages` 브랜치는 2026-12-09에 정리했습니다.
+  그 저장소의 Pages는 `main` / root로 돌려 두어 `events.json` 폴백 주소가 살아 있습니다.
 
 ## 새 미니앱 추가하기
 
@@ -48,6 +42,5 @@ git push origin main:gh-pages      # gh-pages 브랜치를 푸시하면 Pages가
 ./deploy.sh "허브에 ○○ 앱 추가"
 ```
 
-지금은 `gh-pages` 브랜치로만 밀립니다(같은 저장소의 `main`은 경품 데이터용이라 그대로 둡니다).
-`moaon-apps` 저장소로 옮긴 뒤에는 `PUSH_MAIN=1 ./deploy.sh "..."`로 `main`도 함께 밀면 됩니다.
-1~2분 뒤 주소에 반영됩니다.
+`main`으로 푸시하면 Pages가 자동으로 다시 올립니다. 1~2분 뒤
+https://primefinderno1-design.github.io/moaon-apps/ 에 반영됩니다.
