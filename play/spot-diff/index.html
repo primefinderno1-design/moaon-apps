@@ -188,55 +188,95 @@
   /* ── 플레이 ───────────────────────────── */
   #play{display:flex;flex-direction:column;height:100dvh;color:#EAF3FB}
   .phud{display:flex;align-items:center;gap:6px;flex:none;
-    padding:calc(7px + env(safe-area-inset-top)) 10px 5px}
-  .rbtn{flex:none;width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    padding:calc(6px + env(safe-area-inset-top)) 7px 4px}
+  .rbtn{flex:none;width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;
     background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.22);color:#EAF3FB;
     box-shadow:0 2.5px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.2)}
   .rbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
   .rbtn svg{width:17px;height:17px;fill:currentColor}
-  .stchip{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:5px;height:36px;padding:0 8px;
+  .stchip{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:5px;height:40px;padding:0 9px;
     border-radius:12px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);
     box-shadow:0 2.5px 0 rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.16);text-align:left}
-  .stchip b{font-family:var(--round);font-weight:400;font-size:13px;line-height:1;color:var(--gold);flex:none}
-  .stchip span{font-family:var(--round);font-size:13px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .stchip b{font-family:var(--round);font-weight:400;font-size:14px;line-height:1;color:var(--gold);flex:none}
+  .stchip span{font-family:var(--round);font-size:14px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .stchip .lv{flex:none;font-family:var(--body);font-size:8.5px;font-weight:800;line-height:1;padding:3px 5px;border-radius:5px;
     color:#8BE0B6;background:rgba(10,32,22,.85);border:1px solid rgba(92,216,155,.45)}
   .stchip .lv.mid{color:#FFD79A;background:rgba(38,26,8,.85);border-color:rgba(255,199,90,.45)}
   .stchip .lv.hard{color:#FFB9C6;background:rgba(40,10,20,.85);border-color:rgba(255,90,120,.5)}
   .stchip svg{width:10px;height:10px;fill:rgba(255,255,255,.6);flex:none;margin-left:auto}
-  .hudstat{flex:none;display:flex;align-items:center;gap:3px;height:36px;padding:0 7px 0 4px;border-radius:12px;
+  .hudstat{flex:none;display:flex;align-items:center;gap:3px;height:40px;padding:0 8px 0 5px;border-radius:13px;
     background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);
     box-shadow:0 2.5px 0 rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.16)}
-  .hudstat img{width:20px;height:20px}
-  .hudstat b{font-family:var(--round);font-weight:400;font-size:13px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+  .hudstat img{width:22px;height:22px}
+  .hudstat b{font-family:var(--round);font-weight:400;font-size:14.5px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
   .timer.hot b{color:#FFD34E}
 
-  .board{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:8px;padding:2px 10px 24px}
-  .tip{position:absolute;left:0;right:0;bottom:5px;font-size:10.5px;font-weight:600;color:rgba(255,255,255,.42);
-    letter-spacing:.01em;text-align:center}
-  .frame{position:relative;width:100%;max-width:460px;padding:7px;border-radius:20px;
+  /* 사진이 화면 가로를 꽉 채운다: 좌우 2px + 프레임 테두리·패딩 2px = 360 화면에서 사진 폭 348px */
+  .board{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:flex-start;gap:0;padding:4px 2px 0}
+  .tip{font-size:10.5px;font-weight:600;color:rgba(255,255,255,.46);letter-spacing:.01em;text-align:center;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .tip b{font-weight:700;color:rgba(255,255,255,.66)}
+  .frame{position:relative;width:min(100%,var(--fw,100%));max-width:520px;padding:2px;border-radius:14px;flex:none;touch-action:none;
     background:linear-gradient(180deg,#FFF8E8 0%,#F6E3BE 55%,#E8CE9C 100%);
-    border:3px solid #102A44;
-    box-shadow:0 8px 0 -2px rgba(6,24,40,.75), 0 22px 34px -16px rgba(0,0,0,.85),
+    border:2px solid #102A44;
+    box-shadow:0 5px 0 -2px rgba(6,24,40,.72), 0 16px 28px -16px rgba(0,0,0,.85),
       inset 0 2px 0 rgba(255,255,255,.85), inset 0 -3px 6px rgba(150,110,40,.28)}
-  .panel{position:relative;width:100%;aspect-ratio:16/10;border-radius:12px;overflow:hidden;
-    background:#06080C;border:2px solid rgba(16,42,68,.55);touch-action:manipulation}
+  .panel{position:relative;width:100%;aspect-ratio:16/10;border-radius:10px;overflow:hidden;
+    background:#06080C;border:0;box-shadow:inset 0 0 0 1.5px rgba(16,42,68,.55);
+    touch-action:none;-webkit-user-select:none;user-select:none}
+  /* 확대 레이어 — 사진·정답 캔버스가 같이 움직인다 */
+  .panel .pz{position:absolute;inset:0;transform-origin:0 0;will-change:transform;backface-visibility:hidden}
+  .panel .pz.anim{transition:transform .26s cubic-bezier(.22,.9,.28,1)}
   .panel canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   .panel img.art{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;
     -webkit-user-drag:none;user-select:none;pointer-events:none}
-  .panel .tag{position:absolute;left:7px;top:7px;font-family:var(--round);font-size:8px;letter-spacing:.1em;
-    color:#FFF6DC;background:rgba(9,26,44,.72);border:1.5px solid rgba(255,255,255,.28);border-radius:6px;
-    padding:3px 5px;pointer-events:none}
-  .seam{height:6px;margin:5px 2px;border-radius:99px;
+  .panel .tag{position:absolute;left:6px;top:6px;font-family:var(--round);font-size:7.5px;letter-spacing:.1em;
+    color:#FFF6DC;background:rgba(9,26,44,.68);border:1.2px solid rgba(255,255,255,.26);border-radius:5px;
+    padding:2.5px 4px;pointer-events:none;z-index:2}
+  /* 사진 아래 정보 바 — 확대 버튼 + 안내 */
+  .pfoot{display:flex;align-items:center;gap:8px;width:100%;max-width:520px;
+    margin-top:6px;padding:0 2px 6px}
+  .zbtn{flex:none;display:flex;align-items:center;gap:5px;height:38px;padding:0 15px 0 10px;border-radius:99px;
+    white-space:nowrap;
+    color:#FFF2CE;background:linear-gradient(180deg,#61839F 0%,#3A5C7B 48%,#2A4762 100%);
+    border:2px solid #0C2338;font-family:var(--round);font-size:12.5px;line-height:1;
+    box-shadow:0 3px 0 #0A1D2F, inset 0 2px 0 rgba(255,255,255,.3)}
+  .zbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0A1D2F}
+  .zbtn img{width:17px;height:17px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+  /* 작은 글자는 게임 폰트 획이 뭉개져서 본문 폰트로 */
+  .zbtn span{white-space:nowrap;font-family:var(--body);font-weight:800;font-size:12px;letter-spacing:-.01em}
+  .zbtn.on{color:#3D2400;background:linear-gradient(180deg,#FFE08A 0%,#FFC23C 42%,#F09A05 100%);
+    border-color:#7B4A05;box-shadow:0 3px 0 #7B4A05, inset 0 2px 0 rgba(255,255,255,.7)}
+  .pfoot .tip{flex:1 1 auto;min-width:0;text-align:left;line-height:1.32;font-size:10.5px;white-space:normal}
+  /* 남는 아래 공간을 채우는 탐정 강아지 (광고 배너가 있으면 숨김) */
+  .peek{display:none;position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:96px;z-index:1;
+    opacity:.96;pointer-events:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5));
+    animation:peekBob 3.8s ease-in-out infinite}
+  @keyframes peekBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
+  .board.roomy .peek{display:block}
+  body.has-ad .peek{display:none}
+  .board.tight .pfoot,.board.tight .peek{display:none}
+  @media (min-aspect-ratio:1/1){.peek{display:none}}
+  .seam{height:5px;margin:3px 1px;border-radius:99px;flex:none;
     background:linear-gradient(180deg,rgba(120,86,30,.28),rgba(255,255,255,.5),rgba(120,86,30,.28))}
+  /* 확대 중 우측 상단 '1x 초기화' 칩 */
+  .zchip{position:absolute;right:5px;top:8px;z-index:6;display:flex;align-items:center;gap:4px;
+    padding:5px 8px 5.5px;border-radius:99px;color:#FFF2CE;
+    background:rgba(9,26,44,.86);border:1.5px solid rgba(255,255,255,.34);
+    font-family:var(--round);font-size:10.5px;line-height:1;
+    box-shadow:0 2px 0 rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.16)}
+  .zchip:active{transform:translateY(1px)}
+  .zchip b{font-family:var(--round);font-weight:400;color:#FFD34E;font-size:11px}
+  .zchip span{font-family:var(--body);font-weight:700;font-size:10px}
+  .zchip svg{width:11px;height:11px;fill:currentColor;opacity:.85}
   .panel.shake{animation:shake .34s cubic-bezier(.36,.07,.19,.97)}
   @keyframes shake{10%,90%{transform:translateX(-2px)}25%,75%{transform:translateX(3px)}
     45%,55%{transform:translateX(-4px)}65%{transform:translateX(2px)}}
 
   /* 찾은 개수 별 핍 */
-  .pips{display:flex;align-items:center;justify-content:center;gap:5px;flex:none;height:24px}
-  .pips .pip{width:19px;height:19px;background:url('assets/ico_star.webp') no-repeat center/contain;
+  .pips{display:flex;align-items:center;justify-content:center;gap:6px;flex:none;height:26px;margin-top:8px}
+  .pips .pip{width:20px;height:20px;background:url('assets/ico_star.webp') no-repeat center/contain;
     filter:grayscale(1) brightness(.55);opacity:.5;transition:filter .22s,opacity .22s,transform .28s}
   .pips .pip.on{filter:none;opacity:1;transform:scale(1.14);animation:pipPop .38s cubic-bezier(.2,1.5,.4,1)}
   @keyframes pipPop{0%{transform:scale(.4)}60%{transform:scale(1.4)}100%{transform:scale(1.14)}}
@@ -247,15 +287,15 @@
   /* 하단 버튼 (두툼한 3D) */
   .dock{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px calc(9px + env(safe-area-inset-bottom))}
   .dbtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    height:54px;border-radius:16px;color:#EAF3FB;
+    height:58px;border-radius:17px;color:#EAF3FB;
     background:linear-gradient(180deg,#61839F 0%,#3A5C7B 48%,#2A4762 100%);
     border:2.5px solid #0C2338;
     box-shadow:0 4px 0 #0A1D2F, 0 10px 16px -10px rgba(0,0,0,.9), inset 0 2px 0 rgba(255,255,255,.34)}
   .dbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0A1D2F, inset 0 2px 0 rgba(255,255,255,.28)}
-  .dbtn svg{width:19px;height:19px;fill:currentColor;opacity:.92}
-  .dbtn span.t{font-family:var(--round);font-size:10.5px;line-height:1;letter-spacing:.01em;opacity:.96}
+  .dbtn svg{width:20px;height:20px;fill:currentColor;opacity:.92}
+  .dbtn span.t{font-family:var(--round);font-size:11px;line-height:1;letter-spacing:.01em;opacity:.96}
   .dbtn.small{flex:0 0 76px}
-  .dbtn.gold{flex:1 1 auto;flex-direction:row;gap:7px;color:#3D2400;height:56px;
+  .dbtn.gold{flex:1 1 auto;flex-direction:row;gap:7px;color:#3D2400;height:60px;
     background:linear-gradient(180deg,#FFE08A 0%,#FFC23C 42%,#F09A05 100%);
     border-color:#7B4A05;
     box-shadow:0 4px 0 #7B4A05, 0 12px 18px -10px rgba(120,70,0,.8), inset 0 2px 0 rgba(255,255,255,.72), inset 0 -4px 7px rgba(150,80,0,.25)}
@@ -510,17 +550,26 @@
   <div class="board">
     <div class="frame">
       <div class="panel" id="paneA" data-pane="a">
-        <img class="art" alt=""><canvas class="mark"></canvas>
+        <div class="pz"><img class="art" alt=""><canvas class="mark"></canvas></div>
         <span class="tag">ORIGINAL</span>
       </div>
       <div class="seam"></div>
       <div class="panel" id="paneB" data-pane="b">
-        <img class="art" alt=""><canvas class="mark"></canvas>
+        <div class="pz"><img class="art" alt=""><canvas class="mark"></canvas></div>
         <span class="tag">DIFFERENT</span>
       </div>
     </div>
+    <button id="zoomChip" class="zchip" hidden aria-label="확대 초기화">
+      <svg viewBox="0 0 24 24"><use href="#ic-reset"/></svg><b id="zoomVal">1x</b><span>초기화</span>
+    </button>
     <div class="pips" id="dots"></div>
-    <div class="tip">위·아래 사진 어디서든 눌러도 찾아져요</div>
+    <div class="pfoot">
+      <button id="zoomBtn" class="zbtn" aria-label="사진 확대">
+        <img src="assets/ico_magnify.webp" alt=""><span id="zoomBtnTxt">확대</span>
+      </button>
+      <div class="tip">위·아래 사진, 어디든 눌러 찾기<br>두 손가락·더블탭으로도 확대</div>
+    </div>
+    <img class="peek" src="assets/mascot.webp" alt="" aria-hidden="true">
   </div>
 
   <footer class="dock">
@@ -596,6 +645,7 @@
     <div class="steps">
       <div class="step"><img src="assets/ico_magnify.webp" alt=""><div class="sx"><b>위아래 사진을 비교</b><small>같은 사진 두 장이에요. 한 곳만 살짝 다릅니다.</small></div></div>
       <div class="step"><img src="assets/ico_map.webp" alt=""><div class="sx"><b>다른 곳을 톡 누르기</b><small>위·아래 어느 사진에서 눌러도 찾아져요. 틀리면 시간 +3초.</small></div></div>
+      <div class="step"><img src="assets/ico_magnify.webp" alt=""><div class="sx"><b>작은 곳은 확대</b><small>사진을 두 손가락으로 벌리거나 두 번 톡 누르면 2배로 커져요. 우측 위 1x 칩을 누르면 원래대로.</small></div></div>
       <div class="step"><img src="assets/ico_star.webp" alt=""><div class="sx"><b>다 찾으면 별</b><small>실수 없이 찾으면 별 3개! 힌트 없이 찾아도 3개예요.</small></div></div>
     </div>
     <div class="actions"><button class="btn" data-close="howSheet">알겠어요</button></div>
@@ -1297,7 +1347,12 @@
 
   /* ── 캔버스(정답 표시) ───────────────────────── */
   function ctxFor(cv) {
-    var r = cv.getBoundingClientRect();
+    // cv 는 확대 레이어(.pz) 안에 있다 → 변환되지 않는 .panel 의 크기를 쓴다
+    var host = cv;
+    while (host && host !== document.body && !(host.classList && host.classList.contains('panel'))) {
+      host = host.parentNode;
+    }
+    var r = (host && host !== document.body ? host : cv).getBoundingClientRect();
     var dpr = Math.min(window.devicePixelRatio || 1, 3);
     var pw = Math.max(1, Math.round((r.width || 1) * dpr));
     var ph = Math.max(1, Math.round((r.height || 1) * dpr));
@@ -1594,15 +1649,88 @@
     $('hintBtn').classList.remove('cool');
     $('mistakes').textContent = '0';
     buildDots();
+    resetZoom(false);
     showPlay();
     drawer.hidden = true;
     lsSet('sd_last', String(i));
     requestAnimationFrame(function () {
       paintArt();
+      fitBoard();
       kick();
       startTimer();
       paintHome();
     });
+  }
+
+  /* ── 확대 (핀치 줌 · 더블탭 2배) ───────────────── */
+  var ZMAX = 2.5, ZDOUBLE = 2.0;
+  var pzA = paneA.querySelector('.pz'), pzB = paneB.querySelector('.pz');
+  var zChip = $('zoomChip'), zVal = $('zoomVal');
+  var zoom = { s: 1, tx: 0, ty: 0 };
+
+  function paneBox(p) { return p.getBoundingClientRect(); }
+
+  function clampZoom() {
+    var r = paneBox(paneA);
+    var w = r.width || 1, h = r.height || 1;
+    zoom.tx = Math.min(0, Math.max(w * (1 - zoom.s), zoom.tx));
+    zoom.ty = Math.min(0, Math.max(h * (1 - zoom.s), zoom.ty));
+    if (zoom.s <= 1.001) { zoom.s = 1; zoom.tx = 0; zoom.ty = 0; }
+    if (!isFinite(zoom.tx)) zoom.tx = 0;
+    if (!isFinite(zoom.ty)) zoom.ty = 0;
+  }
+
+  function applyZoom(anim) {
+    clampZoom();
+    var tf = 'translate3d(' + zoom.tx.toFixed(2) + 'px,' + zoom.ty.toFixed(2) + 'px,0) scale(' +
+      zoom.s.toFixed(4) + ')';
+    [pzA, pzB].forEach(function (el) {
+      if (!el) return;
+      if (anim) el.classList.add('anim'); else el.classList.remove('anim');
+      el.style.transform = tf;
+    });
+    paintZoomChip();
+  }
+
+  function paintZoomChip() {
+    var on = zoom.s > 1.02;
+    var zBtn = $('zoomBtn'), zTxt = $('zoomBtnTxt');
+    if (zBtn) {
+      zBtn.classList.toggle('on', on);
+      zBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if (zTxt) zTxt.textContent = on ? '원래대로' : '확대';
+    if (!zChip) return;
+    zChip.hidden = !on;
+    if (on && zVal) {
+      var v = Math.round(zoom.s * 10) / 10;
+      zVal.textContent = (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1)) + 'x';
+    }
+  }
+
+  function resetZoom(anim) {
+    zoom.s = 1; zoom.tx = 0; zoom.ty = 0;
+    applyZoom(anim !== false);
+    kick();
+  }
+
+  /* 화면 좌표 → 사진(패널) 안 좌표 */
+  function toPanel(p, cx, cy) {
+    var r = paneBox(p);
+    return {
+      x: (cx - r.left - zoom.tx) / zoom.s,
+      y: (cy - r.top - zoom.ty) / zoom.s,
+      w: r.width || 1, h: r.height || 1
+    };
+  }
+
+  function paneAt(cx, cy) {
+    for (var i = 0; i < 2; i++) {
+      var p = i ? paneB : paneA;
+      var r = paneBox(p);
+      if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) return p;
+    }
+    return null;
   }
 
   /* ── 탭 판정 ─────────────────────────────────── */
@@ -1620,17 +1748,18 @@
     return -1;
   }
 
-  function onTap(ev) {
+  /* 마지막 '빗나간 탭' — 곷 다블탭으로 확대할 때 +3초 실수를 되돌리기 위해 보관 */
+  var lastMiss = null;
+
+  function resolveTap(panel, cx, cy) {
     if (!st.running || st.solved) return;
-    var panel = ev.currentTarget;
-    var r = panel.getBoundingClientRect();
-    var pt = (ev.touches && ev.touches[0]) || ev;
-    var cx = pt.clientX, cy = pt.clientY;
-    var x = (cx - r.left) / r.width * VW;
-    var y = (cy - r.top) / r.height * VH;
+    var q = toPanel(panel, cx, cy);
+    var x = q.x / q.w * VW;
+    var y = q.y / q.h * VH;
     if (x < 0 || y < 0 || x > VW || y > VH) return;
     var hit = pick(x, y);
     if (hit >= 0) {
+      lastMiss = null;
       st.found.push({ i: hit, t: performance.now() });
       popPip(st.found.length - 1);
       updatePips();
@@ -1651,12 +1780,40 @@
       var tEl = $('timerBox');
       tEl.classList.remove('pen'); void tEl.offsetWidth; tEl.classList.add('pen');
       $('timer').classList.remove('pen'); void $('timer').offsetWidth; $('timer').classList.add('pen');
-      st.effects.push({ x: x, y: y, t: performance.now() });
+      var ef = { x: x, y: y, t: performance.now() };
+      st.effects.push(ef);
       sfxWrong();
       if (FX) FX.puff(cx, cy);
       shake();
       kick();
+      lastMiss = { x: cx, y: cy, t: performance.now(), pen: true, ef: ef };
     }
+  }
+
+  /* 다블탭으로 확대할 때, 그 직전에 빗나갔던 탭의 +3초 페널티를 되돌린다 */
+  function undoMiss(rec) {
+    if (!rec || !rec.pen) return;
+    rec.pen = false;
+    st.mistakes = Math.max(0, st.mistakes - 1);
+    st.base = Math.max(0, st.base - 3000);
+    $('mistakes').textContent = String(st.mistakes);
+    paintTimer();
+    st.effects = st.effects.filter(function (e) { return e !== rec.ef; });
+    paintMarks();
+  }
+
+  /* 그 자리를 중심으로 1x ↔ 2x */
+  function toggleZoomAt(cx, cy) {
+    if (zoom.s > 1.05) { resetZoom(true); sfxTap(); return; }
+    var r = paneBox(paneA);
+    var px = Math.min(r.width, Math.max(0, cx - r.left));
+    var py = Math.min(r.height, Math.max(0, cy - r.top));
+    zoom.s = ZDOUBLE;
+    zoom.tx = px - px * ZDOUBLE;
+    zoom.ty = py - py * ZDOUBLE;
+    applyZoom(true);
+    sfxTap();
+    kick();
   }
 
   function shake() {
@@ -1791,13 +1948,130 @@
     });
   }
 
-  /* ── 이벤트 ─────────────────────────────────── */
-  [paneA, paneB].forEach(function (p) {
-    p.addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      onTap(e);
+  /* ── 제스처: 한 손가락 탭=찾기 · 끌기=이동 · 두 손가락=확대 ── */
+  var frameEl = document.querySelector('.frame');
+  var pts = {};
+  var g = null;
+  var pinch = null;
+
+  function ptCount() { return Object.keys(pts).length; }
+  function twoPts() { var k = Object.keys(pts); return [pts[k[0]], pts[k[1]]]; }
+  function midOf(a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+  function distOf(a, b) { return Math.hypot(a.x - b.x, a.y - b.y) || 1; }
+
+  function beginPinch() {
+    var p = twoPts();
+    var m = midOf(p[0], p[1]);
+    var r = paneBox(paneA);
+    pinch = {
+      d0: distOf(p[0], p[1]), s0: zoom.s,
+      cx: ((m.x - r.left) - zoom.tx) / zoom.s,
+      cy: ((m.y - r.top) - zoom.ty) / zoom.s
+    };
+    if (g) g.multi = true;
+    applyZoom(false);
+  }
+
+  function onPointerDown(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    try { frameEl.setPointerCapture(e.pointerId); } catch (err) { }
+    if (ptCount() === 1) {
+      g = {
+        x0: e.clientX, y0: e.clientY, t0: performance.now(),
+        tx0: zoom.tx, ty0: zoom.ty, moved: false, multi: false
+      };
+    } else if (ptCount() === 2) {
+      if (g) g.multi = true;
+      beginPinch();
+    }
+  }
+
+  function onPointerMove(e) {
+    if (!pts[e.pointerId]) return;
+    pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (pinch && ptCount() >= 2) {
+      var p = twoPts();
+      var m = midOf(p[0], p[1]);
+      var r = paneBox(paneA);
+      var s = Math.min(ZMAX, Math.max(1, pinch.s0 * distOf(p[0], p[1]) / pinch.d0));
+      zoom.s = s;
+      zoom.tx = (m.x - r.left) - pinch.cx * s;
+      zoom.ty = (m.y - r.top) - pinch.cy * s;
+      applyZoom(false);
+      return;
+    }
+    if (!g) return;
+    var dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+    if (!g.moved && Math.abs(dx) + Math.abs(dy) > 9) g.moved = true;
+    if (g.moved && zoom.s > 1.01) {
+      zoom.tx = g.tx0 + dx;
+      zoom.ty = g.ty0 + dy;
+      applyZoom(false);
+    }
+  }
+
+  function onPointerUp(e) {
+    if (!pts[e.pointerId]) return;
+    delete pts[e.pointerId];
+    try { frameEl.releasePointerCapture(e.pointerId); } catch (err) { }
+
+    if (pinch) {
+      if (ptCount() >= 2) { beginPinch(); return; }
+      pinch = null;
+      if (zoom.s < 1.06) resetZoom(true); else applyZoom(true);
+      if (ptCount() === 1) {
+        var k = Object.keys(pts)[0], q = pts[k];
+        g = { x0: q.x, y0: q.y, t0: performance.now(), tx0: zoom.tx, ty0: zoom.ty, moved: true, multi: true };
+      } else {
+        g = null;
+      }
+      return;
+    }
+    if (!g) return;
+    var gg = g; g = null;
+    if (gg.multi || gg.moved) return;
+    if (performance.now() - gg.t0 > 700) return;
+    if (Math.abs(e.clientX - gg.x0) + Math.abs(e.clientY - gg.y0) > 9) return;
+    handleTap(e.clientX, e.clientY);
+  }
+
+  function handleTap(cx, cy) {
+    if (!st.running || st.solved) return;
+    var now = performance.now();
+    /* 다블탭 — 바로 앞 탭이 빗나간 탭이면 그 탭은 '찾기'가 아니라 확대 동작이었다고 본다 */
+    if (lastMiss && now - lastMiss.t < 340 && Math.hypot(cx - lastMiss.x, cy - lastMiss.y) < 34) {
+      undoMiss(lastMiss);
+      lastMiss = null;
+      toggleZoomAt(cx, cy);
+      return;
+    }
+    var panel = paneAt(cx, cy);
+    if (!panel) return;
+    resolveTap(panel, cx, cy);
+  }
+
+  if (frameEl) {
+    frameEl.addEventListener('pointerdown', onPointerDown, { passive: true });
+    frameEl.addEventListener('pointermove', onPointerMove, { passive: true });
+    frameEl.addEventListener('pointerup', onPointerUp, { passive: true });
+    frameEl.addEventListener('pointercancel', function (e) {
+      delete pts[e.pointerId];
+      if (ptCount() === 0) {
+        pinch = null; g = null;
+        if (zoom.s < 1.06) resetZoom(true);
+      }
     }, { passive: true });
-  });
+    frameEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+  if (zChip) zChip.addEventListener('click', function () { resetZoom(true); sfxTap(); });
+  if ($('zoomBtn')) {
+    $('zoomBtn').addEventListener('click', function () {
+      if (zoom.s > 1.05) { resetZoom(true); sfxTap(); return; }
+      var r = paneBox(paneA);
+      toggleZoomAt(r.left + r.width / 2, r.top + r.height / 2);
+    });
+  }
 
   $('playBtn').addEventListener('click', function () {
     sfxTap();
@@ -1881,13 +2155,58 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintAdBadge);
   else paintAdBadge();
 
+  /* ── 화면에 맞춰 사진 크기 정하기 ───────────────
+   * 세로 공간이 모자라면(하단 광고 배너·짧은 화면) 사진을 조금 줄여
+   * 아래 버튼과 겹치지 않게 한다. 공간이 넉넉하면 폭 100% 그대로. */
+  var boardEl = document.querySelector('.board');
+  var pipsEl = $('dots');
+  var pfootEl = document.querySelector('.pfoot');
+  var WIDE = window.matchMedia ? window.matchMedia('(min-aspect-ratio:1/1)') : null;
+
+  function frameWidthFor(room) {
+    var panelH = Math.max(70, (room - 19) / 2);
+    var panelW = panelH * 1.6;
+    return panelW + 8;               /* 좌우 테두리 2+2, 패딩 2+2 */
+  }
+  function fitBoard() {
+    if (!boardEl || !$('play') || $('play').hidden) return;
+    if (WIDE && WIDE.matches) { boardEl.style.removeProperty('--fw'); boardEl.classList.remove('tight'); return; }
+    var availW = boardEl.clientWidth - 4;
+    var bh = boardEl.clientHeight - 4;
+    if (availW < 40 || bh < 40) return;
+
+    function room(withFoot) {
+      var fixed = 8 + (pipsEl ? pipsEl.offsetHeight : 26);
+      if (withFoot) fixed += 6 + (pfootEl && !boardEl.classList.contains('tight') ? pfootEl.offsetHeight : 0);
+      return bh - fixed - 6;
+    }
+    boardEl.classList.remove('tight');
+    var need = frameWidthFor(room(true));
+    var tight = need < availW - 24;      /* 안내 줄을 접어서라도 사진을 넓게 */
+    boardEl.classList.toggle('tight', tight);
+    var w = Math.min(availW, frameWidthFor(room(!tight)));
+    boardEl.style.setProperty('--fw', Math.round(w) + 'px');
+
+    /* 남는 공간이 넉넉할 때만 강아지를 보여 준다 */
+    var fr = document.querySelector('.frame');
+    if (fr) {
+      var used = fr.getBoundingClientRect().height + 8 + (pipsEl ? pipsEl.offsetHeight : 26) +
+        (tight || !pfootEl ? 0 : 6 + pfootEl.offsetHeight);
+      boardEl.classList.toggle('roomy', bh - used >= 92);
+    }
+  }
+
   var rz = 0;
   function relayout() {
     clearTimeout(rz);
     rz = setTimeout(function () {
-      if (!$('play').hidden) kick();
+      fitBoard();
+      if (!$('play').hidden) { applyZoom(false); kick(); }
       if (FX) FX.resize();
     }, 120);
+  }
+  if (boardEl && window.ResizeObserver) {
+    try { new ResizeObserver(function () { fitBoard(); }).observe(boardEl); } catch (e) { }
   }
   window.addEventListener('resize', relayout);
   window.addEventListener('orientationchange', relayout);
@@ -1951,11 +2270,15 @@
     sheet: openSheet,
     count: function () { return SC.length; },
     cards: function () { return grid.children.length; },
-    rail: function () { return Array.prototype.map.call(grid.children, function (b, i) { return pad2(i + 1); }); }
+    rail: function () { return Array.prototype.map.call(grid.children, function (b, i) { return pad2(i + 1); }); },
+    zoom: function () { return { s: zoom.s, tx: zoom.tx, ty: zoom.ty, chip: zChip ? !zChip.hidden : null }; },
+    resetZoom: function () { resetZoom(true); },
+    /* 검증·자동화용: 화면 좌표를 그대로 넣어 탭 한 번 */
+    tapAt: function (cx, cy) { handleTap(cx, cy); }
   };
 })();
 
 </script>
-<script type="module" src="assets/ads.js"></script>
+<script type="module" src="/assets/ads.js"></script>
 </body>
 </html>

@@ -2917,9 +2917,9 @@ const Ge = /* @__PURE__ */ function() {
   let e = null;
   function t() {
     const i = document.getElementById("adSlot");
-    if (!i || !document.body.classList.contains("has-ad")) return;
+    if (!i) return;
     const u = Math.ceil(i.getBoundingClientRect().height);
-    u > 0 && document.body.style.setProperty("--ad-h", u + 8 + "px");
+    u > 0 ? (document.body.style.setProperty("--ad-h", u + 8 + "px"), document.body.classList.contains("has-ad") || document.body.classList.add("has-ad")) : document.body.classList.contains("has-ad") && (document.body.classList.remove("has-ad"), document.body.style.removeProperty("--ad-h"));
   }
   function r(i) {
     if (!(e || typeof ResizeObserver != "function"))
@@ -2935,7 +2935,7 @@ const Ge = /* @__PURE__ */ function() {
   }
   function s() {
     const i = document.getElementById("adSlot");
-    i && (i.classList.add("on"), document.body.classList.add("has-ad"), t(), [80, 300, 900, 1600].forEach((u) => setTimeout(t, u)), r(i));
+    i && (i.classList.add("on"), t(), [80, 300, 900, 1600].forEach((u) => setTimeout(t, u)), r(i));
   }
   function c() {
     const i = document.getElementById("adSlot");
