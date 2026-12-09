@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6d9b0">
+<title>냉장고 한 칸 · 하루 한 판 퍼즐</title>
+<style>
+@font-face{font-family:'Cafe24Ssurround';src:url(assets/game.woff2) format('woff2');font-display:swap}
+:root{
+  --ink:#4a3222; --ink2:#8b6a4f; --cream:#fffaf0;
+  --coral:#ff7a55; --coral-d:#d8482a; --gold:#ffc857;
+  --ad-h:0px;
+  --st:var(--fridge-safe-top,0px); --sb:var(--fridge-safe-bottom,0px);
+  --sl:var(--fridge-safe-left,0px); --sr:var(--fridge-safe-right,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;color:var(--ink);font-family:'Cafe24Ssurround','Apple SD Gothic Neo',system-ui,-apple-system,sans-serif;
+  background:#f3d6ae;overflow-x:hidden;overscroll-behavior:none;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #ff8f68}
+img{pointer-events:none;-webkit-user-drag:none}
+[hidden]{display:none!important}
+
+/* ── 배경 ───────────────────────────────── */
+.bg{position:fixed;inset:0;z-index:-2;background:#f6d9b0 url(assets/bg_kitchen.webp) center/cover no-repeat}
+.bg::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,244,222,.72) 0%,rgba(255,238,212,.5) 34%,rgba(255,232,204,.36) 58%,rgba(120,74,34,.34) 100%)}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background:radial-gradient(circle at 18% 12%,rgba(255,255,255,.55),transparent 42%),
+             radial-gradient(circle at 88% 4%,rgba(255,214,150,.5),transparent 38%)}
+
+/* ── 레이아웃 ───────────────────────────── */
+.app{
+  position:relative;display:flex;flex-direction:column;gap:7px;
+  min-height:100dvh;max-width:460px;margin:0 auto;
+  padding:calc(8px + var(--st)) calc(12px + var(--sr)) calc(9px + var(--ad-h) + var(--sb)) calc(12px + var(--sl));
+}
+
+/* ── 헤더 ───────────────────────────────── */
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;height:38px;flex:0 0 auto}
+.brand{display:flex;align-items:center;gap:8px;font-size:16px;letter-spacing:-.4px;
+  color:#4a3222;text-shadow:0 1px 0 rgba(255,255,255,.85),0 3px 6px rgba(120,70,30,.18)}
+.brand .mark{width:30px;height:30px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(160deg,#fffdf5,#ffe1b6);
+  box-shadow:inset 0 2px 0 #fff,inset 0 -2px 0 rgba(190,140,80,.3),0 3px 0 #d9a86f,0 5px 8px rgba(120,70,30,.22)}
+.brand .mark img{width:22px;height:22px;object-fit:contain}
+.head-actions{display:flex;gap:6px}
+.icon-btn{position:relative;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(165deg,#fffdf6,#ffe8c6);
+  box-shadow:inset 0 2px 0 #fff,inset 0 -2px 0 rgba(190,140,80,.28),0 3px 0 #dcaa72,0 5px 8px rgba(120,70,30,.2);
+  font-size:15px;color:#8b5a32;transition:transform .1s}
+.icon-btn:active{transform:translateY(2px);box-shadow:inset 0 2px 0 #fff,0 1px 0 #dcaa72}
+.icon-btn .snd{width:20px;height:20px;object-fit:contain}
+.icon-btn[aria-pressed="false"]{filter:grayscale(.9) brightness(1.05);color:#a08a76}
+
+/* ── 히어로 ─────────────────────────────── */
+.hero{position:relative;flex:0 0 auto;display:flex;align-items:flex-end;gap:4px;min-height:84px;padding-right:2px}
+.hero-copy{flex:1;min-width:0;padding-bottom:4px}
+.eyebrow{display:flex;align-items:center;gap:5px;margin:0 0 3px;font-size:9px;letter-spacing:.16em;color:#b06a3c}
+.eyebrow img{width:13px;height:13px}
+h1{margin:0;font-size:25px;line-height:1.12;letter-spacing:-1.1px;color:#432c1c;
+  text-shadow:0 2px 0 rgba(255,255,255,.9),0 6px 10px rgba(120,70,30,.2)}
+h1 b{color:#ff6a44;text-shadow:0 2px 0 rgba(255,255,255,.9),0 6px 10px rgba(200,80,40,.28)}
+.dayrow{display:flex;align-items:center;gap:5px;margin-top:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#6d4a30;padding:4px 9px;border-radius:999px;
+  background:rgba(255,255,255,.82);box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(120,70,30,.14)}
+.chip img{width:13px;height:13px}
+.chip.best{background:rgba(255,247,224,.9);color:#a06a2c}
+.mascot{width:auto;height:84px;flex:0 0 auto;filter:drop-shadow(0 8px 9px rgba(120,70,30,.3));
+  animation:bob 3.4s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1.2deg)}}
+
+/* ── 냉장고 보드 ────────────────────────── */
+.fridge{position:relative;flex:0 0 auto;min-height:0;display:flex;flex-direction:column;
+  padding:8px 9px 9px;border-radius:22px;
+  background:linear-gradient(165deg,#fffdf6 0%,#fff3dc 38%,#ffe3bb 76%,#f7d3a4 100%);
+  box-shadow:inset 0 3px 0 #fff,inset 0 -5px 0 rgba(186,133,76,.22),
+    0 7px 0 #d9a86f,0 11px 0 #c08f5a,0 20px 26px rgba(80,45,18,.3);
+}
+.fridge::before{content:'';position:absolute;left:9%;right:9%;top:-1px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent)}
+.fridge-top{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 3px 6px;flex:0 0 auto}
+.ftag{display:flex;align-items:center;gap:5px;font-size:8.5px;letter-spacing:.14em;color:#b0834f}
+.ftag .dot{width:6px;height:6px;border-radius:50%;background:#7fd25b;box-shadow:0 0 6px #b6f888,0 0 0 2px rgba(255,255,255,.8)}
+.temp{display:flex;align-items:center;gap:4px;font-size:9px;color:#c9f5a4;padding:3px 7px;border-radius:7px;
+  background:linear-gradient(180deg,#5b4632,#3a2a1c);box-shadow:inset 0 2px 4px #0007,0 1px 0 #fff9}
+.temp i{width:5px;height:5px;border-radius:50%;background:#a8ee78;box-shadow:0 0 5px #a8ee78}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:7px;border-radius:15px;flex:0 0 auto;
+  width:100%;max-width:100%;margin:0 auto;
+  background:linear-gradient(165deg,#ffe0b2,#f4c78f);
+  box-shadow:inset 0 4px 7px rgba(150,92,42,.38),inset 0 -2px 0 rgba(255,255,255,.55)}
+.cell{position:relative;aspect-ratio:1;min-width:0;border-radius:10px;display:grid;place-items:center;padding:0;
+  background:linear-gradient(160deg,#fffdf8,#f6e5c8);
+  box-shadow:inset 0 2px 4px rgba(176,124,72,.3),0 2px 0 #fff;
+  transition:transform .12s ease,box-shadow .12s ease}
+.cell::before{content:'';width:22%;height:22%;border-radius:50%;background:rgba(200,155,105,.22)}
+.cell.filled{transform:translateY(-2px);background:linear-gradient(160deg,#fffaf0,#ffe9c4);
+  box-shadow:inset 0 2px 0 #fff,inset 0 -3px 5px rgba(190,140,80,.26),0 3px 0 #e3af76,0 6px 8px rgba(110,65,30,.2)}
+.cell.filled::before{display:none}
+.cell img{width:88%;height:88%;max-width:88%;max-height:88%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(120,70,30,.3))}
+.cell.locked::after{content:'';position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;
+  background:#ff7a55;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 1px 3px rgba(160,60,20,.5)}
+.cell.hot{animation:hot .32s ease}
+.cell.bad{animation:bad .26s ease 2}
+.cell.pop img{animation:pop .34s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hot{0%{transform:translateY(-2px) scale(1)}45%{transform:translateY(-4px) scale(1.11)}100%{transform:translateY(-2px) scale(1)}}
+@keyframes pop{0%{transform:scale(.4) rotate(-8deg);opacity:.4}70%{transform:scale(1.14) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes bad{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+.prow{display:flex;align-items:center;gap:6px;padding:7px 3px 0;flex:0 0 auto}
+.track{flex:1;height:7px;border-radius:6px;background:#e7c8a1;box-shadow:inset 0 2px 3px rgba(150,95,45,.35);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:6px;transition:width .3s cubic-bezier(.2,1.4,.5,1);
+  background:linear-gradient(90deg,#ffd166,#ff9a5c);box-shadow:inset 0 1px 0 #fff8}
+.pcount{font-size:10px;color:#a3764c;letter-spacing:.02em;min-width:52px;text-align:right}
+.pcount b{color:#6b4526}
+
+/* ── 장보기 트레이 ─────────────────────── */
+.tray-head{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;padding:1px 2px 0}
+.tray-head .tt,.tray-head .hintline{display:flex;align-items:center;gap:5px;font-size:10px;color:#6f4a2c;
+  background:rgba(255,250,240,.86);border-radius:999px;padding:3px 9px;box-shadow:0 2px 5px rgba(120,70,30,.16)}
+.tray-head .tt img{width:14px;height:14px}
+.tray-head .hintline{font-size:9px;color:#8f6a45}
+.tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;flex:0 0 auto}
+.piece{position:relative;border-radius:14px;padding:4px 1px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:linear-gradient(170deg,#fffdf6,#ffedcf);
+  box-shadow:inset 0 2px 0 #fff,inset 0 -2px 0 rgba(190,140,80,.24),0 4px 0 #e2b483,0 7px 10px rgba(110,65,30,.18);
+  transition:transform .14s ease,box-shadow .14s ease}
+.piece .art{width:36px;height:36px;max-width:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(120,70,30,.26))}
+.piece .nm{font-size:9px;color:#7c583c;letter-spacing:-.02em}
+.piece .mini{display:grid;gap:1.5px;margin-top:1px}
+.piece .mini i{width:6px;height:6px;border-radius:2px;background:#e8cfae}
+.piece .mini i.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.piece .st{font-size:9px;color:#a98a6c;line-height:1.45;white-space:nowrap;padding-top:1px}
+.piece.active{transform:translateY(-5px) scale(1.04);
+  box-shadow:inset 0 2px 0 #fff,0 0 0 2px #ff9166,0 5px 0 #e5843f,0 9px 14px rgba(200,90,40,.3)}
+.piece.active .st{color:#e0642f}
+.piece.placed{opacity:.58;filter:saturate(.65)}
+.piece.placed.lockedpiece{opacity:1;filter:none}
+.piece.placed .st{color:#3c8f6b}
+.piece:disabled{opacity:.5}
+.piece.lockedpiece{background:linear-gradient(170deg,#fff7e6,#ffe0bb)}
+.piece.lockedpiece::after{content:'';position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;
+  background:#ff7a55;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+
+/* ── 컨트롤 ─────────────────────────────── */
+.controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;flex:0 0 auto}
+.ctl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:44px;border-radius:13px;
+  background:linear-gradient(170deg,#fffdf6,#ffe9c9);color:#7b5738;
+  box-shadow:inset 0 2px 0 #fff,inset 0 -2px 0 rgba(190,140,80,.22),0 3px 0 #e0b184,0 5px 8px rgba(110,65,30,.16);
+  transition:transform .1s ease,box-shadow .1s ease}
+.ctl img{width:20px;height:20px;object-fit:contain}
+.ctl span{font-size:8.5px;letter-spacing:-.02em}
+.ctl:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 2px 0 #fff,0 1px 0 #e0b184}
+.ctl[aria-pressed="true"]{background:linear-gradient(170deg,#fff2cf,#ffd88f);
+  box-shadow:inset 0 2px 0 #fff,inset 0 -2px 0 rgba(190,120,40,.3),0 3px 0 #d99b45,0 0 0 2px #ffb347 inset}
+.ctl:disabled{opacity:.42}
+
+/* ── 상태 · CTA ─────────────────────────── */
+.status{flex:0 0 auto;margin:0 auto;min-height:20px;text-align:center;font-size:10.5px;line-height:1.25;color:#6f4a2c;
+  background:rgba(255,250,240,.86);border-radius:999px;padding:3px 12px;max-width:100%;
+  box-shadow:0 2px 6px rgba(120,70,30,.18);text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.cta{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;
+  min-height:50px;width:100%;border-radius:17px;color:#fff;font-size:16px;letter-spacing:-.3px;
+  background:linear-gradient(180deg,#ffa070 0%,#ff7a52 46%,#f2593a 100%);
+  box-shadow:inset 0 2px 0 rgba(255,214,190,.95),inset 0 -3px 0 rgba(150,40,15,.3),
+    0 5px 0 #cf4a24,0 11px 18px rgba(190,70,30,.36);
+  text-shadow:0 1px 2px rgba(140,45,15,.4);transition:transform .1s ease,box-shadow .1s ease}
+.cta img{width:25px;height:25px;filter:drop-shadow(0 1px 1px rgba(120,40,10,.4))}
+.cta small{font-size:9.5px;font-weight:400;opacity:.92;letter-spacing:0}
+.cta::after{content:'';position:absolute;left:12%;right:12%;top:4px;height:34%;border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.42),transparent);pointer-events:none}
+.cta:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,214,190,.9),0 2px 0 #cf4a24,0 6px 10px rgba(190,70,30,.3)}
+.cta:disabled{filter:saturate(.5) brightness(1.02);opacity:.75}
+
+/* ── 결과 · 도움말 ─────────────────────── */
+.overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:22px;
+  background:rgba(74,44,22,.5);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.overlay[hidden]{display:none}
+.card{position:relative;width:100%;max-width:320px;border-radius:26px;padding:16px 18px 18px;text-align:center;
+  background:linear-gradient(170deg,#fffdf6,#fff1d8 55%,#ffe3bb);
+  box-shadow:inset 0 3px 0 #fff,0 9px 0 #d9a86f,0 22px 40px rgba(60,30,10,.35);animation:rise .34s cubic-bezier(.2,1.5,.4,1)}
+@keyframes rise{from{transform:translateY(22px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+.card .mascot-win{width:132px;margin:-74px auto 2px;display:block;filter:drop-shadow(0 8px 10px rgba(120,70,30,.32))}
+.card h2{margin:2px 0 4px;font-size:21px;letter-spacing:-.8px;color:#44301f}
+.card p{margin:0;font-size:11.5px;line-height:1.6;color:#8a6a52}
+.stars{display:flex;justify-content:center;gap:3px;margin:7px 0 2px}
+.stars img{width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(150,100,40,.3))}
+.stars img.off{filter:grayscale(1) brightness(1.35) opacity(.45)}
+.stats{display:flex;justify-content:center;gap:6px;margin:9px 0 12px;flex-wrap:wrap}
+.stat{font-size:10px;color:#7b5738;background:rgba(255,255,255,.8);border-radius:999px;padding:4px 9px;
+  box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(120,70,30,.14)}
+.card .cta{min-height:46px;font-size:15px}
+.ghost{display:block;width:100%;margin-top:8px;min-height:40px;border-radius:14px;font-size:12px;color:#8b6a4f;
+  background:rgba(255,255,255,.7);box-shadow:inset 0 1px 0 #fff,0 2px 0 #e6c9a4}
+.ghost:active{transform:translateY(2px)}
+.card .close-x{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;font-size:14px;color:#a98a6c;
+  background:rgba(255,255,255,.7);box-shadow:0 2px 0 #e6c9a4}
+.help{width:100%;max-width:330px;text-align:left;padding:18px}
+.help h2{font-size:17px;margin:0 0 10px;text-align:center}
+.help ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.help li{position:relative;padding-left:24px;font-size:11.5px;line-height:1.55;color:#7b5738}
+.help li b{display:inline-grid;place-items:center;position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;
+  font-size:9.5px;color:#fff;background:linear-gradient(180deg,#ffa070,#f2593a);box-shadow:0 2px 0 #cf4a24}
+.help .tip{margin-top:11px;font-size:10.5px;color:#a0805f;text-align:center}
+
+#fx{position:fixed;inset:0;z-index:45;pointer-events:none}
+
+/* ── 하단 배너 ─────────────────────────── */
+#adSlot{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;align-items:center;justify-content:center;
+  padding-bottom:var(--sb);background:linear-gradient(180deg,rgba(255,250,240,.96),#fff6e4)}
+body.has-ad #adSlot{display:flex}
+body.has-ad{padding-bottom:0}
+
+/* 토스 종료 확인 대화상자 */
+.native-exit-dialog{border:0;padding:20px;width:min(320px,86vw);border-radius:22px;color:#4a3222;text-align:center;
+  background:linear-gradient(170deg,#fffdf6,#ffe9c9);box-shadow:0 10px 0 #d9a86f,0 24px 40px rgba(60,30,10,.4)}
+.native-exit-dialog::backdrop{background:rgba(74,44,22,.5);backdrop-filter:blur(6px)}
+.native-exit-dialog h2{margin:0 0 6px;font-size:17px}
+.native-exit-dialog p{margin:0;font-size:11.5px;color:#8a6a52}
+.native-exit-dialog .exit-error{color:#d8482a;min-height:14px;margin-top:6px;font-size:10.5px}
+.native-exit-dialog div{display:flex;gap:7px;margin-top:12px}
+.native-exit-dialog button{flex:1;min-height:42px;border-radius:13px;font-size:13px;
+  background:rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 3px 0 #e6c9a4}
+.native-exit-dialog .exit-leave{color:#fff;background:linear-gradient(180deg,#ffa070,#f2593a);box-shadow:0 3px 0 #cf4a24}
+
+@media (max-height:700px){
+  h1{font-size:22px}.mascot{height:72px}.hero{min-height:72px}
+  .piece .art{width:30px;height:30px}.piece .nm{font-size:8.5px}.piece .st{font-size:7.5px}
+  .ctl{height:40px}.cta{min-height:46px;font-size:15px}
+}
+@media (max-height:680px){
+  .app{gap:5px}
+  .hero{min-height:58px}
+  .mascot{height:58px}
+  h1{font-size:19px}
+  .eyebrow{display:none}
+  .piece .art{width:26px;height:26px}
+  .piece .st{display:none}
+  .piece .nm{font-size:8px}
+  .status{font-size:9.5px;min-height:12px}
+  .ctl{height:38px}
+  .cta{min-height:44px;font-size:14px}
+  .cta img{width:22px;height:22px}
+  .tray-head .hintline{display:none}
+}
+@media (max-width:359px){
+  .app{padding-left:calc(9px + var(--sl));padding-right:calc(9px + var(--sr))}
+  h1{font-size:22px}.piece .art{width:30px;height:30px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="grain"></div>
+
+<main class="app">
+  <header>
+    <div class="brand"><span class="mark"><img src="assets/ico_fridge.webp" alt=""></span>냉장고 한 칸</div>
+    <div class="head-actions">
+      <button id="sound" class="icon-btn" type="button" aria-pressed="true" aria-label="효과음 켜짐, 누르면 끄기"><img class="snd" src="assets/ico_sound.webp" alt=""></button>
+      <button id="help-open" class="icon-btn" type="button" aria-label="게임 방법 보기">?</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><img src="assets/ico_star.webp" alt="">TODAY'S FRIDGE</p>
+      <h1>빈칸에 <b>쏙</b>,<br>냉장고 정리!</h1>
+      <div class="dayrow">
+        <span class="chip" id="day"><img src="assets/ico_star.webp" alt="">오늘의 한 칸</span>
+        <span class="chip best" id="best" hidden><img src="assets/ico_trophy.webp" alt="">-</span>
+      </div>
+    </div>
+    <img class="mascot" src="assets/mascot.webp" alt="요리사 마스코트" draggable="false">
+  </div>
+
+  <section class="fridge" aria-label="냉장고 퍼즐 보드">
+    <div class="fridge-top">
+      <span class="ftag"><i class="dot"></i>FRESH FRIENDS</span>
+      <span class="temp"><i></i>4°C</span>
+    </div>
+    <div class="board" id="board" role="grid" aria-label="5열 4행 냉장고 칸"></div>
+    <div class="prow">
+      <div class="track"><i id="progress"></i></div>
+      <span class="pcount" id="count"><b>0</b> / 20칸</span>
+    </div>
+  </section>
+
+  <div class="tray-head">
+    <span class="tt"><img src="assets/food_carrot.webp" alt="">오늘의 장보기</span>
+    <span class="hintline" id="mode-hint">친구 고르고 빈칸 톡!</span>
+  </div>
+  <div class="tray" id="tray"></div>
+
+  <div class="controls">
+    <button id="auto-fit" class="ctl" type="button" aria-pressed="true" aria-label="자동 맞춤 켜짐"><img src="assets/ico_star.webp" alt=""><span>자동맞춤</span></button>
+    <button id="rotate" class="ctl" type="button" aria-label="90도 회전"><img src="assets/ico_rotate.webp" alt=""><span>회전</span></button>
+    <button id="flip" class="ctl" type="button" aria-label="좌우 뒤집기"><img src="assets/ico_flip.webp" alt=""><span>뒤집기</span></button>
+    <button id="undo" class="ctl" type="button" aria-label="한 단계 되돌리기"><img src="assets/ico_undo.webp" alt=""><span>되돌리기</span></button>
+    <button id="reset" class="ctl" type="button" aria-label="처음부터 다시 풀기"><img src="assets/ico_trophy.webp" alt=""><span>다시풀기</span></button>
+  </div>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <button id="hint" class="cta" type="button">
+    <img src="assets/ico_hint.webp" alt="">힌트 받기<small id="hint-note">광고 1회</small>
+  </button>
+</main>
+
+<div id="adSlot"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div id="win" class="overlay" hidden>
+  <section class="card" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <img class="mascot-win" src="assets/mascot_happy.webp" alt="">
+    <h2 id="win-title">오늘의 정리 완료!</h2>
+    <div class="stars" id="stars" aria-hidden="true"></div>
+    <p>빈칸 하나 없이 반짝반짝.<br>냉장고가 아주 기뻐해요!</p>
+    <div class="stats" id="result-stats"></div>
+    <button id="replay" class="cta" type="button"><img src="assets/ico_trophy.webp" alt="">한 번 더 풀기</button>
+    <button id="close" class="ghost" type="button">정리한 냉장고 보기</button>
+  </section>
+</div>
+
+<div id="help-dialog" class="overlay" hidden>
+  <section class="card help" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <button id="help-close" class="close-x" type="button" aria-label="닫기">✕</button>
+    <h2 id="help-title">냉장고 정리 방법</h2>
+    <ul>
+      <li><b>1</b>아래 장보기에서 재료를 고르고, 넣고 싶은 빈칸을 톡 누르세요.</li>
+      <li><b>2</b>자동 맞춤이 켜져 있으면 회전·뒤집기를 알아서 맞춰 넣어요.</li>
+      <li><b>3</b>이미 놓인 재료를 누르면 다시 꺼낼 수 있어요.</li>
+      <li><b>4</b>20칸을 빈틈없이 채우면 오늘의 정리 성공!</li>
+    </ul>
+    <p class="tip">매일 자정에 새로운 한 칸이 열려요.<br>힌트는 광고를 본 뒤 한 조각을 채워 드려요.</p>
+  </section>
+</div>
+
+<script>
+'use strict';
+/* ────────────────────────────────────────────────────────────
+   냉장고 한 칸 · 하루 한 판  (상용 리뉴얼 v2)
+   5×4 보드에 4칸짜리 재료 5개를 빈틈없이 채우는 데일리 퍼즐.
+   ──────────────────────────────────────────────────────────── */
+const W = 5, H = 4;
+const foods = [
+  { name: '당근',   art: 'assets/food_carrot.webp',     color: '#ff9f43', shape: [[0,0],[1,0],[2,0],[3,0]] },
+  { name: '우유',   art: 'assets/food_milk.webp',       color: '#7bb4ef', shape: [[0,0],[0,1],[0,2],[1,2]] },
+  { name: '브로콜리', art: 'assets/food_broccoli.webp',  color: '#65c46d', shape: [[0,0],[1,0],[2,0],[1,1]] },
+  { name: '딸기',   art: 'assets/food_strawberry.webp', color: '#ff7d92', shape: [[0,0],[1,0],[2,0],[1,1]] },
+  { name: '달걀',   art: 'assets/food_egg.webp',        color: '#e3a869', shape: [[0,0],[1,0],[0,1],[1,1]] }
+];
+const $ = (id) => document.getElementById(id);
+
+/* ── 모양 유틸 ─────────────────────────────── */
+function norm(s) {
+  const mx = Math.min(...s.map(c => c[0])), my = Math.min(...s.map(c => c[1]));
+  return s.map(([x, y]) => [x - mx, y - my]).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+}
+const rot = (s) => norm(s.map(([x, y]) => [-y, x]));
+const flip = (s) => norm(s.map(([x, y]) => [-x, y]));
+function variants(s) {
+  const out = [], seen = new Set();
+  for (let f = 0; f < 2; f++) {
+    let t = f ? flip(s) : norm(s);
+    for (let r = 0; r < 4; r++) {
+      const k = JSON.stringify(t);
+      if (!seen.has(k)) { seen.add(k); out.push(t); }
+      t = rot(t);
+    }
+  }
+  return out;
+}
+const forms = foods.map(f => variants(f.shape));
+
+/* ── 날짜 · 시드 ───────────────────────────── */
+const now = new Date();
+const pad = (n) => String(n).padStart(2, '0');
+const dateKey = [now.getFullYear(), pad(now.getMonth() + 1), pad(now.getDate())].join('-');
+const storageKey = 'fridge-v1-' + dateKey;      // 기존 진행 저장과 호환
+const recordKey = 'fridge-best-v2';
+
+let seed = Number(dateKey.replace(/-/g, ''));
+function rand() { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }
+function shuffle(a) {
+  a = [...a];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/* ── 보드 계산 ─────────────────────────────── */
+const cellsOf = (p) => p.s.map(([x, y]) => [x + p.x, y + p.y]);
+function occupancy(ps) {
+  const board = Array(W * H).fill(-1);
+  for (const [id, p] of Object.entries(ps)) for (const [x, y] of cellsOf(p)) board[y * W + x] = +id;
+  return board;
+}
+const fits = (p, board) => cellsOf(p).every(([x, y]) => x >= 0 && x < W && y >= 0 && y < H && board[y * W + x] < 0);
+
+/* 완전 탐색: 첫 빈칸을 덮는 모든 조합을 시도 (힌트·자동배치 정확도) */
+function solve(ps, order = [0, 1, 2, 3, 4]) {
+  const board = occupancy(ps);
+  const spot = board.indexOf(-1);
+  if (spot < 0) return ps;
+  const ex = spot % W, ey = Math.floor(spot / W);
+  for (const id of order) {
+    if (ps[id]) continue;
+    for (const s of forms[id]) {
+      for (const [dx, dy] of s) {
+        const p = { s, x: ex - dx, y: ey - dy };
+        if (!cellsOf(p).some(([x, y]) => x === ex && y === ey)) continue;
+        if (!fits(p, board)) continue;
+        const found = solve({ ...ps, [id]: p }, order);
+        if (found) return found;
+      }
+    }
+  }
+  return null;
+}
+
+function validState(ps) {
+  if (!ps || typeof ps !== 'object' || Array.isArray(ps)) return false;
+  const used = new Set();
+  for (const [id, p] of Object.entries(ps)) {
+    if (!foods[id] || !p || !Number.isInteger(p.x) || !Number.isInteger(p.y)) return false;
+    if (!Array.isArray(p.s) || !forms[id].some(s => JSON.stringify(s) === JSON.stringify(p.s))) return false;
+    for (const [x, y] of cellsOf(p)) {
+      const k = y * W + x;
+      if (x < 0 || x >= W || y < 0 || y >= H || used.has(k)) return false;
+      used.add(k);
+    }
+  }
+  return true;
+}
+
+/* ── 상태 ──────────────────────────────────── */
+const FALLBACK = {
+  0: { s: [[0,0],[1,0],[2,0],[3,0]], x: 0, y: 0 },
+  1: { s: [[0,0],[0,1],[0,2],[1,2]], x: 0, y: 1 },
+  2: { s: [[1,0],[0,1],[1,1],[1,2]], x: 3, y: 0 },
+  3: { s: [[1,0],[0,1],[1,1],[2,1]], x: 2, y: 2 },
+  4: { s: [[0,0],[1,0],[0,1],[1,1]], x: 1, y: 1 }
+};
+const daily = solve({}, shuffle([0, 1, 2, 3, 4])) || solve({}, [0, 1, 2, 3, 4]) || FALLBACK;
+const locked = Math.floor(rand() * 5);
+const initial = { [locked]: daily[locked] };
+let placed = structuredClone(initial);
+let selected = null, shape = null, history = [], moves = 0, hints = 0, won = false, saveAvailable = true;
+let autoFit = true;
+try { autoFit = localStorage.getItem('fridge-auto-fit-v1') !== 'off'; } catch (e) {}
+
+try {
+  const data = JSON.parse(localStorage.getItem(storageKey));
+  if (data && validState(data.placed) && JSON.stringify(data.placed[locked]) === JSON.stringify(initial[locked])) {
+    placed = data.placed;
+    moves = Number.isSafeInteger(data.moves) && data.moves >= 0 ? data.moves : 0;
+    hints = Number.isSafeInteger(data.hints) && data.hints >= 0 ? data.hints : 0;
+    won = Object.keys(placed).length === 5 && occupancy(placed).every(x => x >= 0);
+  }
+} catch (e) { saveAvailable = false; }
+
+function save() { try { localStorage.setItem(storageKey, JSON.stringify({ placed, moves, hints })); } catch (e) { saveAvailable = false; } }
+
+/* ── 사운드 ────────────────────────────────── */
+let soundOn = true, ac = null;
+const live = new Set();
+try { soundOn = localStorage.getItem('fridge-sound-v1') !== 'off'; } catch (e) {}
+function tone(freq, dur, when, type = 'sine', gain = 0.07) {
+  const t0 = ac.currentTime + when;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t0);
+  o.frequency.exponentialRampToValueAtTime(freq * 0.985, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(gain, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(ac.destination);
+  live.add(o);
+  o.onended = () => { live.delete(o); o.disconnect(); g.disconnect(); };
+  o.start(t0); o.stop(t0 + dur + 0.03);
+}
+function sfx(kind) {
+  if (!soundOn || document.hidden) return;
+  try {
+    const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (!AC) return;
+    if (!ac) ac = new AC();
+    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    const t = 0.01;
+    if (kind === 'place') { tone(680, 0.07, t); tone(1020, 0.1, t + 0.05); }
+    else if (kind === 'pick') { tone(760, 0.06, t, 'triangle', 0.05); }
+    else if (kind === 'bad') { tone(220, 0.11, t, 'triangle', 0.05); }
+    else if (kind === 'star') { tone(880, 0.09, t, 'sine', 0.05); tone(1320, 0.12, t + 0.07); }
+    else if (kind === 'win') {
+      [[0, 523.25], [0.12, 659.25], [0.24, 783.99], [0.38, 1046.5], [0.58, 1318.5]].forEach(([o, f], i) => {
+        tone(f, i === 4 ? 0.4 : 0.16, t + o, 'sine', 0.075);
+        tone(f / 2, i === 4 ? 0.4 : 0.16, t + o, 'triangle', 0.03);
+      });
+    }
+  } catch (e) { /* 소리는 실패해도 게임을 막지 않는다 */ }
+}
+function haltSound() { for (const o of live) { try { o.stop(); } catch (e) {} } live.clear(); }
+
+/* ── 파티클 ────────────────────────────────── */
+const fx = $('fx'), ctx = fx.getContext('2d');
+let parts = [], raf = 0, dpr = 1;
+function sizeFx() {
+  dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+  fx.width = Math.round(innerWidth * dpr); fx.height = Math.round(innerHeight * dpr);
+  fx.style.width = innerWidth + 'px'; fx.style.height = innerHeight + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+sizeFx();
+addEventListener('resize', sizeFx);
+const PALETTE = ['#ffd166', '#ff8b5e', '#fff3d0', '#7fd6a8', '#8fc7ff', '#ff9fb4'];
+
+function star(x, y, r, rot0, color, alpha) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot0); ctx.globalAlpha = alpha; ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const rr = i % 2 ? r * 0.45 : r;
+    const a = (Math.PI / 5) * i - Math.PI / 2;
+    ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function loop() {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  const dt = 1 / 60;
+  parts = parts.filter(p => {
+    p.life -= dt;
+    if (p.life <= 0) return false;
+    p.vy += p.g * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    p.rot += p.spin * dt;
+    const k = Math.min(1, p.life / (p.fade || 0.6));
+    if (p.kind === 'star') star(p.x, p.y, p.r * (0.7 + 0.3 * k), p.rot, p.color, Math.min(1, k));
+    else if (p.kind === 'dot') {
+      ctx.globalAlpha = Math.min(1, k); ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    } else {
+      ctx.save(); ctx.globalAlpha = Math.min(1, k); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.color; ctx.fillRect(-p.r, -p.r * 0.6, p.r * 2, p.r * 1.2); ctx.restore();
+    }
+    return true;
+  });
+  if (parts.length) raf = requestAnimationFrame(loop);
+  else { raf = 0; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+function kick() { if (!raf && parts.length) raf = requestAnimationFrame(loop); }
+
+function burst(el, n = 10) {
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 130;
+    parts.push({ kind: Math.random() < 0.55 ? 'star' : 'dot', x: cx, y: cy,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, g: 260,
+      r: 2.5 + Math.random() * 4, rot: Math.random() * 6, spin: (Math.random() - 0.5) * 8,
+      life: 0.5 + Math.random() * 0.45, fade: 0.5, color: PALETTE[(Math.random() * PALETTE.length) | 0] });
+  }
+  kick();
+}
+function confetti(n = 90) {
+  for (let i = 0; i < n; i++) {
+    parts.push({ kind: 'conf', x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * 0.4,
+      vx: (Math.random() - 0.5) * 90, vy: 90 + Math.random() * 170, g: 120,
+      r: 3 + Math.random() * 3.5, rot: Math.random() * 6, spin: (Math.random() - 0.5) * 10,
+      life: 2.2 + Math.random() * 1.3, fade: 1.2, color: PALETTE[(Math.random() * PALETTE.length) | 0] });
+  }
+  kick();
+}
+
+/* ── 광고 래퍼 (토스 밖에서는 바로 동작) ──── */
+function withAd(kind, done) {
+  const ads = globalThis.FridgeAds;
+  if (!ads || typeof ads.show !== 'function') { done(false); return; }
+  try { ads.show(kind, (shown) => done(!!shown)); } catch (e) { done(false); }
+}
+function haptic(kind) {
+  try { globalThis.FridgeNative?.haptic?.(kind); } catch (e) {}
+}
+
+/* ── 보드 크기 자동 맞춤 (배너 여백까지 고려) ── */
+let fitQueued = 0;
+function fitBoard() {
+  fitQueued = 0;
+  const wrap = boardEl.parentElement;
+  if (!wrap) return;
+  const maxW = Math.max(120, wrap.clientWidth - 18);
+  const fits = () => document.documentElement.scrollHeight <= innerHeight;
+  boardEl.style.width = maxW + 'px';
+  if (fits()) return;
+  let lo = 90, hi = maxW;
+  for (let i = 0; i < 9; i++) {
+    const mid = (lo + hi) / 2;
+    boardEl.style.width = mid.toFixed(1) + 'px';
+    if (fits()) lo = mid; else hi = mid;
+  }
+  boardEl.style.width = Math.floor(lo) + 'px';
+}
+function queueFit() { if (!fitQueued) fitQueued = requestAnimationFrame(fitBoard); }
+addEventListener('resize', queueFit);
+addEventListener('orientationchange', queueFit);
+addEventListener('fridge-ad-resize', queueFit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueFit).catch(() => {});
+
+/* ── 화면 ──────────────────────────────────── */
+const boardEl = $('board'), trayEl = $('tray');
+const statusEl = $('status');
+
+function say(text) { statusEl.textContent = text; }
+
+function starRow(n, total = 3) {
+  const wrap = $('stars');
+  wrap.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const img = document.createElement('img');
+    img.src = 'assets/ico_star.webp'; img.alt = '';
+    if (i >= n) img.className = 'off';
+    wrap.append(img);
+  }
+}
+
+function readBest() {
+  try { return JSON.parse(localStorage.getItem(recordKey)) || null; } catch (e) { return null; }
+}
+function writeBest(b) { try { localStorage.setItem(recordKey, JSON.stringify(b)); } catch (e) {} }
+
+function render() {
+  const b = occupancy(placed);
+  boardEl.innerHTML = '';
+  b.forEach((id, i) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'cell' + (id >= 0 ? ' filled' : '') + (id === locked ? ' locked' : '');
+    el.setAttribute('role', 'gridcell');
+    const row = Math.floor(i / W) + 1, col = (i % W) + 1;
+    el.setAttribute('aria-label',
+      `${row}행 ${col}열 ${id < 0 ? '빈칸' : foods[id].name + (id === locked ? ' 고정' : '')}`);
+    if (id >= 0) {
+      const img = document.createElement('img');
+      img.src = foods[id].art; img.alt = '';
+      el.append(img);
+    }
+    el.addEventListener('click', () => tap(i));
+    boardEl.append(el);
+  });
+
+  trayEl.innerHTML = '';
+  foods.forEach((f, id) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'piece' + (id === selected ? ' active' : '') + (placed[id] ? ' placed' : '') + (id === locked ? ' lockedpiece' : '');
+    el.setAttribute('aria-pressed', id === selected ? 'true' : 'false');
+    el.setAttribute('aria-label', f.name + (id === locked ? ' 고정 조각' : placed[id] ? ' 꺼내기' : ' 선택'));
+    const s = id === selected && shape ? shape : norm(f.shape);
+    const maxx = Math.max(...s.map(c => c[0])), maxy = Math.max(...s.map(c => c[1]));
+    const mini = document.createElement('div');
+    mini.className = 'mini';
+    mini.style.gridTemplateColumns = `repeat(${maxx + 1},6px)`;
+    for (let y = 0; y <= maxy; y++) for (let x = 0; x <= maxx; x++) {
+      const dot = document.createElement('i');
+      if (s.some(c => c[0] === x && c[1] === y)) { dot.className = 'on'; dot.style.background = f.color; }
+      mini.append(dot);
+    }
+    el.innerHTML = `<img class="art" src="${f.art}" alt="" draggable="false"><span class="nm">${f.name}</span>`;
+    el.append(mini);
+    const st = document.createElement('span');
+    st.className = 'st';
+    st.textContent = id === locked ? '고정' : placed[id] ? '완료' : id === selected ? '놓을 곳' : '선택';
+    el.append(st);
+    el.addEventListener('click', () => select(id));
+    trayEl.append(el);
+  });
+
+  const n = b.filter(x => x >= 0).length;
+  $('count').innerHTML = `<b>${n}</b> / 20칸`;
+  $('progress').style.width = (n * 5) + '%';
+  $('rotate').disabled = selected === null || autoFit;
+  $('flip').disabled = selected === null || autoFit;
+  $('undo').disabled = history.length === 0;
+  $('hint').disabled = won;
+  const auto = $('auto-fit');
+  auto.setAttribute('aria-pressed', String(autoFit));
+  auto.setAttribute('aria-label', autoFit ? '자동 맞춤 켜짐, 누르면 직접 조작' : '직접 조작, 누르면 자동 맞춤');
+  $('mode-hint').textContent = autoFit ? '친구 고르고 빈칸 톡!' : '회전·뒤집기로 직접 놓기';
+}
+
+function snapshot() { history.push({ placed: structuredClone(placed), moves, hints }); }
+
+function select(id) {
+  if (won) { say('오늘의 정리는 이미 마쳤어요. 내일 또 만나요!'); return; }
+  if (id === locked) { say('점이 찍힌 재료는 오늘의 고정 조각이에요.'); return; }
+  if (placed[id]) {
+    snapshot();
+    shape = placed[id].s;
+    delete placed[id];
+    selected = null;
+    moves++; save(); render();
+    say(foods[id].name + '을(를) 냉장고에서 꺼냈어요.');
+    return;
+  }
+  selected = id;
+  shape = norm(foods[id].shape);
+  render();
+  sfx('pick');
+  burst(trayEl.children[id], 5);
+  say(autoFit
+    ? foods[id].name + ' 선택! 놓고 싶은 빈칸을 톡 누르세요.'
+    : foods[id].name + ' 선택! 모양의 맨 윗줄 왼쪽 칸이 올 자리를 누르세요.');
+}
+
+function findAutoPlacement(id, index, ps, preferred) {
+  const board = occupancy(ps);
+  if (board[index] >= 0 || ps[id]) return null;
+  const x = index % W, y = Math.floor(index / W);
+  let options = forms[id];
+  if (preferred) options = [preferred, ...options.filter(s => JSON.stringify(s) !== JSON.stringify(preferred))];
+  const seen = new Set();
+  for (const s of options) for (const [dx, dy] of s) {
+    const cand = { s, x: x - dx, y: y - dy };
+    const key = JSON.stringify(cand);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (!fits(cand, board)) continue;
+    if (solve({ ...ps, [id]: cand })) return cand;
+  }
+  return null;
+}
+
+function tap(i) {
+  const b = occupancy(placed);
+  if (b[i] >= 0) { select(b[i]); return; }
+  if (selected === null) { say('먼저 아래 장보기에서 재료를 하나 골라 주세요.'); return; }
+  const p = autoFit
+    ? findAutoPlacement(selected, i, placed, shape)
+    : { s: shape, x: i % W - shape[0][0], y: Math.floor(i / W) - shape[0][1] };
+
+  if (!p || !fits(p, occupancy(placed))) {
+    const el = boardEl.children[i];
+    el?.classList.remove('bad');
+    void el?.offsetWidth;
+    el?.classList.add('bad');
+    sfx('bad');
+    say(autoFit
+      ? '이 자리에서는 나머지 재료까지 다 들어가지 않아요. 다른 빈칸을 눌러 보세요.'
+      : '모양이 걸려요. 회전하거나 뒤집어서 다시 놓아 보세요.');
+    return;
+  }
+  snapshot();
+  placed[selected] = p;
+  const id = selected;
+  selected = null; shape = null; moves++;
+  save(); render();
+  const el = boardEl.children[i];
+  el?.classList.add('hot', 'pop');
+  setTimeout(() => el?.classList.remove('hot', 'pop'), 380);
+  burst(el, 9);
+  sfx('place'); haptic('light');
+  if (!checkWin()) say(foods[id].name + ' 쏙! 다음 재료를 골라 빈칸을 채워 보세요.');
+}
+
+function checkWin() {
+  if (Object.keys(placed).length === 5 && occupancy(placed).every(x => x >= 0)) {
+    won = true;
+    const stars = hints === 0 ? (moves <= 8 ? 3 : 2) : 1;
+    starRow(stars);
+    $('result-stats').innerHTML =
+      `<span class="stat">${moves}번 만에 정리</span><span class="stat">힌트 ${hints}회</span>` +
+      (hints === 0 ? '<span class="stat">노힌트 도전 성공</span>' : '');
+    const best = readBest();
+    if (!best || best.moves > moves || (best.moves === moves && best.hints > hints)) {
+      writeBest({ date: dateKey, moves, hints, stars });
+    }
+    paintBest();
+    $('win').hidden = false;
+    $('replay').focus();
+    confetti(110);
+    sfx('win'); haptic('success');
+    render();
+    return true;
+  }
+  return false;
+}
+
+function reset() {
+  placed = structuredClone(initial);
+  history = []; selected = null; shape = null;
+  moves = 0; hints = 0; won = false;
+  $('win').hidden = true;
+  save(); render();
+  say('새 냉장고를 열었어요! 재료를 골라 주세요.');
+}
+
+function paintBest() {
+  const best = readBest();
+  const el = $('best');
+  if (best && best.date === dateKey) {
+    el.hidden = false;
+    el.innerHTML = `<img src="assets/ico_trophy.webp" alt="">오늘 최고 ${best.moves}수`;
+  } else el.hidden = true;
+}
+
+/* ── 버튼 ──────────────────────────────────── */
+$('sound').addEventListener('click', () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem('fridge-sound-v1', soundOn ? 'on' : 'off'); } catch (e) {}
+  $('sound').setAttribute('aria-pressed', String(soundOn));
+  $('sound').setAttribute('aria-label', soundOn ? '효과음 켜짐, 누르면 끄기' : '효과음 꺼짐, 누르면 켜기');
+  if (soundOn) sfx('star'); else haltSound();
+});
+
+$('auto-fit').addEventListener('click', () => {
+  autoFit = !autoFit;
+  try { localStorage.setItem('fridge-auto-fit-v1', autoFit ? 'on' : 'off'); } catch (e) {}
+  render();
+  say(autoFit ? '자동 맞춤! 친구를 고르고 빈칸만 톡 누르세요.' : '직접 조작! 회전과 뒤집기로 모양을 맞춰 보세요.');
+});
+$('rotate').addEventListener('click', () => {
+  if (selected === null) return;
+  shape = rot(shape); render(); sfx('pick');
+  say('90도 돌렸어요. 놓을 자리를 골라 주세요.');
+});
+$('flip').addEventListener('click', () => {
+  if (selected === null) return;
+  shape = flip(shape); render(); sfx('pick');
+  say('좌우로 뒤집었어요.');
+});
+$('undo').addEventListener('click', () => {
+  const prev = history.pop();
+  if (!prev) return;
+  placed = prev.placed; moves = prev.moves; hints = prev.hints;
+  selected = null; shape = null; won = false;
+  $('win').hidden = true;
+  save(); render(); sfx('pick');
+  say('한 단계 되돌렸어요.');
+});
+
+$('reset').addEventListener('click', () => {
+  const progressed = Object.keys(placed).length > 1 && !won;
+  if (!progressed) { reset(); return; }
+  say('다시 풀기 준비 중…');
+  withAd('reset', () => reset());
+});
+
+$('hint').addEventListener('click', () => {
+  if (won) return;
+  if (!solve(placed)) {
+    say('지금 배치로는 다 채울 수 없어요. 놓은 재료를 꺼내거나 되돌려 보세요.');
+    sfx('bad');
+    return;
+  }
+  $('hint').disabled = true;
+  say('힌트를 준비하고 있어요…');
+  const unlock = setTimeout(() => { $('hint').disabled = won; }, 15000);
+  withAd('hint', () => {
+    clearTimeout(unlock);
+    $('hint').disabled = false;
+    grantHint();
+  });
+});
+
+function grantHint() {
+  const answer = solve(placed);
+  if (!answer) { say('지금 배치로는 다 채울 수 없어요. 재료를 꺼내 보세요.'); return; }
+  const id = [0, 1, 2, 3, 4].find(i => !placed[i]);
+  if (id === undefined) return;
+  snapshot();
+  placed[id] = answer[id];
+  hints++; moves++;
+  selected = null; shape = null;
+  save(); render();
+  const idx = cellsOf(answer[id])[0][1] * W + cellsOf(answer[id])[0][0];
+  const el = boardEl.children[idx];
+  el?.classList.add('hot', 'pop');
+  setTimeout(() => el?.classList.remove('hot', 'pop'), 380);
+  burst(el, 10);
+  sfx('star'); haptic('light');
+  say(foods[id].name + ' 한 칸을 채워 드렸어요!');
+  checkWin();
+}
+
+$('close').addEventListener('click', () => { $('win').hidden = true; $('reset').focus(); });
+$('replay').addEventListener('click', () => {
+  $('win').hidden = true;
+  say('한 번 더 준비 중…');
+  withAd('replay', () => reset());
+});
+
+$('help-open').addEventListener('click', () => { $('help-dialog').hidden = false; $('help-close').focus(); });
+$('help-close').addEventListener('click', () => { $('help-dialog').hidden = true; $('help-open').focus(); });
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (!$('help-dialog').hidden) { $('help-dialog').hidden = true; $('help-open').focus(); }
+    else if (!$('win').hidden) { $('win').hidden = true; $('reset').focus(); }
+  }
+});
+
+/* ── 저장 · 시작 ───────────────────────────── */
+document.addEventListener('visibilitychange', () => { if (document.hidden) { haltSound(); save(); } });
+globalThis.addEventListener('pagehide', () => { haltSound(); save(); });
+globalThis.addEventListener('fridge-before-exit', () => { haltSound(); save(); });
+
+$('day').innerHTML = `<img src="assets/ico_star.webp" alt="">${now.getMonth() + 1}월 ${now.getDate()}일의 한 칸`;
+render();
+queueFit();
+paintBest();
+$('sound').setAttribute('aria-pressed', String(soundOn));
+$('sound').setAttribute('aria-label', soundOn ? '효과음 켜짐, 누르면 끄기' : '효과음 꺼짐, 누르면 켜기');
+say(won ? '오늘의 정리를 이미 마쳤어요. 내일 또 만나요!'
+  : saveAvailable ? '재료를 골라 빈칸을 채워 보세요!' : '이번 판은 저장 없이 즐길 수 있어요.');
+
+/* 다른 스크립트·검증도 읽을 수 있는 최소 인터페이스 */
+globalThis.fridgeGame = { isWon: () => won, solve: () => !!solve(placed), placed: () => placed, say };
+
+</script>
+</body>
+</html>

@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#8FE0F8">
+<meta name="description" content="로그인 없이 응모되는 공공·공기업 경품 이벤트를 마감 임박순으로 모아 보여주고, 응모한 이벤트의 발표일을 챙겨 드려요.">
+<title>오늘뭐뿌려?</title>
+<!--
+  토스 미니앱(앱인토스) WebView 버전 · 라이트 모드 전용
+  저장 키: gv_done_<id>  (값 "1" = 응모 완료, "0" = 아직)
+  데이터: 외부 JSON(events.json · announcements.json)에서 불러와 그림 · 실패하면 src/default-data.js 내장 목록
+  아트: src/assets/*.webp (3D 선물상자 마스코트 · 히어로 하늘 · 3D 아이콘) + game.woff2(카페24 써라운드)
+-->
+<style>
+  @font-face{
+    font-family:'Ssuround';
+    src:url('assets/game.woff2') format('woff2');
+    font-weight:400;font-style:normal;font-display:swap;
+  }
+
+  :root{
+    --sky:#8FE0F8;
+    --sky-deep:#3FB4E0;
+    --cream:#FFF7EA;
+    --paper:#FFFFFF;
+    --ink:#2B2119;
+    --ink2:#5E5147;
+    --muted:#8C7C6D;
+    --line:#F3E3CE;
+    --coral:#FF5C43;
+    --coral-deep:#DF3E27;
+    --coral-soft:#FFEDE8;
+    --gold:#F5A623;
+    --gold-deep:#B9761A;
+    --gold-soft:#FFF4DA;
+    --mint:#22B394;
+    --mint-soft:#E3F7F1;
+    --navy:#15405F;
+    --ad-h:0px;
+    --round:'Ssuround','Pretendard','-apple-system','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+    --body:'Pretendard','Pretendard Variable','-apple-system','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    min-height:100dvh;
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:15px;
+    line-height:1.5;
+    letter-spacing:-.01em;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(340px 220px at 88% -30px, rgba(143,224,248,.55), transparent 70%),
+      radial-gradient(300px 200px at -10% 180px, rgba(255,214,164,.45), transparent 70%),
+      var(--cream);
+    padding-bottom:calc(28px + var(--ad-h) + env(safe-area-inset-bottom));
+  }
+  body.has-ad{--ad-h:104px}
+  a{-webkit-tap-highlight-color:transparent}
+  button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+  .num{font-family:var(--round);font-variant-numeric:tabular-nums}
+
+  .wrap{
+    max-width:520px;
+    margin:0 auto;
+    padding:calc(10px + env(safe-area-inset-top)) 14px 0;
+  }
+
+  /* ══ 히어로 ═══════════════════════════════ */
+  .hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:26px;
+    padding:14px 16px 16px;
+    color:var(--navy);
+    background:#BFE9FA url('assets/hero_bg.webp') center 32% / 100% auto no-repeat;
+    box-shadow:0 18px 34px -22px rgba(24,86,120,.75), 0 2px 0 rgba(255,255,255,.6) inset;
+    isolation:isolate;
+  }
+  .hero::after{ /* 하단을 살짝 눌러 글자가 떠 보이게 */
+    content:"";
+    position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 34%,rgba(255,247,234,.10) 100%);
+    z-index:-1;
+  }
+
+  .hero-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:4px 10px 5px;
+    border-radius:999px;
+    background:rgba(255,255,255,.78);
+    border:1px solid rgba(255,255,255,.9);
+    box-shadow:0 2px 6px rgba(30,90,120,.10);
+    font-size:11.5px;font-weight:700;color:var(--navy);
+    letter-spacing:-.01em;
+  }
+  .pill .dot{width:6px;height:6px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 3px rgba(255,92,67,.18)}
+  .pill.ghost{background:rgba(255,255,255,.55);color:#2C6E90}
+
+  .hero-main{
+    position:relative;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:6px;
+    min-height:118px;
+    margin-top:6px;
+  }
+  .hero-copy{position:relative;z-index:2;padding-bottom:8px}
+  .hero-copy::before{ /* 제목 뒤를 살짝 밝게 지워 배너 그림 위에서도 글자가 또렷하게 */
+    content:"";
+    position:absolute;
+    left:-18px;top:-14px;right:-30px;bottom:-10px;
+    border-radius:50% 40% 45% 50%;
+    background:radial-gradient(closest-side,rgba(255,255,255,.78),rgba(255,255,255,.42) 62%,rgba(255,255,255,0) 100%);
+    filter:blur(2px);
+    z-index:-1;
+  }
+  h1{
+    margin:0;
+    font-family:var(--round);
+    font-weight:400;
+    font-size:33px;
+    line-height:1.06;
+    letter-spacing:-.02em;
+    color:#123A57;
+    white-space:nowrap;
+    text-shadow:0 2px 0 rgba(255,255,255,.75), 0 10px 18px rgba(20,90,130,.18);
+  }
+  h1 .q{color:var(--coral);text-shadow:0 2px 0 rgba(255,255,255,.7)}
+  .sub{
+    margin:7px 0 0;
+    font-size:12.5px;
+    line-height:1.42;
+    font-weight:600;
+    color:#2A6285;
+    text-shadow:0 1px 0 rgba(255,255,255,.65);
+    word-break:keep-all;
+  }
+
+  /* 마스코트 — 살짝 둥실, 누르면 반짝 */
+  .mascot-wrap{
+    position:relative;
+    flex:0 0 auto;
+    width:124px;height:124px;
+    margin:0 -6px -6px 0;
+    border:0;background:none;padding:0;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .mascot-wrap .mascot{
+    position:relative;z-index:2;
+    width:100%;height:100%;
+    object-fit:contain;
+    display:block;
+    animation:bob 3.4s ease-in-out infinite;
+    filter:drop-shadow(0 10px 12px rgba(23,74,104,.28));
+    transition:transform .12s ease;
+  }
+  .mascot-wrap:active .mascot{transform:scale(.94)}
+  @keyframes bob{
+    0%,100%{transform:translateY(0) rotate(-2.5deg)}
+    50%{transform:translateY(-7px) rotate(2.5deg)}
+  }
+  .mascot-wrap.pop .mascot{animation:bop .55s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes bop{
+    0%{transform:scale(.92) rotate(0)}
+    45%{transform:scale(1.12) rotate(-6deg)}
+    100%{transform:scale(1) rotate(0)}
+  }
+  .ring{
+    position:absolute;left:50%;top:50%;
+    width:70px;height:70px;margin:-35px 0 0 -35px;
+    border-radius:50%;
+    border:3px solid rgba(255,255,255,.95);
+    opacity:0;pointer-events:none;z-index:1;
+  }
+  .mascot-wrap.pop .ring{animation:ring .65s ease-out forwards}
+  @keyframes ring{
+    0%{opacity:.95;transform:scale(.45)}
+    100%{opacity:0;transform:scale(1.85)}
+  }
+  .spark{
+    position:absolute;left:50%;top:46%;
+    width:8px;height:8px;margin:-4px 0 0 -4px;
+    background:radial-gradient(circle,#FFF3B0 0 45%,#FFD24D 46% 100%);
+    border-radius:50%;
+    opacity:0;pointer-events:none;z-index:3;
+    box-shadow:0 0 10px rgba(255,205,60,.9);
+  }
+  .mascot-wrap.pop .spark{animation:spark .7s ease-out forwards}
+  @keyframes spark{
+    0%{opacity:1;transform:translate(0,0) scale(1)}
+    100%{opacity:0;transform:translate(var(--sx,12px),var(--sy,-34px)) scale(.3)}
+  }
+  .bubble{
+    position:absolute;
+    right:2px;top:-8px;
+    padding:5px 10px 6px;
+    border-radius:12px;
+    background:#fff;
+    color:var(--coral-deep);
+    font-family:var(--round);
+    font-size:11.5px;
+    line-height:1;
+    white-space:nowrap;
+    box-shadow:0 6px 14px -6px rgba(40,90,120,.5);
+    opacity:0;transform:translateY(6px) scale(.9);
+    transition:opacity .18s,transform .18s;
+    pointer-events:none;
+    z-index:4;
+  }
+  .bubble::after{
+    content:"";position:absolute;left:24px;bottom:-5px;
+    width:10px;height:10px;background:#fff;border-radius:2px;transform:rotate(45deg);
+  }
+  .mascot-wrap.pop .bubble{opacity:1;transform:translateY(-2px) scale(1)}
+
+  /* 히어로 안 숫자 카드 */
+  .stats{
+    position:relative;
+    margin-top:10px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:7px;
+  }
+  .stat{
+    padding:8px 6px 9px;
+    border-radius:14px;
+    background:rgba(255,255,255,.86);
+    border:1px solid rgba(255,255,255,.95);
+    box-shadow:0 6px 14px -10px rgba(20,80,110,.65);
+    text-align:center;
+    min-width:0;
+    backdrop-filter:blur(2px);
+  }
+  .stat .k{display:block;font-size:10.5px;font-weight:700;color:#4E7C97;letter-spacing:-.01em}
+  .stat .v{
+    display:flex;align-items:baseline;justify-content:center;gap:1px;
+    font-family:var(--round);
+    font-size:23px;line-height:1.15;
+    color:var(--navy);
+  }
+  .stat .v small{font-family:var(--body);font-size:10.5px;font-weight:700;color:#7A9BB0}
+  .stat.hot .v{color:var(--coral-deep)}
+  .stat.warm .v{color:var(--gold-deep)}
+
+  /* ══ 거르개 ═════════════════════════════ */
+  .filters{
+    position:sticky;
+    top:0;
+    z-index:6;
+    margin:12px -14px 0;
+    padding:8px 14px 9px;
+    background:var(--cream);
+    box-shadow:0 8px 12px -10px rgba(150,110,60,.35);
+    display:flex;
+    gap:7px;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .filters::after{
+    content:"";
+    position:absolute;left:0;right:0;bottom:-12px;height:12px;
+    background:linear-gradient(rgba(255,247,234,.95),rgba(255,247,234,0));
+    pointer-events:none;
+  }
+  .filters::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    appearance:none;
+    border:1px solid #F0DFC8;
+    background:var(--paper);
+    color:var(--ink2);
+    border-radius:999px;
+    padding:8px 13px 9px;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:-.02em;
+    cursor:pointer;
+    box-shadow:0 2px 0 rgba(232,212,186,.7);
+    transition:background .16s,color .16s,border-color .16s,box-shadow .16s;
+  }
+  .chip img{width:15px;height:15px;object-fit:contain;margin-top:-1px}
+  .chip b{
+    font-family:var(--round);
+    font-weight:400;
+    font-size:12px;
+    color:#B29C86;
+    margin-left:1px;
+  }
+  .chip[aria-pressed="true"]{
+    background:linear-gradient(180deg,#FF7A5C,var(--coral) 55%,#F4462C);
+    border-color:#F4462C;
+    color:#fff;
+    box-shadow:0 3px 0 #C93B26, 0 8px 14px -8px rgba(220,70,45,.9);
+  }
+  .chip[aria-pressed="true"] b{color:rgba(255,255,255,.85)}
+
+  /* ══ 구역 제목 ══════════════════════════ */
+  .sec-head{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    margin:16px 2px 9px;
+  }
+  .sec-head img{width:21px;height:21px;object-fit:contain;flex:0 0 auto}
+  .sec-head h2{
+    margin:0;
+    font-family:var(--round);
+    font-weight:400;
+    font-size:18px;
+    letter-spacing:-.02em;
+    color:var(--ink);
+    line-height:1.2;
+  }
+  .sec-head .hint{
+    margin-left:auto;
+    font-size:11px;
+    font-weight:600;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+
+  /* ══ 경품 카드 ══════════════════════════ */
+  .tickets{display:grid;gap:10px}
+  .ticket.soon-out{display:none}
+  /* 목록이 그려질 때 카드가 살짝 떠오르는 정도만 (리스트가 길어 상단 몇 장만) */
+  .ticket{animation:rise .32s cubic-bezier(.2,.7,.3,1) both}
+  .ticket:nth-child(2){animation-delay:.03s}
+  .ticket:nth-child(3){animation-delay:.06s}
+  .ticket:nth-child(4){animation-delay:.09s}
+  .ticket:nth-child(5){animation-delay:.12s}
+  .ticket:nth-child(n+6){animation-delay:.14s}
+  @keyframes rise{
+    from{opacity:0;transform:translateY(8px)}
+    to{opacity:1;transform:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .ticket,.mascot-wrap .mascot{animation:none}
+    .ticket{opacity:1}
+  }
+  .ticket{
+    position:relative;
+    background:var(--paper);
+    border:1px solid #FFEBD6;
+    border-radius:20px;
+    padding:12px 13px 13px;
+    box-shadow:0 2px 0 rgba(240,220,193,.85), 0 14px 26px -20px rgba(120,80,40,.7);
+    min-width:0;
+  }
+  .ticket.is-done{background:#FCFAF6}
+  .ticket.is-done .t-body{opacity:.62}
+  .ticket.is-closed .dday{background:#F1ECE5;color:#A79A8C;box-shadow:none}
+  .ticket.is-closed .dday-ico{filter:grayscale(1);opacity:.5}
+
+  .t-head{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    min-width:0;
+  }
+  .dday{
+    display:inline-flex;
+    align-items:center;
+    gap:3px;
+    flex:0 0 auto;
+    padding:4px 9px 5px;
+    border-radius:999px;
+    background:var(--coral-soft);
+    color:var(--coral-deep);
+    font-family:var(--round);
+    font-size:13px;
+    line-height:1;
+    letter-spacing:-.01em;
+  }
+  .dday.hot{
+    background:linear-gradient(180deg,#FF7E60,#F4432B);
+    color:#fff;
+    box-shadow:0 3px 8px -3px rgba(240,67,43,.85);
+  }
+  .dday.calm{background:var(--mint-soft);color:#0F8A71}
+  .dday img{width:13px;height:13px;object-fit:contain}
+  .due{
+    font-size:11.5px;
+    font-weight:600;
+    color:var(--muted);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .mine{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    margin-left:auto;
+    flex:0 0 auto;
+    padding:5px 9px 6px;
+    border-radius:999px;
+    border:1px solid #EADCC9;
+    background:#FFFDF9;
+    font-size:11.5px;
+    font-weight:700;
+    color:var(--muted);
+    cursor:pointer;
+    user-select:none;
+  }
+  .mine input{position:absolute;opacity:0;width:1px;height:1px}
+  .mine .box{
+    width:15px;height:15px;
+    border-radius:5px;
+    border:1.5px solid #DCCBB6;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:#fff;
+    flex:0 0 auto;
+  }
+  .mine .box svg{width:10px;height:10px;opacity:0}
+  .mine .txt-done{display:none}
+  .mine input:checked + .box{background:var(--mint);border-color:var(--mint)}
+  .mine input:checked + .box svg{opacity:1}
+  .mine input:checked ~ .txt-todo{display:none}
+  .mine input:checked ~ .txt-done{display:inline;color:#0F8A71}
+  .mine input:focus-visible + .box{outline:2px solid var(--coral);outline-offset:2px}
+  .mine:has(input:checked){border-color:#BEEADC;background:var(--mint-soft)}
+
+  .t-body{margin-top:9px;min-width:0}
+  .org{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    font-size:11.5px;
+    font-weight:700;
+    color:#8E7F71;
+    letter-spacing:-.01em;
+  }
+  .org .name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .org .ann{
+    margin-left:auto;flex:0 0 auto;
+    font-size:10.5px;font-weight:700;color:#B08A46;white-space:nowrap;
+  }
+  .org .tag{
+    flex:0 0 auto;
+    padding:1px 5px 2px;
+    border-radius:5px;
+    background:#EFF6FA;
+    color:#3D7C9B;
+    font-size:10px;
+    font-weight:800;
+  }
+  .ticket h3{
+    margin:3px 0 0;
+    font-size:16px;
+    font-weight:800;
+    line-height:1.34;
+    letter-spacing:-.03em;
+    word-break:keep-all;
+    color:var(--ink);
+  }
+  .prize{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin:8px 0 0;
+    padding:7px 9px 8px;
+    border-radius:12px;
+    background:linear-gradient(180deg,#FFF8E6,#FFF2D6);
+    border:1px solid #FBE3AF;
+    font-size:13.5px;
+    font-weight:700;
+    color:#6B4E20;
+    line-height:1.35;
+    min-width:0;
+  }
+  .prize img{width:20px;height:20px;object-fit:contain;flex:0 0 auto;margin-top:-1px}
+  .prize span{min-width:0;word-break:keep-all}
+  .prize b{color:#B9761A;font-weight:800}
+
+  .meta{
+    margin:7px 0 0;
+    padding:0;
+    list-style:none;
+    display:flex;
+    flex-wrap:wrap;
+    gap:2px 9px;
+    font-size:11.5px;
+    font-weight:500;
+    color:#94857A;
+  }
+  .meta li{position:relative;padding-left:7px}
+  .meta li::before{content:"";position:absolute;left:0;top:.62em;width:3px;height:3px;border-radius:50%;background:#E0CFB9}
+
+  .actions{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    margin-top:11px;
+  }
+  /* 두툼한 3D 글로시 CTA */
+  .go{
+    position:relative;
+    flex:1 1 auto;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    height:44px;
+    border-radius:14px;
+    background:linear-gradient(180deg,#FF8064 0%,#FF5C43 46%,#F0402A 100%);
+    color:#fff;
+    font-size:15px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    text-decoration:none;
+    border:1px solid #F0402A;
+    box-shadow:0 3px 0 #C93B26, 0 10px 18px -10px rgba(224,70,45,.95), inset 0 1.5px 0 rgba(255,255,255,.55);
+    text-shadow:0 1px 1px rgba(150,35,20,.35);
+    transition:transform .08s,box-shadow .08s;
+  }
+  .go:active{
+    transform:translateY(2px);
+    box-shadow:0 1px 0 #C93B26, 0 5px 10px -8px rgba(224,70,45,.9), inset 0 1.5px 0 rgba(255,255,255,.4);
+  }
+  .go .arrow{font-family:var(--body);font-weight:800;opacity:.9}
+  .go[aria-disabled="true"]{
+    background:#F3EDE5;
+    border-color:#EADCC9;
+    color:#A89B8D;
+    box-shadow:0 3px 0 #E7DACA;
+    text-shadow:none;
+    pointer-events:none;
+  }
+  .src{
+    flex:0 0 auto;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    height:44px;
+    padding:0 13px;
+    border-radius:14px;
+    background:#FFFDF8;
+    border:1px solid #EFDFC9;
+    box-shadow:0 2px 0 #F0E2CE;
+    font-size:12.5px;
+    font-weight:700;
+    color:#8A7A6A;
+    text-decoration:none;
+  }
+  .src:active{transform:translateY(1px)}
+
+  .stamp{display:none}
+
+  /* ══ 응모 완료 · 발표 대기 줄 ════════════ */
+  .done-list{display:grid;gap:8px}
+  .done{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 12px;
+    background:var(--paper);
+    border:1px solid #FFEBD6;
+    border-radius:16px;
+    box-shadow:0 2px 0 rgba(240,220,193,.8), 0 10px 20px -18px rgba(120,80,40,.6);
+    min-width:0;
+  }
+  .done .seal{
+    flex:0 0 auto;
+    width:36px;height:36px;
+    border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--mint-soft);
+  }
+  .done.wait .seal{background:var(--gold-soft)}
+  .done .seal svg{display:block}
+  .done .body{flex:1 1 auto;min-width:0}
+  .done .t{font-size:13.5px;font-weight:800;line-height:1.35;word-break:keep-all;letter-spacing:-.02em}
+  .done .s{font-size:11px;color:var(--muted);margin-top:2px;font-weight:500}
+  .done .when{
+    flex:0 0 auto;
+    text-align:right;
+    font-size:10.5px;
+    font-weight:600;
+    color:var(--muted);
+    line-height:1.35;
+  }
+  .done .when b{
+    display:block;
+    font-family:var(--round);
+    font-weight:400;
+    font-size:18px;
+    color:var(--gold-deep);
+    letter-spacing:-.01em;
+  }
+  .done .when.today b{color:var(--coral-deep)}
+
+  /* ══ 날짜 묶음 ══════════════════════════ */
+  .day-group{margin-bottom:4px}
+  .day-label{
+    display:flex;align-items:center;gap:8px;
+    margin:12px 2px 7px;
+    font-size:11.5px;
+    color:var(--muted);
+  }
+  .day-label b{
+    font-family:var(--round);
+    font-size:14px;
+    color:var(--ink);
+    font-weight:400;
+  }
+  .day-label .bar{flex:1;height:1px;background:linear-gradient(90deg,#EEDCC4,transparent)}
+  .day-label .dd{
+    font-family:var(--round);
+    font-size:13px;
+    color:var(--muted);
+  }
+  .day-label .dd.hot{color:var(--coral-deep)}
+
+  /* ══ 당첨자 발표 ════════════════════════ */
+  .aw-head{
+    display:flex;align-items:center;gap:8px;
+    margin:14px 2px 8px;
+    font-size:11.5px;color:var(--muted);
+  }
+  .aw-head b{
+    font-family:var(--round);
+    font-size:15px;font-weight:400;color:var(--ink);
+  }
+  .aw-head .bar{flex:1;height:1px;background:linear-gradient(90deg,#EEDCC4,transparent)}
+  .aw-head .n{color:var(--coral-deep);font-weight:800;font-family:var(--round)}
+  .aw + .aw{margin-top:9px}
+  .aw{
+    display:flex;align-items:flex-start;gap:10px;
+    padding:11px 12px;
+    background:var(--paper);
+    border:1px solid #FFEBD6;
+    border-radius:18px;
+    box-shadow:0 2px 0 rgba(240,220,193,.8), 0 12px 22px -20px rgba(120,80,40,.6);
+    min-width:0;
+  }
+  .aw .date{
+    flex:0 0 52px;
+    text-align:center;
+    padding:2px 0 0;
+  }
+  .aw .date .m{display:block;font-size:10px;font-weight:700;color:var(--muted)}
+  .aw .date .d{
+    display:block;
+    font-family:var(--round);
+    font-size:23px;line-height:1.1;color:var(--ink);
+  }
+  .aw .date .dd{
+    display:inline-block;margin-top:4px;
+    padding:2px 6px 3px;
+    border-radius:999px;
+    background:var(--gold-soft);
+    font-family:var(--round);
+    font-size:11px;color:var(--gold-deep);
+    letter-spacing:.01em;
+  }
+  .aw.is-due .date .d{color:var(--coral-deep)}
+  .aw.is-due .date .dd{background:var(--coral-soft);color:var(--coral-deep)}
+  .aw .body{flex:1 1 auto;min-width:0}
+  .aw .org{font-size:11px}
+  .aw .t{
+    font-size:14px;font-weight:800;line-height:1.35;
+    margin-top:1px;word-break:keep-all;letter-spacing:-.02em;
+  }
+  .aw .p{font-size:11.5px;font-weight:700;color:#9A7320;margin-top:3px;line-height:1.4}
+  .aw .foot{display:flex;align-items:center;gap:6px;margin-top:9px}
+  .aw .method{
+    font-size:10px;font-weight:800;
+    padding:2px 6px 3px;
+    border-radius:6px;
+    background:#EFF6FA;
+    color:#3D7C9B;
+    white-space:nowrap;
+  }
+  .aw .method.only-personal{background:var(--gold-soft);color:#A17A20}
+  .aw .note{margin:6px 0 0;font-size:10.5px;font-weight:500;color:var(--muted);line-height:1.4}
+  .aw .cta{
+    display:inline-flex;align-items:center;gap:3px;
+    flex:0 0 auto;
+    margin-left:auto;
+    height:34px;
+    padding:0 12px;
+    border-radius:11px;
+    background:linear-gradient(180deg,#FF8064,#FF5C43 50%,#F0402A);
+    color:#fff;
+    font-size:12px;font-weight:800;
+    text-decoration:none;
+    border:1px solid #F0402A;
+    box-shadow:0 2px 0 #C93B26, inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .aw .cta:active{transform:translateY(1px);box-shadow:0 1px 0 #C93B26}
+  .aw .cta.quiet{
+    background:#F3EDE5;border-color:#EADCC9;color:#A89B8D;box-shadow:0 2px 0 #E7DACA;pointer-events:none;
+  }
+
+  .hidden{display:none !important}
+
+  .empty{
+    padding:20px 16px 22px;
+    border-radius:18px;
+    background:#FFFDF8;
+    border:1px dashed #EDDBC2;
+    color:var(--muted);
+    font-size:12.5px;
+    font-weight:500;
+    line-height:1.6;
+    text-align:center;
+  }
+  .empty img{width:40px;height:40px;object-fit:contain;display:block;margin:0 auto 8px;opacity:.9}
+  .empty b{display:block;font-size:13.5px;font-weight:800;color:var(--ink);margin-bottom:3px;letter-spacing:-.02em}
+
+  .fine{
+    margin:18px 0 0;
+    font-size:10.5px;
+    font-weight:500;
+    color:#B0A090;
+    line-height:1.6;
+    text-align:center;
+  }
+
+  /* ══ 인앱 광고(배너) ═══════════════════ */
+  /* 토스 앱 안에서 광고가 실제로 붙었을 때만 켜진다(main.js).
+     일반 브라우저 미리보기에서는 display:none 이라 빈 칸이 보이지 않는다. */
+  .ad-slot{
+    display:none;
+    position:fixed;
+    left:0;right:0;bottom:0;
+    width:100%;
+    height:104px;
+    z-index:60;
+    background:#FFFDF8;
+    border-top:1px solid #F0E2CE;
+  }
+  .ad-slot.on{display:block}
+
+  @media (min-width:430px){
+    h1{font-size:36px}
+    .mascot-wrap{width:136px;height:136px}
+    .prize{font-size:13.5px}
+  }
+  /* 좌은 폰(320~350): 제목과 마스코트를 줄여 한 줄에 담는다 */
+  @media (max-width:352px){
+    .hero{padding:12px 13px 13px;border-radius:22px}
+    h1{font-size:27px}
+    .sub{font-size:11.5px}
+    .mascot-wrap{width:100px;height:100px;margin-right:-4px}
+    .stats{gap:5px}
+    .stat .v{font-size:21px}
+    .ticket h3{font-size:15px}
+    .go{font-size:14px}
+  }
+</style>
+  <script type="module" crossorigin src="assets/index-D4cLeSNg.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══ 히어로 ══ -->
+  <header class="hero">
+    <div class="hero-top">
+      <span class="pill"><i class="dot"></i><span id="todayLine">오늘</span></span>
+      <span class="pill ghost">전국 · 로그인 없음</span>
+    </div>
+
+    <div class="hero-main">
+      <div class="hero-copy">
+        <h1>오늘뭐뿌려<span class="q">?</span></h1>
+        <p class="sub">마감 임박 경품만 골라 담았어요</p>
+      </div>
+
+      <button class="mascot-wrap" id="mascot" type="button" aria-label="선물 상자 캐릭터">
+        <span class="spark"></span>
+        <span class="ring"></span>
+        <span class="bubble" id="bubble">오늘도 행운!</span>
+        <img class="mascot" src="assets/mascot.webp" alt="">
+      </button>
+    </div>
+
+    <div class="stats">
+      <div class="stat hot">
+        <span class="k">응모 가능</span>
+        <span class="v"><span id="cntOpen">22</span><small>건</small></span>
+      </div>
+      <div class="stat">
+        <span class="k">내 응모</span>
+        <span class="v"><span id="cntDone">0</span><small>건</small></span>
+      </div>
+      <div class="stat warm">
+        <span class="k">다음 발표</span>
+        <span class="v num" id="cntNext">D-2</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══ 거르개 ══ -->
+  <nav class="filters" aria-label="목록 거르기">
+    <button class="chip" type="button" data-filter="all" aria-pressed="true">전체 <b id="chipOpen">22</b></button>
+    <button class="chip" type="button" data-filter="soon" aria-pressed="false">
+      <img src="assets/ico_flame.webp" alt="">마감임박
+    </button>
+    <button class="chip" type="button" data-filter="done" aria-pressed="false">내 응모 <b id="chipDone">0</b></button>
+    <button class="chip" type="button" data-filter="awards" aria-pressed="false">
+      <img src="assets/ico_trophy.webp" alt="">당첨 발표 <b id="chipAwards">24</b>
+    </button>
+    <button class="chip" type="button" data-filter="wait" aria-pressed="false">발표 대기 <b id="chipWait">0</b></button>
+  </nav>
+
+  <!-- ══ 1. 응모 가능 ══ -->
+  <section id="secOpen" data-group="open">
+    <div class="sec-head">
+      <img src="assets/ico_gift.webp" alt="">
+      <h2>지금 응모할 수 있어요</h2>
+      <span class="hint" id="openHint">마감 임박순</span>
+    </div>
+
+    <!-- 카드 목록은 src/main.js 가 외부 JSON(없으면 내장 기본 목록)으로 그립니다 -->
+    <div class="tickets"></div>
+  </section>
+
+  <!-- ══ 2. 내 응모 ══ -->
+  <section id="secDone" data-group="done" class="hidden">
+    <div class="sec-head">
+      <img src="assets/ico_ticket.webp" alt="">
+      <h2>내가 응모한 이벤트</h2>
+      <span class="hint">발표일까지 기다리는 중</span>
+    </div>
+
+    <div class="done-list" id="doneList"></div>
+    <div class="empty" id="doneEmpty">
+      <img src="assets/ico_ticket.webp" alt="">
+      <b>아직 응모 표시한 이벤트가 없어요</b>
+      응모하고 나서 카드의 '내가 했어요'를 누르면 여기에 쌓여요.
+    </div>
+  </section>
+
+  <!-- ══ 3. 당첨자 발표 ══ -->
+  <section id="secAwards" data-group="awards" class="hidden">
+    <div class="sec-head">
+      <img src="assets/ico_trophy.webp" alt="">
+      <h2>당첨자 발표</h2>
+      <span class="hint" id="awardsHint">발표일 순 · 공식 링크</span>
+    </div>
+
+    <div id="awardsList"></div>
+    <div class="empty" id="awardsEmpty">
+      <img src="assets/ico_trophy.webp" alt="">
+      <b>아직 발표 일정이 없어요</b>
+      발표일이 잡힌 이벤트가 확인되면 여기에 발표일 순으로 쌓여요.
+    </div>
+  </section>
+
+  <!-- ══ 4. 발표 대기 ══ -->
+  <section id="secWait" data-group="wait" class="hidden">
+    <div class="sec-head">
+      <img src="assets/ico_bell.webp" alt="">
+      <h2>발표 기다리는 순서</h2>
+      <span class="hint" id="waitHint">내 응모 0건</span>
+    </div>
+
+    <div id="waitList"></div>
+    <div class="empty" id="waitEmpty">
+      <img src="assets/ico_bell.webp" alt="">
+      <b>아직 기다리는 발표가 없어요</b>
+      응모한 이벤트를 체크하면 발표일이 가까운 순서로 정리돼요.
+    </div>
+  </section>
+
+  <p class="fine">공공기관 공고 기준 · 매일 아침 자동 업데이트</p>
+</div>
+
+<!-- 인앱 광고(배너) 자리 — 안쪽은 비워 두어야 SDK가 광고를 붙일 수 있어요 -->
+<div id="adSlot" class="ad-slot"></div>
+
+</body>
+</html>
