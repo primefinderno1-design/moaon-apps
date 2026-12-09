@@ -460,9 +460,8 @@
   #foil{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;touch-action:none;cursor:grab}
   #foil:active{cursor:grabbing}
   #dust{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:4;pointer-events:none}
-  .sheen{position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(112deg,transparent 40%,rgba(255,250,230,.08) 47%,rgba(255,246,214,.035) 53%,transparent 62%);background-size:260% 100%;background-repeat:no-repeat;animation:sheenMove 7s ease-in-out infinite;transition:opacity .4s}
+  .sheen{position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(112deg,transparent 40%,rgba(255,250,230,.08) 47%,rgba(255,246,214,.035) 53%,transparent 62%);background-size:260% 100%;background-position:52% 0;background-repeat:no-repeat;transition:opacity .4s}
   .sheen.off{opacity:0}
-  @keyframes sheenMove{0%,52%{background-position:170% 0}86%,100%{background-position:-70% 0}}
   .foil-hint{position:absolute;left:0;right:0;bottom:11px;z-index:5;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:800;color:rgba(66,44,12,.76);pointer-events:none;transition:opacity .35s;text-shadow:0 1px 0 rgba(255,244,200,.7)}
   .foil-hint svg{width:14px;height:14px}
   .foil-hint.off{opacity:0}
@@ -538,8 +537,7 @@
 
   /* ── 로딩 · 플래시 ────────────────────── */
   .loader{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(10,13,21,.82);backdrop-filter:blur(4px)}
-  .spinner{width:34px;height:34px;border-radius:50%;border:2px solid rgba(232,197,123,.16);border-top-color:var(--gold);animation:spin .9s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
+  .spinner{width:34px;height:34px;border-radius:50%;border:2px solid rgba(232,197,123,.22);border-top-color:var(--gold);border-right-color:rgba(232,197,123,.55)}
   .loader p{margin:0;font-size:14px;color:var(--gold-3);letter-spacing:.03em}
   #flash{position:fixed;inset:0;z-index:75;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 46%,rgba(255,252,235,.92) 0%,rgba(255,231,168,.62) 22%,rgba(232,197,123,.22) 42%,transparent 68%)}
   #flash.on{animation:flash .9s ease-out forwards}
@@ -672,22 +670,32 @@ body{
 .mascot-stage img{
   position:relative;height:126px;width:auto;object-fit:contain;
   filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));
-  animation:msFloat 3.8s ease-in-out infinite;
+  /* 아주 느린 호흡만 — 5초에 3px, 회전·기울임 없음 */
+  animation:mascotBreath 5s ease-in-out infinite;
+  pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;
 }
+.mascot-stage:focus-visible{outline:2px solid rgba(255,212,121,.75);outline-offset:4px;border-radius:20px}
 .mascot-stage img.happy{position:absolute;bottom:0;opacity:0;transition:opacity .18s}
 .mascot-stage.pop img.happy{opacity:1}
 .mascot-stage.pop img.say{opacity:0}
 .mascot-stage.pop img{animation:msHop .6s cubic-bezier(.3,1.3,.5,1)}
-@keyframes msFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes mascotBreath{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes msHop{0%{transform:translateY(0) scale(1)}30%{transform:translateY(-14px) scale(1.06,.94)}
   58%{transform:translateY(4px) scale(.95,1.06)}100%{transform:translateY(0) scale(1)}}
-.sparkle{
-  position:absolute;width:15px;height:15px;pointer-events:none;
-  background:radial-gradient(circle,#FFFBE0 0 32%,rgba(255,224,130,.9) 46%,rgba(255,224,130,0) 72%);
-  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
-  animation:twk 2.8s ease-in-out infinite;
+/* 말풍선 — 고양이를 톡 누르면 1.9초만 떠 있다 사라진다 (반복 없음) */
+.mascot-bubble{
+  position:absolute;left:6px;top:8px;z-index:3;max-width:150px;
+  padding:8px 11px;border-radius:14px 14px 14px 5px;
+  background:linear-gradient(180deg,#FFF9E8,#FFE7AE);
+  border:1.5px solid rgba(255,212,121,.85);
+  color:#4A2A05;font-family:var(--round);font-size:12.5px;line-height:1.4;letter-spacing:-.01em;
+  text-align:left;word-break:keep-all;
+  box-shadow:0 3px 0 rgba(120,70,0,.22), 0 8px 16px rgba(0,0,0,.35);
+  opacity:0;transform:translateY(4px);
+  transition:opacity .18s ease, transform .22s ease;
+  pointer-events:none;
 }
-@keyframes twk{0%,100%{transform:scale(.4) rotate(0);opacity:.2}50%{transform:scale(1) rotate(20deg);opacity:1}}
+.mascot-bubble.show{opacity:1;transform:none}
 
 /* ── 히어로 카드 ───────────────────────────────────── */
 .hero{
@@ -1075,10 +1083,9 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
       <span class="today-chip" id="hudDate">오늘</span>
     </div>
 
-    <div class="mascot-stage" id="mascotStage" aria-hidden="true">
+    <div class="mascot-stage" id="mascotStage" role="button" tabindex="0" aria-label="운세도사 고양이에게 인사하기">
       <span class="m-glow"></span>
-      <span class="sparkle" style="left:19%;top:24%"></span>
-      <span class="sparkle" style="right:17%;top:36%;animation-delay:.9s"></span>
+      <span class="mascot-bubble" id="mascotBubble" role="status" aria-live="polite"></span>
       <img class="say" src="assets/mascot.webp" alt="">
       <img class="happy" src="assets/mascot_happy.webp" alt="">
     </div>
@@ -4263,14 +4270,39 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
 
   /* ── 마스코트 · 금화 폭발 ───────────────────── */
   var popTimer = 0;
-  function pop() {
+  var bubbleTimer = 0;
+  var lineIdx = 0;
+  var TAP_LINES = [
+    '오늘 기운이 참 좋아요',
+    '후~ 좋은 기운 받아 가세요',
+    '복권은 소소하게, 마음은 크게!',
+    '오늘도 무병장수예요'
+  ];
+
+  function hop() {
     var st = $('mascotStage');
-    if (st) {
-      st.classList.add('pop');
-      clearTimeout(popTimer);
-      popTimer = setTimeout(function () { st.classList.remove('pop'); }, 1600);
-    }
-    coins();
+    if (!st) return;
+    st.classList.add('pop');
+    clearTimeout(popTimer);
+    popTimer = setTimeout(function () { st.classList.remove('pop'); }, 1600);
+  }
+
+  function say(text) {
+    var b = $('mascotBubble');
+    if (!b) return;
+    b.textContent = text;
+    b.classList.add('show');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(function () { b.classList.remove('show'); }, 1900);
+  }
+
+  /* 결과 순간: 만세 + 금화 */
+  function pop() { hop(); coins(); }
+
+  /* 고양이를 직접 눌렀을 때: 한 번 폴짝 + 말풍선 (반복 없음) */
+  function pat() {
+    hop();
+    say(TAP_LINES[lineIdx++ % TAP_LINES.length]);
   }
 
   function coins() {
@@ -4329,6 +4361,18 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
     paintHud();
     paintTabs();
     watch();
+
+    var st = $('mascotStage');
+    if (st) {
+      st.addEventListener('click', pat);
+      st.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          pat();
+        }
+      });
+    }
+
     // 자정이 지나면 남은 복권 표시도 새로
     setInterval(paintHud, 60000);
   }
