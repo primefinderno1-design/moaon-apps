@@ -833,6 +833,10 @@ window.ME_STAGES = [
 
     var out = { key: key, no: num(item.no, 1, 999), img: img, preview: imgSrc(item.preview) || '' };
 
+    // shape: 앱이 화면 해상도로 직접 그리는 벡터 깊이맵 이름(예: 'fish'). 있으면 그림보다 우선.
+    var shape = str(item.shape, 24);
+    if (shape && /^[a-z0-9_]+$/i.test(shape)) out.shape = shape;
+
     if (answer) {
       var opts = [];
       if (Array.isArray(item.options)) {
@@ -872,7 +876,7 @@ window.ME_STAGES = [
       if (!s) return;
       var at = -1;
       for (var i = 0; i < list.length; i++) if (list[i].key === s.key) { at = i; break; }
-      if (at < 0 && !s.img) return;             // 새 스테이지는 완성 그림이 있어야 한다
+      if (at < 0 && !s.img && !s.shape) return;  // 새 스테이지는 완성 그림이나 도형 이름이 있어야 한다
       if (at >= 0) {
         var merged = {};
         for (var k in list[at]) merged[k] = list[at][k];
@@ -2279,7 +2283,7 @@ window.ME_STAGES = [
     });
     if (!st.endless) {
       var nx = S[state.i + 1];
-      if (nx && nx.depth) MERender.paint(document.createElement('canvas'), nx);
+      if (nx && (nx.shape || nx.depth || nx.img)) MERender.paint(document.createElement('canvas'), nx);
     }
     window.scrollTo(0, 0);
   }
