@@ -181,24 +181,17 @@
   .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
   .foot-note{font-size:11.5px;color:#FFEED6;letter-spacing:.01em;text-shadow:0 1.5px 2px rgba(30,12,40,.6)}
 
-  /* ── 게임 HUD ─────────────────────────── */
-  .gh{display:flex;align-items:center;gap:10px;padding:8px 10px;position:sticky;top:0;z-index:12;
-    border-radius:18px;border:2.5px solid rgba(255,255,255,.7);
-    background:linear-gradient(180deg,rgba(22,26,58,.72),rgba(18,20,46,.62));
-    box-shadow:0 4px 0 rgba(10,12,32,.34), inset 0 1.5px 0 rgba(255,255,255,.28);
-    backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
-  .back{width:38px;height:38px;flex:0 0 auto;border-radius:12px;font-size:18px;line-height:1;display:grid;place-items:center;
-    background:linear-gradient(180deg,#FFFFFF,#E2EEFB);border:2.5px solid #FFFFFF;color:#1E3D5F;
-    box-shadow:0 3px 0 rgba(14,28,52,.42), inset 0 -2px 3px rgba(96,130,175,.22)}
-  .back:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(14,28,52,.42)}
-  .gh-t{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px}
-  .gh-k{display:grid;place-items:center;width:26px;height:26px;flex:0 0 auto;border-radius:9px;
-    font-family:'Barlow Condensed',sans-serif;font-size:12.5px;font-weight:700;color:#2A1600;
-    background:linear-gradient(180deg,#FFE27A,#F5AE18);border:2px solid #B97C00;
+  /* ── 게임 화면 제목 (헤더 바 아님 · 뒤로가기 없음) ── */
+  .gtitle{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 0 7px;
+    font-family:var(--round);font-size:15px;line-height:1.2;color:#FFF3DF;letter-spacing:-.01em;
+    text-shadow:0 2px 3px rgba(30,12,40,.68)}
+  .gtitle i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:8px;
+    font-family:'Barlow Condensed',sans-serif;font-size:11.5px;font-weight:700;color:#2A1600;
+    background:linear-gradient(180deg,#FFE27A,#F5AE18);border:1.5px solid #B97C00;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
-  .gh h2{margin:0;font-family:var(--round);font-weight:400;font-size:18px;color:#fff;letter-spacing:-.01em;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    text-shadow:0 2px 0 rgba(8,18,40,.65)}
+  /* 하단 도구 줄 — 토스 내비게이션 바와 겹치지 않는 '홈으로' */
+  .gtools{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:12px}
+  .gtools .btn-ghost{font-size:13.5px;padding:9px 16px}
 
   /* ── 결과 패널 ────────────────────────── */
   .result{margin-top:12px;text-align:center;padding:12px 14px;border-radius:20px;
@@ -480,13 +473,8 @@
 
   <!-- ── 01 룰렛 ────────────────────────── -->
   <section id="v-roulette" class="view hidden game">
-    <header class="gh">
-      <button class="back" data-back aria-label="뒤로">←</button>
-      <div class="gh-t"><span class="gh-k">01</span><h2>술자리 룰렛</h2></div>
-      <button class="snd sq" data-snd aria-label="효과음">🔊</button>
-    </header>
-
     <div class="gbody">
+      <p class="gtitle"><i>01</i>술자리 룰렛</p>
       <div class="wheel-wrap">
         <div class="pin" aria-hidden="true"></div>
         <canvas id="wheel" width="720" height="720" aria-label="룰렛 판"></canvas>
@@ -513,18 +501,18 @@
           <button class="btn-ghost" id="rlReset" style="width:100%;margin-top:7px">기본값으로 되돌리기</button>
         </div>
       </div>
+
+      <div class="gtools">
+        <button class="btn-ghost" data-home>홈으로</button>
+        <button class="snd sq" data-snd aria-label="효과음">🔊</button>
+      </div>
     </div>
   </section>
 
   <!-- ── 02 시한폭탄 ────────────────────── -->
   <section id="v-bomb" class="view hidden game">
-    <header class="gh">
-      <button class="back" data-back aria-label="뒤로">←</button>
-      <div class="gh-t"><span class="gh-k">02</span><h2>시한폭탄 돌리기</h2></div>
-      <button class="snd sq" data-snd aria-label="효과음">🔊</button>
-    </header>
-
     <div class="gbody">
+      <p class="gtitle"><i>02</i>시한폭탄 돌리기</p>
       <div class="seg" id="bombSeg">
         <button data-speed="fast">⚡ 초고속 4~8초</button>
         <button data-speed="normal" class="on">💣 기본 5~14초</button>
@@ -557,18 +545,18 @@
         <strong id="bombPenalty">—</strong>
       </div>
       <p class="mini">터질 때까지 옆 사람에게 넘기세요</p>
+
+      <div class="gtools">
+        <button class="btn-ghost" data-home>홈으로</button>
+        <button class="snd sq" data-snd aria-label="효과음">🔊</button>
+      </div>
     </div>
   </section>
 
   <!-- ── 03 소주병 ──────────────────────── -->
   <section id="v-bottle" class="view hidden game">
-    <header class="gh">
-      <button class="back" data-back aria-label="뒤로">←</button>
-      <div class="gh-t"><span class="gh-k">03</span><h2>소주병 돌리기</h2></div>
-      <button class="snd sq" data-snd aria-label="효과음">🔊</button>
-    </header>
-
     <div class="gbody">
+      <p class="gtitle"><i>03</i>소주병 돌리기</p>
       <div class="bottle-stage">
         <canvas id="bottle" width="720" height="720" aria-label="소주병 판"></canvas>
       </div>
@@ -588,18 +576,18 @@
 
       <button class="btn-main" id="btSpin" style="margin-top:9px">힘껏 돌리기</button>
       <p class="mini">병을 끌어다 놓아도 돌아가요</p>
+
+      <div class="gtools">
+        <button class="btn-ghost" data-home>홈으로</button>
+        <button class="snd sq" data-snd aria-label="효과음">🔊</button>
+      </div>
     </div>
   </section>
 
   <!-- ── 04 카드 ────────────────────────── -->
   <section id="v-cards" class="view hidden game">
-    <header class="gh">
-      <button class="back" data-back aria-label="뒤로">←</button>
-      <div class="gh-t"><span class="gh-k">04</span><h2>벌칙·미션 카드</h2></div>
-      <button class="snd sq" data-snd aria-label="효과음">🔊</button>
-    </header>
-
     <div class="gbody">
+      <p class="gtitle"><i>04</i>벌칙·미션 카드</p>
       <div class="seg" id="cardSeg">
         <button data-cat="light" class="on">가벼운 벌칙</button>
         <button data-cat="truth">진실·도전</button>
@@ -626,18 +614,18 @@
       <div class="mychips" id="myCards"></div>
 
       <p class="mini">카드를 누르면 바로 다음 카드</p>
+
+      <div class="gtools">
+        <button class="btn-ghost" data-home>홈으로</button>
+        <button class="snd sq" data-snd aria-label="효과음">🔊</button>
+      </div>
     </div>
   </section>
 
   <!-- ── 05 밸런스·눈치 ─────────────────── -->
   <section id="v-balance" class="view hidden game">
-    <header class="gh">
-      <button class="back" data-back aria-label="뒤로">←</button>
-      <div class="gh-t"><span class="gh-k">05</span><h2>밸런스·눈치</h2></div>
-      <button class="snd sq" data-snd aria-label="효과음">🔊</button>
-    </header>
-
     <div class="gbody">
+      <p class="gtitle"><i>05</i>밸런스·눈치</p>
       <div class="seg" id="balSeg">
         <button data-mode="bal" class="on">밸런스</button>
         <button data-mode="nun">눈치게임</button>
@@ -676,6 +664,11 @@
           <button class="btn-ghost" id="nunNext" style="font-size:15px">다음</button>
         </div>
         <p class="hintline" id="nunHint">화면을 누르면 정답이 보여요</p>
+      </div>
+
+      <div class="gtools">
+        <button class="btn-ghost" data-home>홈으로</button>
+        <button class="snd sq" data-snd aria-label="효과음">🔊</button>
       </div>
     </div>
   </section>
@@ -1049,7 +1042,8 @@
       go(btn.getAttribute('data-go'));
     });
   });
-  document.querySelectorAll('[data-back]').forEach(function (btn) {
+  // 게임 화면의 '홈으로' 칩 — 상단 뒤로가기 대신 하단에 둔다(토스 내비게이션 바 ← 와 중복 방지)
+  document.querySelectorAll('[data-home]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       Sound.tick();
       stopBomb(true);
