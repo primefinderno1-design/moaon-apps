@@ -662,9 +662,9 @@
 <script>/* 내 눈은 몇 등급? 매직아이 — 기본 12 스테이지 (통신이 없을 때의 기본값)
 
    원격 stages.json 이 있으면 같은 key 는 덮어쓰고, 새 key 는 뒤에 붙는다(src/remote.js).
-   · depth: 깊이맵 그림(페이지가 브라우저에서 입체를 그린다). art/depths.png 는
-     4열×3행 아틀라스이고 cell=[열,행] 이 이 스테이지의 칸이다.
-     원격 스테이지는 완성 그림(img)을 줄 수도 있다.
+   · shape: 브라우저가 화면 해상도(880×1020)로 직접 그리는 벡터 깊이맵 이름
+     (src/render.js SHAPES). 그림 파일을 쓰지 않아 획 경계가 칼같다.
+     원격 스테이지는 완성 그림(img)이나 shape 이름을 줄 수도 있다.
    · t3/t2: 별 3개·2개 기준 시간(초). 그보다 느리면 1개.
    · success: 성공률(%), options: 4지선다(정답 포함), hint: 텍스트 힌트.
 */
@@ -674,7 +674,7 @@ window.ME_STAGES = [
     answer: '숫자 7', options: ['숫자 1', '숫자 7', '영문 L', '번개'],
     hint: '한 자리 숫자야. 위쪽 가로획이 길게 뻗고, 아래로 비스듬히 내려가.',
     success: 92, t3: 8, t2: 14,
-    depth: 'art/depths.png', cell: [0, 0], seed: 1017,
+    shape: 'n7', seed: 1017,
     palette: ['#06263B', '#0E6E8C', '#4FD3C4', '#F2E8B8']
   },
   {
@@ -682,7 +682,7 @@ window.ME_STAGES = [
     answer: '하트', options: ['사과', '벚꽃', '하트', '물방울'],
     hint: '위가 두 갈래로 갈라졌어. 빨간 그 마음.',
     success: 89, t3: 8, t2: 14,
-    depth: 'art/depths.png', cell: [1, 0], seed: 1034,
+    shape: 'heart', seed: 1034,
     palette: ['#2A0A2E', '#7A1E5A', '#E5568A', '#FFD9A0']
   },
   {
@@ -690,7 +690,7 @@ window.ME_STAGES = [
     answer: '별', options: ['바람개비', '꽃', '별', '왕관'],
     hint: '뾰족한 갈래가 다섯 개. 밤하늘에서 반짝이는 그거.',
     success: 85, t3: 9, t2: 15,
-    depth: 'art/depths.png', cell: [2, 0], seed: 1051,
+    shape: 'star', seed: 1051,
     palette: ['#0A1030', '#2C3F9E', '#7C8DFF', '#EAF0FF']
   },
   {
@@ -698,7 +698,7 @@ window.ME_STAGES = [
     answer: '초승달', options: ['초승달', '도넛', '접시', '눈썹'],
     hint: '한쪽이 파인 둥근 달. 갈고리처럼 오목해.',
     success: 81, t3: 9, t2: 15,
-    depth: 'art/depths.png', cell: [3, 0], seed: 1068,
+    shape: 'moon', seed: 1068,
     palette: ['#101C22', '#2E5A4A', '#8FD8A8', '#FFF3C4']
   },
   {
@@ -706,7 +706,7 @@ window.ME_STAGES = [
     answer: '나비', options: ['잠자리', '나비', '부채', '꽃'],
     hint: '날개 네 장을 활짝 펴고, 더듬이가 두 가닥 솟았어.',
     success: 68, t3: 12, t2: 20,
-    depth: 'art/depths.png', cell: [0, 1], seed: 1085,
+    shape: 'butterfly', seed: 1085,
     palette: ['#2B1608', '#8A4A16', '#EEA43B', '#FFEBC7']
   },
   {
@@ -714,7 +714,7 @@ window.ME_STAGES = [
     answer: '고래', options: ['상어', '잠수함', '고래', '돌고래'],
     hint: '몸집이 크고 둥글어. 오른쪽에 꼬리지느러미가 솟아 있어.',
     success: 61, t3: 12, t2: 20,
-    depth: 'art/depths.png', cell: [1, 1], seed: 1102,
+    shape: 'whale', seed: 1102,
     palette: ['#04202A', '#0B5C6B', '#46BFA8', '#DDF7F0']
   },
   {
@@ -722,7 +722,7 @@ window.ME_STAGES = [
     answer: '왕관', options: ['성', '왕관', '밥그릇', '산'],
     hint: '머리에 쓰는 것. 뾰족한 봉우리 세 개에 구슬이 달렸어.',
     success: 55, t3: 13, t2: 21,
-    depth: 'art/depths.png', cell: [2, 1], seed: 1119,
+    shape: 'crown', seed: 1119,
     palette: ['#241024', '#6C2A5A', '#C56A9E', '#FFE1EF']
   },
   {
@@ -730,7 +730,7 @@ window.ME_STAGES = [
     answer: '열쇠', options: ['안경', '숟가락', '낫', '열쇠'],
     hint: '문을 여는 물건. 왼쪽에 둥근 고리, 오른쪽에 이빨.',
     success: 48, t3: 13, t2: 21,
-    depth: 'art/depths.png', cell: [3, 1], seed: 1136,
+    shape: 'key', seed: 1136,
     palette: ['#141A2C', '#3A4E86', '#7796E0', '#E7EEFF']
   },
   {
@@ -738,7 +738,7 @@ window.ME_STAGES = [
     answer: '티라노사우루스', options: ['악어', '티라노사우루스', '기린', '캥거루'],
     hint: '중생대 최강 육식 공룡. 짧은 앞발, 길게 뻗은 꼬리.',
     success: 34, t3: 18, t2: 28,
-    depth: 'art/depths.png', cell: [0, 2], seed: 1153,
+    shape: 'trex', seed: 1153,
     palette: ['#201408', '#6E3A12', '#D08A3A', '#FFEFD0']
   },
   {
@@ -746,7 +746,7 @@ window.ME_STAGES = [
     answer: '로켓', options: ['연필', '비행기', '로켓', '미사일'],
     hint: '우주로 가는 탈것. 뾰족한 머리에 양옆 날개, 아래 불꽃.',
     success: 29, t3: 18, t2: 28,
-    depth: 'art/depths.png', cell: [1, 2], seed: 1170,
+    shape: 'rocket', seed: 1170,
     palette: ['#0B1220', '#234A7A', '#5FA8E8', '#E9F5FF']
   },
   {
@@ -754,7 +754,7 @@ window.ME_STAGES = [
     answer: '다이아몬드', options: ['다이아몬드', '피라미드', '삼각김밥', '산'],
     hint: '가장 단단한 보석. 위는 넓게 깎이고 아래는 뾰족해.',
     success: 22, t3: 20, t2: 30,
-    depth: 'art/depths.png', cell: [2, 2], seed: 1187,
+    shape: 'diamond', seed: 1187,
     palette: ['#10161C', '#2F4F5E', '#8FD3E0', '#F4FCFF']
   },
   {
@@ -762,7 +762,7 @@ window.ME_STAGES = [
     answer: 'LOVE', options: ['LIVE', '777', 'HOME', 'LOVE'],
     hint: '네 글자 영문. “사랑”이라는 뜻이야.',
     success: 11, t3: 25, t2: 40,
-    depth: 'art/depths.png', cell: [3, 2], seed: 1204,
+    shape: 'love', seed: 1204,
     palette: ['#180B1E', '#5A2050', '#C15FA0', '#FFE2F2']
   }
 ];
@@ -928,41 +928,33 @@ window.ME_STAGES = [
   if (window.ME_REMOTE_ON !== false) { try { next(); } catch (e) {} }
 })();
 </script>
-<script>/* 내 눈은 몇 등급? 매직아이 — 입체 그림 렌더러
+<script>/* 내 눈은 몇 등급? 매직아이 — 입체 그림 렌더러 v8
  *
- * 스테이지마다 작은 깊이맵(d1~d12.png, 880×600 회색)만 앱에 넣고,
- * 화면에서 오토스테레오그램(SIRDS)을 직접 그린다.
- *   · 용량이 1/20 (깊이맵 224KB vs 입체 그림 4.6MB)
- *   · 화면 크기에 맞춰 항상 선명 (픽셀 복사가 기기에서 정확히 일치)
+ * v8 — 숫자·글자·도형을 화면 해상도(880×1020)에서 벡터로 직접 그린 깊이맵
+ *   · 저해상도 아틀라스(depths.png) 확대 방식 제거 → 획 경계가 픽셀 단위로 칼같다
+ *   · 모든 획은 최소 78px(880 폭 기준) 초고굵기 블록 활자 → 시차(최대 42px)보다
+ *     항상 굵고 넓어서 겹침(에코)이 생길 자리가 없다
+ *   · 깊이맵은 테두리만 22px 부드러운 베벨, 안쪽은 평평한 고원(plateau)
+ *   · 패턴은 이음새 없는 컬러 도트·그라디언트 타일(149×173) — 가로/세로 어디에도
+ *     이음새 줄이 없다. 자글자글한 점 노이즈 대신 눈이 편한 보케 패턴
+ *   · LOVE 같은 여러 글자는 2×2 로 크게 — 글자 사이 여백이 시차보다 넓다
  *
- * v6 — 입체감·또렷함 강화
- *   · 최대 시차 GAIN 0.26 → 0.36 (깊이 1.0 에서 간격이 117 → 75px, 화면 360px 폭에서 약 17px)
- *   · 배경 텍스처를 고주파·고대비로 (초점이 0.5초 만에 락온)
- *   · 깊이맵은 테두리 1~2px 만 부드러운 고원(plateau) — 윤곽이 칼같이 선다
- *   · 무한 도전용 즉석 깊이(depthFromDraw) 지원
- *
- * v5 — 폰 세로 화면용 세로형 캔버스(880×1020)
- *   · 깊이맵 한 칸(880×600)을 1:1 비율 그대로 조금 확대해 가운데 놓는다
- *     (세로로 늘리지 않으므로 실루엣이 찌그러지지 않는다)
- *   · 위아래 남는 자리는 깊이 0(바탕면)이라 패턴만 자연스럽게 이어진다
- *   · 반복 간격 SEP=117 은 그대로 — 초점 점 간격 = 화면폭 × 117/880
- *
- * 생성기는 work/magiceye/gen_stereogram.py — 같은 규칙(SEP·DEPTH_GAIN·패턴)을 쓴다.
+ * 화면이 어떤 폭이든 픽셀 복사가 정확히 맞도록, 캔버스는 항상 880×1020 로 그린다.
  */
 (function () {
   'use strict';
 
   var W = 880, H = 1020;         // 기준 해상도 (세로형)
-  var BW = 880, BH = 600;        // 깊이맵 한 칸의 기준 크기 (art/depths.png 칸)
-  var SEP = 117;                 // 기본 반복 간격 (폭의 1/7.5)
-  var GAIN = 0.36;               // 가까운 물체의 간격 감소 비율 (v6: 최대 시차 ≈ 42px)
-  var PAD = SEP + 12;            // 왼쪽 시드 여백
-  var FIT = 1.26;                // 실루엣 확대 한도 (1:1 비율 유지)
-  var EDGE = 12;                 // 실루엣이 가장자리에 닿지 않게 남기는 여백
-  var CACHE_MAX = 8;             // 기기 메모리 보호용 캐시 상한
+  var SEP = 117;                 // 반복 간격
+  var GAIN = 0.30;               // 깊이 1.0 에서 간격 감소 비율 (최대 시차 35px)
+  var PAD = SEP + 24;            // 왼쪽 시드 여백
+  var TW = 149, TH = 173;        // 패턴 타일 (SEP 와 공명하지 않는 값)
+  var BEVEL = 34;                // 경사 폭(px) — 시차(35px)와 맞먹게 넓혀 겹침을 막는다
+  var STAGE_X = 66;              // 무대 이동 — 왼쪽 시드 폭(최대 시차)만큼 비켜 놓기
+  var CACHE_MAX = 6;             // 기기 메모리 보호용 캐시 상한
 
-  var depthCache = {};   // url|cell -> Promise<Float32Array>
-  var paintCache = {};   // key -> ImageData (한 번 그린 입체는 재사용)
+  var depthCache = {};   // key -> Float32Array
+  var paintCache = {};   // key -> ImageData
 
   function trimCache(cache, keep) {
     var keys = Object.keys(cache);
@@ -981,133 +973,549 @@ window.ME_STAGES = [
     };
   }
 
-  /* 값 잡음 격자를 부드럽게 확대 */
-  function grid(rng, cell, w, h) {
-    var gw = Math.ceil(w / cell) + 3, gh = Math.ceil(h / cell) + 3;
-    var g = new Float32Array(gw * gh);
-    for (var i = 0; i < g.length; i++) g[i] = rng();
-    var out = new Float32Array(w * h);
-    for (var y = 0; y < h; y++) {
-      var fy = (y + 0.5) / cell - 0.5;
-      var y0 = Math.floor(fy), ty = fy - y0;
-      if (y0 < 0) { y0 = 0; ty = 0; }
-      var y1 = Math.min(y0 + 1, gh - 1), sy = ty * ty * (3 - 2 * ty);
-      for (var x = 0; x < w; x++) {
-        var fx = (x + 0.5) / cell - 0.5;
-        var x0 = Math.floor(fx), tx = fx - x0;
-        if (x0 < 0) { x0 = 0; tx = 0; }
-        var x1 = Math.min(x0 + 1, gw - 1), sx = tx * tx * (3 - 2 * tx);
-        var a = g[y0 * gw + x0], b = g[y0 * gw + x1], c = g[y1 * gw + x0], d = g[y1 * gw + x1];
-        var top = a + (b - a) * sx, bot = c + (d - c) * sx;
-        out[y * w + x] = top + (bot - top) * sy;
-      }
-    }
-    return out;
-  }
-
-  function blur3(src, w, h) {
-    var tmp = new Float32Array(w * h), out = new Float32Array(w * h);
-    var k = [0.25, 0.5, 0.25];
-    for (var y = 0; y < h; y++) {
-      for (var x = 0; x < w; x++) {
-        var l = src[y * w + Math.max(0, x - 1)], c = src[y * w + x], r = src[y * w + Math.min(w - 1, x + 1)];
-        tmp[y * w + x] = k[0] * l + k[1] * c + k[2] * r;
-      }
-    }
-    for (var y2 = 0; y2 < h; y2++) {
-      for (var x2 = 0; x2 < w; x2++) {
-        var u = tmp[Math.max(0, y2 - 1) * w + x2], m = tmp[y2 * w + x2], b = tmp[Math.min(h - 1, y2 + 1) * w + x2];
-        out[y2 * w + x2] = k[0] * u + k[1] * m + k[2] * b;
-      }
-    }
-    return out;
-  }
-
   function hex(c) {
     return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
   }
+  function mix(a, b, t) {
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  }
+  function css(c, a) {
+    return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a + ')';
+  }
 
-  /* 스테이지 팔레트로 고운 결 텍스처 만들기 (파이썬 생성기와 같은 비율) */
-  function makePattern(stage) {
-    var Wp = W + PAD;
-    var rng = mulberry32((stage.seed || 7) * 2654435761 % 4294967296);
-    var a = grid(rng, 9, Wp, H), b = grid(rng, 3, Wp, H);
-    var n = H * Wp;
-    var v = new Float32Array(n);
-    for (var i = 0; i < n; i++) v[i] = 0.22 * a[i] + 0.26 * b[i] + 0.52 * rng();
+  /* ────────────────────────── 깊이맵 ────────────────────────── */
 
-    // 밝은 알갱이 — 깊이 경계를 또렷하게
-    var dots = new Float32Array(n);
-    var cnt = Math.floor(n / 55);
-    for (var d = 0; d < cnt; d++) {
-      dots[(Math.random() * n) | 0] += 1;
+  /* 누적합 박스 블러(가장자리는 잘라 씀) */
+  function boxBlur(src, w, h, r) {
+    var tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+    var pre = new Float32Array(Math.max(w, h) + 1);
+    var x, y, lo, hi, row;
+    for (y = 0; y < h; y++) {
+      row = y * w;
+      pre[0] = 0;
+      for (x = 0; x < w; x++) pre[x + 1] = pre[x] + src[row + x];
+      for (x = 0; x < w; x++) {
+        lo = x - r; if (lo < 0) lo = 0;
+        hi = x + r; if (hi > w - 1) hi = w - 1;
+        tmp[row + x] = (pre[hi + 1] - pre[lo]) / (hi - lo + 1);
+      }
     }
-    dots = blur3(dots, Wp, H);
-    for (var j = 0; j < n; j++) {
-      v[j] = Math.min(1, Math.max(0, (v[j] + dots[j] * 0.45 - 0.04 - 0.5) * 1.85 + 0.5));
-    }
-
-    var stops = (stage.palette || ['#101820', '#2A4A5E', '#6FA8C0', '#E8F4FF']).map(hex);
-    var m = stops.length - 1;
-    var out = new Uint8ClampedArray(n * 4);
-    var lum = new Float32Array(n);
-    for (var p = 0; p < n; p++) {
-      var t = v[p] * m, i0 = Math.min(m - 1, Math.floor(t)), f = t - i0;
-      var c0 = stops[i0], c1 = stops[i0 + 1];
-      var r = c0[0] + (c1[0] - c0[0]) * f;
-      var g = c0[1] + (c1[1] - c0[1]) * f;
-      var bl = c0[2] + (c1[2] - c0[2]) * f;
-      var L = (r + g + bl) / 3;
-      r = r * 0.86 + L * 0.14; g = g * 0.86 + L * 0.14; bl = bl * 0.86 + L * 0.14;
-      out[p * 4] = r; out[p * 4 + 1] = g; out[p * 4 + 2] = bl; out[p * 4 + 3] = 255;
-      lum[p] = L;
-    }
-
-    // 구역별 색 기울기
-    var dr = grid(rng, 40, Wp, H), dg = grid(rng, 40, Wp, H), db = grid(rng, 40, Wp, H);
-    for (var q = 0; q < n; q++) {
-      var ch0 = out[q * 4] * (1 + 0.12 * (dr[q] * 2 - 1));
-      var ch1 = out[q * 4 + 1] * (1 + 0.12 * (dg[q] * 2 - 1));
-      var ch2 = out[q * 4 + 2] * (1 + 0.12 * (db[q] * 2 - 1));
-      var L3 = (ch0 + ch1 + ch2) / 3;
-      out[q * 4] = ch0 * 0.93 + L3 * 0.07;
-      out[q * 4 + 1] = ch1 * 0.93 + L3 * 0.07;
-      out[q * 4 + 2] = ch2 * 0.93 + L3 * 0.07;
+    for (x = 0; x < w; x++) {
+      pre[0] = 0;
+      for (y = 0; y < h; y++) pre[y + 1] = pre[y] + tmp[y * w + x];
+      for (y = 0; y < h; y++) {
+        lo = y - r; if (lo < 0) lo = 0;
+        hi = y + r; if (hi > h - 1) hi = h - 1;
+        out[y * w + x] = (pre[hi + 1] - pre[lo]) / (hi - lo + 1);
+      }
     }
     return out;
   }
 
-  /* SIRDS: 행마다 깊이만큼 왼쪽 열을 복사 */
+  /* 마스크 → 경사(bevel) 깊이.
+     경계를 넓게 흐린 뒤 가운데만 0~1 로 펴 준다 — 안쪽은 평평한 고원, 테두리는 완만한 경사.
+     경사 폭이 시차(SEP×GAIN)보다 넓어야 가장자리에서 복사본이 겹쳐 뭉개지지 않는다. */
+  function bevel(mask) {
+    var r1 = Math.max(2, Math.round(BEVEL * 0.34));
+    var r2 = Math.max(2, Math.round(BEVEL * 0.30));
+    var b = boxBlur(mask, W, H, r1);
+    b = boxBlur(b, W, H, r2);
+    var out = new Float32Array(W * H);
+    for (var i = 0; i < out.length; i++) {
+      var v = (b[i] - 0.5) * 2 + 0.5;
+      out[i] = v <= 0 ? 0 : (v >= 1 ? 1 : v);
+    }
+    return out;
+  }
+
+  /* 그린 마스크(캔버스) → 깊이 배열 */
+  function canvasToDepth(cv) {
+    var data = cv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+    var mask = new Float32Array(W * H);
+    for (var i = 0; i < mask.length; i++) mask[i] = data[i * 4] / 255;
+    return bevel(mask);
+  }
+
+  function scratch() {
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    x.fillStyle = '#000';
+    x.fillRect(0, 0, W, H);
+    x.fillStyle = '#fff';
+    x.strokeStyle = '#fff';
+    x.lineCap = 'round';
+    x.lineJoin = 'round';
+    return { cv: c, ctx: x };
+  }
+
+  /* ────────────────────── 블록 활자(숫자·영문) ──────────────────────
+     좌표는 0~1 상자 안. 선 굵기는 상자 너비의 23.5% (880 기준 78~100px).
+     선을 따라 굵게 그리는 방식이라 어떤 글자도 얇아지지 않는다. */
+
+  function arcPts(cx, cy, rx, ry, a0, a1) {
+    var n = Math.max(10, Math.ceil(Math.abs(a1 - a0) / 7)), out = [];
+    for (var i = 0; i <= n; i++) {
+      var a = (a0 + (a1 - a0) * i / n) * Math.PI / 180;
+      out.push([cx + rx * Math.cos(a), cy - ry * Math.sin(a)]);
+    }
+    return out;
+  }
+
+  function bez(p0, c1, c2, p1) {
+    var out = [], n = 20;
+    for (var i = 0; i <= n; i++) {
+      var t = i / n, u = 1 - t;
+      out.push([u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p1[0],
+                u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p1[1]]);
+    }
+    return out;
+  }
+
+  /* 이어 붙이기 — 앞 조각의 끝점에서 다음 조각이 시작한다 */
+  function chain() {
+    var out = [], k, j;
+    for (k = 0; k < arguments.length; k++) {
+      var seg = arguments[k];
+      for (j = (k && out.length ? 1 : 0); j < seg.length; j++) out.push(seg[j]);
+    }
+    return out;
+  }
+
+  var GL = {
+    '0': [arcPts(.5, .5, .375, .44, 90, -270)],
+    '1': [[[.50, .13], [.50, .87]], [[.26, .35], [.50, .13]], [[.25, .87], [.75, .87]]],
+    '2': [chain(bez([.12, .29], [.12, .03], [.88, .03], [.88, .30]), [[.13, .85], [.91, .85]])],
+    '3': [chain(
+      bez([.17, .15], [.30, -.02], [.88, .04], [.88, .27]),
+      bez([.88, .27], [.88, .44], [.68, .50], [.47, .50]),
+      bez([.47, .50], [.70, .50], [.90, .56], [.90, .72]),
+      bez([.90, .72], [.90, .95], [.36, 1.00], [.16, .84]))],
+    '4': [[[.63, .11], [.09, .67], [.93, .67]], [[.66, .15], [.66, .90]]],
+    '5': [chain([[.85, .12], [.26, .12], [.26, .44]],
+      bez([.26, .44], [.60, .39], [.90, .46], [.90, .65]),
+      bez([.90, .65], [.90, .92], [.36, 1.00], [.14, .83]))],
+    '6': [arcPts(.50, .69, .375, .235, 90, -270),
+      bez([.125, .66], [.10, .24], [.28, .07], [.57, .10])],
+    '7': [[[.12, .13], [.88, .13], [.42, .90]]],
+    '8': [arcPts(.50, .285, .335, .185, 90, -270), arcPts(.50, .715, .375, .225, 90, -270)],
+    '9': [arcPts(.50, .31, .375, .235, 90, -270),
+      bez([.872, .34], [.90, .74], [.72, .92], [.46, .94])],
+
+    'A': [[[.10, .90], [.50, .10], [.90, .90]], [[.25, .63], [.75, .63]]],
+    'B': [[[.18, .10], [.18, .90]],
+      bez([.18, .10], [.74, .08], [.74, .48], [.18, .48]),
+      bez([.18, .48], [.88, .46], [.88, .90], [.18, .90])],
+    'C': [arcPts(.55, .5, .40, .44, 52, 308)],
+    'D': [[[.18, .10], [.18, .90]], bez([.18, .10], [.88, .16], [.88, .84], [.18, .90])],
+    'E': [[[.20, .10], [.20, .90]], [[.20, .10], [.84, .10]],
+      [[.20, .50], [.76, .50]], [[.20, .90], [.84, .90]]],
+    'F': [[[.20, .10], [.20, .90]], [[.20, .10], [.84, .10]], [[.20, .50], [.74, .50]]],
+    'G': [arcPts(.55, .5, .40, .44, 52, 345), [[.93, .56], [.62, .56]]],
+    'H': [[[.18, .10], [.18, .90]], [[.82, .10], [.82, .90]], [[.18, .50], [.82, .50]]],
+    'I': [[[.50, .10], [.50, .90]], [[.27, .10], [.73, .10]], [[.27, .90], [.73, .90]]],
+    'J': [chain([[.74, .10], [.74, .62]], bez([.74, .62], [.74, .92], [.24, .96], [.18, .70]))],
+    'K': [[[.18, .10], [.18, .90]], [[.86, .10], [.18, .58]], [[.36, .46], [.88, .90]]],
+    'L': [[[.20, .10], [.20, .90], [.84, .90]]],
+    'M': [[[.13, .90], [.13, .10], [.50, .66], [.87, .10], [.87, .90]]],
+    'N': [[[.15, .90], [.15, .10], [.85, .88], [.85, .08]]],
+    'O': [arcPts(.5, .5, .40, .44, 90, -270)],
+    'P': [[[.18, .10], [.18, .90]], bez([.18, .10], [.86, .10], [.86, .52], [.18, .52])],
+    'Q': [arcPts(.5, .5, .40, .44, 90, -270), [[.60, .66], [.92, .96]]],
+    'R': [[[.18, .10], [.18, .90]], bez([.18, .10], [.86, .10], [.86, .52], [.18, .52]),
+      [[.48, .52], [.88, .90]]],
+    'S': [chain(
+      bez([.86, .17], [.58, -.04], [.15, .04], [.15, .27]),
+      bez([.15, .27], [.15, .47], [.80, .45], [.80, .62]),
+      bez([.80, .62], [.80, .83], [.38, .98], [.14, .84]))],
+    'T': [[[.12, .12], [.88, .12]], [[.50, .12], [.50, .90]]],
+    'U': [chain([[.16, .10], [.16, .62]], bez([.16, .62], [.16, .94], [.84, .94], [.84, .62]),
+      [[.84, .62], [.84, .10]])],
+    'V': [[[.10, .10], [.50, .90], [.90, .10]]],
+    'W': [[[.08, .10], [.28, .90], [.50, .32], [.72, .90], [.92, .10]]],
+    'X': [[[.12, .10], [.88, .90]], [[.88, .10], [.12, .90]]],
+    'Y': [[[.12, .10], [.50, .52], [.88, .10]], [[.50, .52], [.50, .90]]],
+    'Z': [[[.14, .12], [.86, .12], [.14, .88], [.86, .88]]],
+
+    '?': [chain(bez([.12, .30], [.12, .04], [.86, .04], [.86, .30]),
+      bez([.86, .30], [.86, .52], [.50, .50], [.50, .70]), [[.50, .86], [.50, .90]])]
+  };
+
+  /* 글자 하나를 상자에 그린다 (흰색) */
+  function drawGlyph(ctx, ch, bx, by, bw, bh) {
+    var pl = GL[ch] || GL['?'];
+    var lw = bw * 0.27;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (var i = 0; i < pl.length; i++) {
+      var pts = pl[i];
+      ctx.beginPath();
+      for (var j = 0; j < pts.length; j++) {
+        var px = bx + pts[j][0] * bw, py = by + pts[j][1] * bh;
+        if (j) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+      }
+      ctx.stroke();
+    }
+  }
+
+  /* ───────────────────────── 도형(스테이지) ───────────────────────── */
+
+  function poly(ctx, pts) {
+    ctx.beginPath();
+    for (var i = 0; i < pts.length; i += 2) {
+      if (i) ctx.lineTo(pts[i], pts[i + 1]); else ctx.moveTo(pts[i], pts[i + 1]);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+  function disc(ctx, cx, cy, r) {
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+  }
+  function ring(ctx, cx, cy, r, lw) {
+    ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  }
+  function bar(ctx, x0, y0, x1, y1, lw) {
+    ctx.lineWidth = lw; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  }
+  function erase(ctx, fn) {
+    var f = ctx.fillStyle, s = ctx.strokeStyle;
+    ctx.fillStyle = '#000'; ctx.strokeStyle = '#000';
+    fn(ctx);
+    ctx.fillStyle = f; ctx.strokeStyle = s;
+  }
+  function heartPath(ctx, cx, cy, w, h) {
+    var x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - h / 2, y1 = cy + h / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, y1);
+    ctx.bezierCurveTo(x0 - w * .16, cy + h * .10, x0 + w * .02, y0 - h * .10, cx - w * .20, y0 + h * .05);
+    ctx.bezierCurveTo(cx - w * .05, y0 - h * .06, cx, y0 + h * .13, cx, y0 + h * .30);
+    ctx.bezierCurveTo(cx, y0 + h * .13, cx + w * .05, y0 - h * .06, cx + w * .20, y0 + h * .05);
+    ctx.bezierCurveTo(x1 - w * .02, y0 - h * .10, x1 + w * .16, cy + h * .10, cx, y1);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  var SHAPES = {
+    /* ── 기본 12 ── */
+    n7: function (x) { drawGlyph(x, '7', 240, 250, 400, 520); },
+    love: function (x) {
+      var bw = 310, bh = 396, gx = 80, gy = 62;
+      var x0 = (W - (bw * 2 + gx)) / 2, y0 = (H - (bh * 2 + gy)) / 2 - 20;
+      drawGlyph(x, 'L', x0, y0, bw, bh);
+      drawGlyph(x, 'O', x0 + bw + gx, y0, bw, bh);
+      drawGlyph(x, 'V', x0, y0 + bh + gy, bw, bh);
+      drawGlyph(x, 'E', x0 + bw + gx, y0 + bh + gy, bw, bh);
+    },
+    heart: function (x) { heartPath(x, 440, 500, 600, 520); },
+    star: function (x) {
+      var pts = [], R = 330, r = 148, cx = 440, cy = 512;
+      for (var i = 0; i < 10; i++) {
+        var a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R;
+        pts.push(cx + rad * Math.cos(a), cy + rad * Math.sin(a));
+      }
+      poly(x, pts);
+    },
+    moon: function (x) {
+      disc(x, 470, 505, 300);
+      erase(x, function (c) { disc(c, 600, 420, 268); });
+    },
+    butterfly: function (x) {
+      x.beginPath(); x.ellipse(440, 520, 34, 208, 0, 0, Math.PI * 2); x.fill();
+      disc(x, 440, 320, 46);
+      var wing = function (sx) {
+        x.beginPath();
+        x.moveTo(440, 452);
+        x.bezierCurveTo(440 + sx * 120, 268, 440 + sx * 330, 216, 440 + sx * 344, 366);
+        x.bezierCurveTo(440 + sx * 352, 462, 440 + sx * 186, 522, 440, 540);
+        x.closePath(); x.fill();
+        x.beginPath();
+        x.moveTo(440, 572);
+        x.bezierCurveTo(440 + sx * 168, 552, 440 + sx * 322, 592, 440 + sx * 292, 706);
+        x.bezierCurveTo(440 + sx * 266, 800, 440 + sx * 76, 706, 440, 632);
+        x.closePath(); x.fill();
+      };
+      wing(-1); wing(1);
+      bar(x, 430, 300, 356, 226, 26);
+      bar(x, 450, 300, 524, 226, 26);
+      disc(x, 356, 222, 24); disc(x, 524, 222, 24);
+    },
+    whale: function (x) {
+      x.beginPath();
+      x.moveTo(140, 500);
+      x.bezierCurveTo(170, 400, 300, 356, 430, 372);
+      x.bezierCurveTo(520, 382, 580, 408, 636, 430);
+      x.bezierCurveTo(660, 400, 690, 356, 700, 300);
+      x.bezierCurveTo(760, 348, 780, 440, 742, 520);
+      x.bezierCurveTo(700, 592, 520, 626, 400, 612);
+      x.bezierCurveTo(280, 598, 152, 570, 140, 500);
+      x.closePath(); x.fill();
+      x.beginPath();
+      x.moveTo(330, 596);
+      x.bezierCurveTo(330, 668, 292, 712, 236, 726);
+      x.bezierCurveTo(256, 662, 272, 622, 300, 596);
+      x.closePath(); x.fill();
+    },
+    crown: function (x) {
+      poly(x, [250, 632, 250, 600, 300, 424, 366, 610]);
+      poly(x, [364, 610, 440, 400, 516, 610]);
+      poly(x, [514, 610, 580, 424, 630, 600, 630, 632]);
+      x.fillRect(240, 606, 400, 196);
+      disc(x, 300, 410, 52); disc(x, 440, 386, 52); disc(x, 580, 410, 52);
+    },
+    key: function (x) {
+      ring(x, 288, 512, 148, 96);
+      x.fillRect(392, 466, 400, 92);
+      x.fillRect(712, 546, 62, 118);
+      x.fillRect(618, 546, 54, 88);
+    },
+    trex: function (x) {
+      /* 옆모습 티라노 — 몸통·목·머리·꼬리·다리를 모두 110px 이상 굵게 */
+      poly(x, [570, 528, 786, 462, 812, 566, 596, 646]);           /* 꼬리 (위로 솟음) */
+      x.beginPath(); x.ellipse(470, 620, 168, 122, 0, 0, Math.PI * 2); x.fill();  /* 몸통 */
+      bar(x, 350, 546, 300, 470, 116);                             /* 목 */
+      poly(x, [148, 424, 236, 372, 320, 392, 336, 466, 250, 512, 158, 504]);  /* 머리+주둥이 */
+      bar(x, 556, 716, 548, 800, 116);                             /* 뒷다리 */
+      bar(x, 498, 826, 632, 826, 64);                              /* 뒷발 */
+      bar(x, 412, 716, 398, 796, 92);                              /* 앞다리 */
+      bar(x, 344, 820, 452, 820, 56);                              /* 앞발 */
+    },
+    rocket: function (x) {
+      x.beginPath();
+      x.moveTo(440, 232);
+      x.bezierCurveTo(502, 320, 524, 418, 522, 520);
+      x.lineTo(522, 700);
+      x.bezierCurveTo(522, 742, 470, 760, 440, 760);
+      x.bezierCurveTo(410, 760, 358, 742, 358, 700);
+      x.lineTo(358, 520);
+      x.bezierCurveTo(356, 418, 378, 320, 440, 232);
+      x.closePath(); x.fill();
+      poly(x, [358, 566, 268, 762, 366, 716]);
+      poly(x, [522, 566, 612, 762, 514, 716]);
+      poly(x, [404, 754, 440, 862, 476, 754]);
+      erase(x, function (c) { disc(c, 440, 474, 62); });
+    },
+    diamond: function (x) {
+      poly(x, [212, 424, 338, 296, 542, 296, 668, 424, 440, 796]);
+    },
+
+    /* ── 원격 4 (앱이 직접 그릴 때) ── */
+    fish: function (x) {
+      x.beginPath();
+      x.ellipse(420, 512, 250, 168, 0, 0, Math.PI * 2);
+      x.fill();
+      poly(x, [636, 460, 790, 386, 786, 636, 636, 556]);
+      poly(x, [400, 372, 470, 296, 552, 372]);
+      erase(x, function (c) { disc(c, 262, 470, 34); });
+    },
+    umbrella: function (x) {
+      x.beginPath();
+      x.moveTo(130, 528);
+      x.bezierCurveTo(160, 300, 720, 300, 750, 528);
+      x.closePath(); x.fill();
+      poly(x, [750, 528, 660, 498, 570, 528]);
+      poly(x, [570, 528, 480, 498, 390, 528]);
+      poly(x, [390, 528, 300, 498, 210, 528]);
+      poly(x, [210, 528, 130, 498, 130, 528]);
+      x.fillRect(426, 520, 52, 210);
+      x.lineWidth = 52; x.lineCap = 'round';
+      x.beginPath();
+      x.arc(400, 730, 52, 0, Math.PI, false);
+      x.stroke();
+    },
+    house: function (x) {
+      poly(x, [440, 236, 716, 486, 164, 486]);
+      x.fillRect(238, 470, 404, 306);
+      erase(x, function (c) { c.fillRect(386, 600, 108, 176); });
+      erase(x, function (c) { c.fillRect(296, 546, 74, 74); c.fillRect(510, 546, 74, 74); });
+    },
+    note: function (x) {
+      x.save();
+      x.translate(372, 706);
+      x.rotate(-0.42);
+      x.beginPath(); x.ellipse(0, 0, 112, 82, 0, 0, Math.PI * 2); x.fill();
+      x.restore();
+      x.fillRect(462, 300, 56, 414);
+      x.beginPath();
+      x.moveTo(464, 300);
+      x.bezierCurveTo(560, 316, 618, 372, 606, 470);
+      x.bezierCurveTo(586, 404, 540, 372, 512, 366);
+      x.lineTo(512, 316);
+      x.closePath(); x.fill();
+    },
+
+    /* ── 무한 도전용 도형 ── */
+    e_heart: function (x) { heartPath(x, 440, 500, 600, 520); },
+    e_star: function (x) { SHAPES.star(x); },
+    e_moon: function (x) { SHAPES.moon(x); },
+    e_arrow: function (x) {
+      poly(x, [110, 418, 492, 418, 492, 250, 800, 510, 492, 770, 492, 602, 110, 602]);
+    },
+    e_bolt: function (x) {
+      poly(x, [520, 140, 268, 566, 432, 566, 380, 900, 668, 462, 496, 462]);
+    },
+    e_cross: function (x) {
+      poly(x, [386, 130, 494, 130, 494, 396, 760, 396, 760, 504, 494, 504,
+        494, 880, 386, 880, 386, 504, 120, 504, 120, 396, 386, 396]);
+    },
+    e_square: function (x) {
+      x.lineWidth = 104;
+      x.strokeRect(214, 294, 452, 452);
+    },
+    e_triangle: function (x) { poly(x, [440, 176, 736, 856, 144, 856]); },
+    e_diamond: function (x) { poly(x, [440, 224, 706, 420, 566, 806, 314, 806, 174, 420]); },
+    e_smile: function (x) {
+      disc(x, 440, 506, 332);
+      erase(x, function (c) { disc(c, 344, 424, 48); disc(c, 536, 424, 48); });
+      erase(x, function (c) { ring(c, 440, 500, 186, 92); });
+      erase(x, function (c) { c.fillRect(220, 300, 440, 230); });
+    },
+    e_house: function (x) { SHAPES.house(x); },
+    e_cup: function (x) {
+      poly(x, [196, 300, 546, 300, 514, 840, 228, 840]);
+      ring(x, 566, 470, 122, 74);
+      erase(x, function (c) { c.fillRect(300, 372, 160, 40); });
+    },
+    e_tree: function (x) {
+      poly(x, [440, 150, 700, 480, 560, 480, 726, 760, 154, 760, 320, 480, 180, 480]);
+      x.fillRect(382, 730, 116, 168);
+    },
+    e_wave: function (x) {
+      x.lineWidth = 92; x.lineCap = 'round';
+      for (var k = 0; k < 3; k++) {
+        var y = 300 + k * 216;
+        x.beginPath();
+        x.moveTo(140, y);
+        x.bezierCurveTo(300, y - 96, 380, y + 96, 500, y);
+        x.bezierCurveTo(600, y - 96, 680, y + 96, 760, y);
+        x.stroke();
+      }
+    }
+  };
+
+  /* ────────────────────────── 패턴 ──────────────────────────
+     타일을 쓰지 않는다 — 입체 그림은 같은 행의 왼쪽 픽셀만 복사하므로
+     무늬가 주기적일 필요가 없다. 캔버스 전체에 한 번만 그린 보케 필드라
+     가로·세로 어디에도 이음새 줄이나 반복 자국이 생기지 않는다. */
+
+  function makePattern(stage) {
+    var Wp = W + PAD;
+    var rng = mulberry32(((stage.seed || 7) * 2654435761 + 11) % 4294967296);
+    var pal = (stage.palette || ['#101820', '#2A4A5E', '#6FA8C0', '#E8F4FF']).map(hex);
+    var c0 = pal[0], c1 = pal[1], c2 = pal[2], c3 = pal[3];
+
+    var cv = document.createElement('canvas');
+    cv.width = Wp; cv.height = H;
+    var x = cv.getContext('2d', { willReadFrequently: true });
+
+    /* 1) 바탕 — 한 장짜리 부드러운 색 그라디언트 */
+    var g = x.createLinearGradient(0, 0, Wp * 0.4, H);
+    g.addColorStop(0.00, css(mix(c0, c1, 0.10), 1));
+    g.addColorStop(0.38, css(mix(c0, c1, 0.62), 1));
+    g.addColorStop(0.66, css(c1, 1));
+    g.addColorStop(1.00, css(mix(c0, c1, 0.42), 1));
+    x.fillStyle = g;
+    x.fillRect(0, 0, Wp, H);
+
+    /* 2) 아주 옅은 색 구름 — 큰 얼룩이 생겨 눈이 편하다 (주기 없음) */
+    var nw = Math.ceil(Wp / 22), nh = Math.ceil(H / 22);
+    var nc = document.createElement('canvas');
+    nc.width = nw; nc.height = nh;
+    var nctx = nc.getContext('2d');
+    var nimg = nctx.createImageData(nw, nh);
+    var tint = mix(c1, c2, 0.5), tint2 = mix(c0, c2, 0.35);
+    for (var i = 0; i < nimg.data.length; i += 4) {
+      var t = rng();
+      var col = t < 0.5 ? mix(tint, c3, t * 0.5) : mix(tint2, c2, (t - 0.5) * 0.9);
+      nimg.data[i] = col[0];
+      nimg.data[i + 1] = col[1];
+      nimg.data[i + 2] = col[2];
+      nimg.data[i + 3] = 255;
+    }
+    nctx.putImageData(nimg, 0, 0);
+    x.globalAlpha = 0.22;
+    x.globalCompositeOperation = 'overlay';
+    x.imageSmoothingEnabled = true;
+    x.drawImage(nc, 0, 0, Wp, H);
+    x.globalCompositeOperation = 'source-over';
+    x.globalAlpha = 1;
+
+    /* 3) 보케 원 — 결이 고르게 퍼져 어떤 자리에서도 시차가 읽힌다 */
+    var blobs = Math.round(Wp * H / 1250);
+    for (var k = 0; k < blobs; k++) {
+      var px = rng() * Wp, py = rng() * H;
+      var r = 2.0 + Math.pow(rng(), 2.2) * 15;
+      var col2 = [c2, c3, mix(c2, c3, 0.55), mix(c1, c3, 0.7)][(rng() * 4) | 0];
+      var a = 0.26 + rng() * 0.50;
+      var gr = x.createRadialGradient(px, py, 0, px, py, r);
+      gr.addColorStop(0, css(col2, a));
+      gr.addColorStop(0.55, css(col2, a * 0.78));
+      gr.addColorStop(1, css(col2, 0));
+      x.fillStyle = gr;
+      x.beginPath(); x.arc(px, py, r, 0, Math.PI * 2); x.fill();
+    }
+
+    /* 4) 작고 또렷한 점 — 초점이 잡히는 실마리 */
+    var specks = Math.round(Wp * H / 430);
+    for (var j = 0; j < specks; j++) {
+      var qx = rng() * Wp, qy = rng() * H;
+      var qr = 0.8 + rng() * 1.7;
+      x.fillStyle = css(rng() < 0.42 ? c3 : c2, 0.30 + rng() * 0.5);
+      x.beginPath(); x.arc(qx, qy, qr, 0, Math.PI * 2); x.fill();
+    }
+
+    /* 5) 옅은 고리 몇 개 — 결이 단조롭지 않게 */
+    for (var m = 0; m < 220; m++) {
+      var rx = rng() * Wp, ry = rng() * H, rr = 4 + rng() * 9;
+      x.strokeStyle = css(m % 3 ? c3 : c2, 0.16 + rng() * 0.26);
+      x.lineWidth = 1.5;
+      x.beginPath(); x.arc(rx, ry, rr, 0, Math.PI * 2); x.stroke();
+    }
+
+    /* 6) 미세한 결 (밴딩 방지) */
+    var img = x.getImageData(0, 0, Wp, H);
+    var d = img.data;
+    for (var q = 0; q < d.length; q += 4) {
+      var n = (rng() - 0.5) * 6;
+      d[q] += n; d[q + 1] += n; d[q + 2] += n;
+    }
+    return d;
+  }
+
+  /* ───────────────────── 입체 그림(SIRDS) ───────────────────── */
+
   function stereogram(pat, depth) {
     var Wp = W + PAD;
     var out = pat;
-    var cols = new Int32Array(H);
-    for (var x = PAD; x < Wp; x++) {
-      var dx = Math.min(x - PAD, W - 1);
-      for (var y = 0; y < H; y++) {
-        cols[y] = Math.round(SEP * (1 - GAIN * depth[y * W + dx]));
-      }
-      for (var y2 = 0; y2 < H; y2++) {
-        var sx = (x - cols[y2]) * 4 + y2 * Wp * 4;
-        var dxp = x * 4 + y2 * Wp * 4;
-        out[dxp] = out[sx]; out[dxp + 1] = out[sx + 1]; out[dxp + 2] = out[sx + 2];
+    var row, x, dx, sh, i, s;
+    for (var y = 0; y < H; y++) {
+      row = y * Wp;
+      for (x = PAD; x < Wp; x++) {
+        dx = x - PAD;
+        if (dx > W - 1) dx = W - 1;
+        sh = Math.round(SEP * (1 - GAIN * depth[y * W + dx]));
+        i = (row + x) * 4;
+        s = (row + x - sh) * 4;
+        out[i] = out[s]; out[i + 1] = out[s + 1]; out[i + 2] = out[s + 2];
       }
     }
     var img = new ImageData(W, H);
     for (var yy = 0; yy < H; yy++) {
-      var from = (yy * Wp + PAD) * 4;
-      img.data.set(out.subarray(from, from + W * 4), yy * W * 4);
+      img.data.set(out.subarray((yy * Wp + PAD) * 4, (yy * Wp + PAD) * 4 + W * 4), yy * W * 4);
     }
     return img;
   }
 
-  /* 깊이 배열에서 실루엣이 있는 사각형 */
+  /* ─────────────────────── 미리보기(힌트) ─────────────────────── */
+
   function depthBox(depth) {
     var x0 = W, y0 = H, x1 = -1, y1 = -1;
     for (var y = 0; y < H; y++) {
       var row = y * W;
       for (var x = 0; x < W; x++) {
-        if (depth[row + x] > 0.02) {
+        if (depth[row + x] > 0.35) {
           if (x < x0) x0 = x; if (x > x1) x1 = x;
           if (y < y0) y0 = y; if (y > y1) y1 = y;
         }
@@ -1117,14 +1525,12 @@ window.ME_STAGES = [
     return { x0: x0, y0: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
   }
 
-  /* 3D 실루엣 미리보기 (힌트) — 실루엣만 잘라 ow×oh 에 담는다 */
   function reliefImage(depth, ow, oh) {
-    var accent = hex('#5FE3FF');   // 실루엣은 스테이지 색과 무관하게 한 가지 색으로
+    var accent = hex('#5FE3FF');
     var img = new ImageData(ow, oh);
     var box = depthBox(depth);
     var cx = box.x0 + box.w / 2, cy = box.y0 + box.h / 2;
-    var hw = Math.max(box.w * 0.56, box.h * 0.56 * ow / oh);
-    var hh = hw * oh / ow;
+    var hw = Math.max(box.w * 0.55, box.h * 0.55 * ow / oh), hh = hw * oh / ow;
     var S = 26.0;
     for (var y = 0; y < oh; y++) {
       var Y = Math.round(cy + ((y + 0.5) / oh - 0.5) * 2 * hh);
@@ -1157,6 +1563,25 @@ window.ME_STAGES = [
     return img;
   }
 
+  /* ─────────────────────── 깊이 얻기 ─────────────────────── */
+
+  function depthFor(key, stage) {
+    if (depthCache[key]) return depthCache[key];
+    if (stage.depthArray) {
+      depthCache[key] = stage.depthArray;
+      return stage.depthArray;
+    }
+    var fn = SHAPES[stage.shape || key];
+    if (!fn) return null;
+    var s = scratch();
+    s.ctx.translate(STAGE_X, 0);   // 왼쪽 시드 자리를 비우고 무대 가운데에 놓는다
+    fn(s.ctx);
+    var d = canvasToDepth(s.cv);
+    depthCache[key] = d;
+    trimCache(depthCache, key);
+    return d;
+  }
+
   function loadImage(url) {
     return new Promise(function (res, rej) {
       var im = new Image();
@@ -1166,154 +1591,103 @@ window.ME_STAGES = [
     });
   }
 
-  /* 깊이맵 한 칸(880×600 캔버스) → 세로형 캔버스(W×H) 깊이 배열
-     한 칸을 1:1 비율 그대로 조금 확대해 가운데 놓고, 위아래는 깊이 0. */
-  function bandToDepth(b) {
-    var bx = b.getContext('2d', { willReadFrequently: true });
-    var bd = bx.getImageData(0, 0, BW, BH).data;
-    var x0 = BW, y0 = BH, x1 = -1, y1 = -1;
-    for (var yy = 0; yy < BH; yy++) {
-      var row = yy * BW * 4;
-      for (var xx = 0; xx < BW; xx++) {
-        if (bd[row + xx * 4] > 6) {
-          if (xx < x0) x0 = xx; if (xx > x1) x1 = xx;
-          if (yy < y0) y0 = yy; if (yy > y1) y1 = yy;
-        }
-      }
-    }
-    var s = 1, cx = BW / 2, cy = BH / 2;
-    if (x1 >= x0 && y1 >= y0) {
-      cx = (x0 + x1 + 1) / 2; cy = (y0 + y1 + 1) / 2;   // 밴드 안 실루엣 중심
-      s = Math.min(FIT,
-        (W / 2 - EDGE) / Math.max(1, (x1 - x0 + 1) / 2),   // 실루엣이 캔버스 안에 1:1 로 들어오는 한도
-        (H / 2 - EDGE) / Math.max(1, (y1 - y0 + 1) / 2));
-      if (!(s > 1)) s = 1;
-    }
-
-    var c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    var ctx = c.getContext('2d', { willReadFrequently: true });
-    ctx.clearRect(0, 0, W, H);
-    ctx.imageSmoothingEnabled = true;
-    // 실루엣 중심이 캔버스 한가운데 오도록 밴드를 놓는다 (위아래는 패턴만)
-    ctx.drawImage(b, 0, 0, BW, BH, W / 2 - cx * s, H / 2 - cy * s, BW * s, BH * s);
-
-    var data = ctx.getImageData(0, 0, W, H).data;
-    var d = new Float32Array(W * H);
-    for (var i = 0, j = 0; i < d.length; i++, j += 4) d[i] = data[j] / 255;
-    return d;
-  }
-
-  function depthOf(url, cell) {
-    var ck = url + '|' + (cell ? cell[0] + ',' + cell[1] : '');
-    if (!depthCache[ck]) {
-      depthCache[ck] = loadImage(url).then(function (im) {
-        var b = document.createElement('canvas');
-        b.width = BW; b.height = BH;
-        var bx = b.getContext('2d', { willReadFrequently: true });
-        bx.clearRect(0, 0, BW, BH);
-        if (cell) bx.drawImage(im, cell[0] * BW, cell[1] * BH, BW, BH, 0, 0, BW, BH);
-        else bx.drawImage(im, 0, 0, im.width, im.height, 0, 0, BW, BH);
-        return bandToDepth(b);
-      });
-      trimCache(depthCache, ck);
-    }
-    return depthCache[ck];
-  }
-
-  /* 무한 도전 — 캔버스에 그린 도형/글자를 그대로 깊이맵으로 (즉석 출제) */
-  function depthFromDraw(drawFn) {
-    var b = document.createElement('canvas');
-    b.width = BW; b.height = BH;
-    var bx = b.getContext('2d', { willReadFrequently: true });
-    bx.fillStyle = '#000';
-    bx.fillRect(0, 0, BW, BH);
-    bx.fillStyle = '#fff';
-    bx.strokeStyle = '#fff';
-    bx.textAlign = 'center';
-    bx.textBaseline = 'middle';
-    bx.lineJoin = 'round';
-    bx.lineCap = 'round';
-    drawFn(bx, BW, BH);
-    return bandToDepth(b);
-  }
-
   function fit(canvas) {
     canvas.width = W; canvas.height = H;
   }
 
-  /* 완성 그림을 비율 유지하며 가운데 담기 (원격 스테이지) */
   function drawContain(ctx, im) {
     var s = Math.min(W / im.width, H / im.height);
     var dw = im.width * s, dh = im.height * s;
     ctx.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh);
   }
 
-  /* 입체 그림을 캔버스에 그린다 */
   function paint(canvas, stage) {
     fit(canvas);
     var ctx = canvas.getContext('2d');
 
-    if (stage.depthArray) {            // 무한 도전 — 즉석 깊이
-      var img0 = stereogram(makePattern(stage), stage.depthArray);
-      ctx.putImageData(img0, 0, 0);
-      return Promise.resolve(true);
-    }
-
-    if (!stage.depth) {
-      // 원격 스테이지가 완성 그림(img)을 주는 경우
-      return loadImage(stage.img).then(function (im) {
-        drawContain(ctx, im);
-        return true;
-      });
-    }
-
-    var key = stage.key + '|' + (stage.seed || 0);
-    if (paintCache[key]) {
-      ctx.putImageData(paintCache[key], 0, 0);
-      trimCache(paintCache, key);
-      return Promise.resolve(true);
-    }
-
-    return depthOf(stage.depth, stage.cell).then(function (depth) {
-      var t0 = performance.now();
-      var img = stereogram(makePattern(stage), depth);
-      paintCache[key] = img;
-      trimCache(paintCache, key);
-      ctx.putImageData(img, 0, 0);
-      if (window.console && performance.now() - t0 > 200) {
-        console.info('stereogram', stage.key, Math.round(performance.now() - t0) + 'ms');
+    var dkey = stage.shape || stage.key || 'x';
+    var depth = depthFor(dkey, stage);
+    if (!depth) {
+      if (stage.img) {
+        return loadImage(stage.img).then(function (im) { drawContain(ctx, im); return true; });
       }
-      return true;
-    });
+      return Promise.reject(new Error('no shape ' + dkey));
+    }
+
+    var pk = dkey + '|' + (stage.seed || 0) + '|' + (stage.palette ? stage.palette[1] : '');
+    if (paintCache[pk]) {
+      ctx.putImageData(paintCache[pk], 0, 0);
+      trimCache(paintCache, pk);
+      return Promise.resolve(true);
+    }
+    var t0 = (window.performance && performance.now()) || 0;
+    var img = stereogram(makePattern(stage), depth);
+    paintCache[pk] = img;
+    trimCache(paintCache, pk);
+    ctx.putImageData(img, 0, 0);
+    if (window.console && performance.now() - t0 > 220) {
+      console.info('stereogram', dkey, Math.round(performance.now() - t0) + 'ms');
+    }
+    return Promise.resolve(true);
   }
 
   function drawRelief(canvas, stage) {
     var cw = 440, chh = 300;
     canvas.width = cw; canvas.height = chh;
     var ctx = canvas.getContext('2d');
-    if (stage.depthArray) {
-      ctx.putImageData(reliefImage(stage.depthArray, cw, chh), 0, 0);
-      return Promise.resolve(true);
-    }
-    if (!stage.depth) {
+    if (stage.img && !SHAPES[stage.shape || stage.key]) {
       return loadImage(stage.preview || stage.img).then(function (im) {
         var s = Math.min(cw / im.width, chh / im.height);
         ctx.drawImage(im, (cw - im.width * s) / 2, (chh - im.height * s) / 2, im.width * s, im.height * s);
         return true;
       });
     }
-    return depthOf(stage.depth, stage.cell).then(function (depth) {
-      ctx.putImageData(reliefImage(depth, cw, chh), 0, 0);
-      return true;
-    });
+    var depth = depthFor(stage.shape || stage.key || 'x', stage);
+    if (!depth) return Promise.reject(new Error('no depth'));
+    ctx.putImageData(reliefImage(depth, cw, chh), 0, 0);
+    return Promise.resolve(true);
+  }
+
+  /* 무한 도전 — 그리기 함수를 그대로 깊이맵으로 */
+  function depthFromDraw(drawFn) {
+    var s = scratch();
+    drawFn(s.ctx);
+    return canvasToDepth(s.cv);
   }
 
   window.MERender = {
     W: W, H: H, SEP: SEP, RATIO: SEP / W, GAIN: GAIN,
     paint: paint,
     relief: drawRelief,
-    depthFromDraw: depthFromDraw
+    depthFromDraw: depthFromDraw,
+    drawGlyph: drawGlyph,
+    glyph: function (ch) {
+      return function (ctx) { drawGlyph(ctx, ch, 240, 250, 400, 520); };
+    },
+    shape: function (key) { return SHAPES[key] || null; },
+    debugDepthStats: function (stage) {
+      var d = depthFor(stage.shape || stage.key || 'x', stage);
+      if (!d) return null;
+      var mn = 1, mx = 0, sum = 0, flat = 0, zero = 0;
+      for (var i = 0; i < d.length; i++) {
+        var v = d[i];
+        if (v < mn) mn = v;
+        if (v > mx) mx = v;
+        sum += v;
+        if (v >= 0.999) flat++;
+        if (v <= 0.001) zero++;
+      }
+      return { min: +mn.toFixed(3), max: +mx.toFixed(3), mean: +(sum / d.length).toFixed(3),
+               plateau: +(flat / d.length).toFixed(4), zeros: +(zero / d.length).toFixed(4) };
+    },
+    debugDepth: function (stage) {
+      var fn = SHAPES[stage.shape || stage.key];
+      if (!fn) return null;
+      var s = scratch();
+      s.ctx.translate(STAGE_X, 0);
+      fn(s.ctx);
+      return s.cv.toDataURL('image/png');
+    }
   };
 })();
 </script>
@@ -1330,8 +1704,6 @@ window.ME_STAGES = [
 (function () {
   'use strict';
 
-  var FONT = '900 400px "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
-
   var PALETTES = [
     ['#031C2C', '#0E7392', '#4FD3C4', '#F7F0CC'],
     ['#26072A', '#7A1E5A', '#E5568A', '#FFE2B0'],
@@ -1347,60 +1719,16 @@ window.ME_STAGES = [
     ['#1A1206', '#7A4E14', '#E0A73A', '#FFF3D4']
   ];
 
-  /* ── 그리기 도우미 ─────────────────────────── */
+  /* ── 그리기 도우미 ───────────────────────────
+     글자·도형은 src/render.js 의 블록 활자/도형 등록부를 그대로 쓴다.
+     (화면 해상도 벡터 깊이맵 — 획 굵기·여백이 모든 글자에서 똑같이 보장된다) */
+
   function glyph(ch) {
-    return function (x, W, H) {
-      x.save();
-      x.font = FONT;
-      x.lineWidth = 30;
-      x.strokeText(ch, W / 2, H / 2 + 8);
-      x.fillText(ch, W / 2, H / 2 + 8);
-      x.restore();
-    };
+    return function (x) { window.MERender.drawGlyph(x, ch, 240, 250, 400, 520); };
   }
-
-  function poly(pts) {
-    return function (x, W, H) {
-      x.beginPath();
-      for (var i = 0; i < pts.length; i++) {
-        var px = pts[i][0] * W, py = pts[i][1] * H;
-        if (i) x.lineTo(px, py); else x.moveTo(px, py);
-      }
-      x.closePath();
-      x.fill();
-    };
-  }
-
-  function stroke(fn, width) {
-    return function (x, W, H) {
-      x.save();
-      x.lineWidth = width;
-      x.lineJoin = 'round';
-      x.lineCap = 'round';
-      fn(x, W, H);
-      x.stroke();
-      x.restore();
-    };
-  }
-
-  function disc(cx, cy, r) {
-    return function (x, W, H) { x.beginPath(); x.arc(cx * W, cy * H, r, 0, Math.PI * 2); x.fill(); };
-  }
-
-  function erase(fn) {
-    return function (x, W, H) {
-      x.save();
-      x.fillStyle = '#000'; x.strokeStyle = '#000';
-      fn(x, W, H);
-      x.restore();
-    };
-  }
-
-  function both() {
-    var fns = Array.prototype.slice.call(arguments);
-    return function (x, W, H) {
-      for (var i = 0; i < fns.length; i++) fns[i](x, W, H);
-    };
+  function shape(key) {
+    var fn = window.MERender.shape(key);
+    return function (x) { fn(x); };
   }
 
   /* ── 문제 풀 ──────────────────────────────── */
@@ -1415,137 +1743,20 @@ window.ME_STAGES = [
     ITEMS.push({ label: '영문 ' + ch, draw: glyph(ch), hint: HINT_LETTER, family: 'l' + ch });
   });
 
-  ITEMS.push({
-    label: '하트', family: 'heart',
-    hint: '위가 두 갈래로 갈라진 사랑의 표시.',
-    draw: function (x, W, H) {
-      var cx = W / 2, cy = H * 0.56, s = H * 0.30;
-      x.beginPath();
-      x.moveTo(cx, cy + s * 0.92);
-      x.bezierCurveTo(cx - s * 2.1, cy - s * 0.55, cx - s * 0.95, cy - s * 1.55, cx, cy - s * 0.62);
-      x.bezierCurveTo(cx + s * 0.95, cy - s * 1.55, cx + s * 2.1, cy - s * 0.55, cx, cy + s * 0.92);
-      x.closePath(); x.fill();
-    }
-  });
-
-  ITEMS.push({
-    label: '별', family: 'star',
-    hint: '뾰족한 갈래가 다섯 개. 밤하늘에서 반짝여.',
-    draw: function (x, W, H) {
-      var cx = W / 2, cy = H / 2, R = H * 0.46, r = H * 0.20, p = [];
-      for (var i = 0; i < 10; i++) {
-        var a = -Math.PI / 2 + i * Math.PI / 5;
-        var rad = i % 2 ? r : R;
-        p.push([cx + rad * Math.cos(a), cy + rad * Math.sin(a)]);
-      }
-      x.beginPath();
-      for (var k = 0; k < p.length; k++) { if (k) x.lineTo(p[k][0], p[k][1]); else x.moveTo(p[k][0], p[k][1]); }
-      x.closePath(); x.fill();
-    }
-  });
-
-  ITEMS.push({
-    label: '달', family: 'moon',
-    hint: '한쪽이 파인 둥근 달. 갈고리처럼 오목해.',
-    draw: both(
-      disc(0.46, 0.5, 0.29 * 600),
-      erase(disc(0.60, 0.42, 0.25 * 600))
-    )
-  });
-
-  ITEMS.push({
-    label: '화살표', family: 'arrow',
-    hint: '한쪽으로 뻗어 나가는 표시. 끝이 뾰족해.',
-    draw: poly([[0.10, 0.42], [0.52, 0.42], [0.52, 0.22], [0.90, 0.5],
-                [0.52, 0.78], [0.52, 0.58], [0.10, 0.58]])
-  });
-
-  ITEMS.push({
-    label: '번개', family: 'bolt',
-    hint: '번쩍이는 그 모양. 비 올 때 하늘에서.',
-    draw: poly([[0.55, 0.08], [0.24, 0.54], [0.46, 0.54], [0.38, 0.92], [0.74, 0.44], [0.52, 0.44]])
-  });
-
-  ITEMS.push({
-    label: '십자', family: 'cross',
-    hint: '가로획과 세로획이 가운데서 만나.',
-    draw: both(poly([[0.40, 0.10], [0.60, 0.10], [0.60, 0.40], [0.90, 0.40],
-                     [0.90, 0.60], [0.60, 0.60], [0.60, 0.90], [0.40, 0.90],
-                     [0.40, 0.60], [0.10, 0.60], [0.10, 0.40], [0.40, 0.40]]))
-  });
-
-  ITEMS.push({
-    label: '네모', family: 'square',
-    hint: '네 변이 똑같은 각진 도형.',
-    draw: stroke(function (x, W, H) { x.strokeRect(W * 0.2, H * 0.2, W * 0.6, H * 0.6); }, 62)
-  });
-
-  ITEMS.push({
-    label: '세모', family: 'triangle',
-    hint: '변이 셋. 피라미드처럼 뾰족해.',
-    draw: poly([[0.5, 0.12], [0.88, 0.86], [0.12, 0.86]])
-  });
-
-  ITEMS.push({
-    label: '다이아몬드', family: 'diamond',
-    hint: '가장 단단한 보석. 위는 넓고 아래는 뾰족해.',
-    draw: poly([[0.30, 0.22], [0.70, 0.22], [0.86, 0.44], [0.5, 0.88], [0.14, 0.44]])
-  });
-
-  ITEMS.push({
-    label: '웃는 얼굴', family: 'smile',
-    hint: '동그란 얼굴에 눈 두 개, 입은 웃고 있어.',
-    draw: both(
-      disc(0.5, 0.5, 0.36 * 600),
-      erase(both(disc(0.38, 0.42, 0.055 * 600), disc(0.62, 0.42, 0.055 * 600))),
-      erase(stroke(function (x, W, H) {
-        x.beginPath(); x.arc(W * 0.5, H * 0.5, 0.2 * 600, Math.PI * 0.18, Math.PI * 0.82);
-      }, 34))
-    )
-  });
-
-  ITEMS.push({
-    label: '집', family: 'house',
-    hint: '지붕이 뾰족한 사각형. 사람이 사는 곳.',
-    draw: both(
-      poly([[0.5, 0.12], [0.86, 0.44], [0.14, 0.44]]),
-      poly([[0.24, 0.42], [0.76, 0.42], [0.76, 0.88], [0.24, 0.88]])
-    )
-  });
-
-  ITEMS.push({
-    label: '컵', family: 'cup',
-    hint: '손잡이가 달린 그릇. 물을 담아.',
-    draw: both(
-      poly([[0.16, 0.24], [0.60, 0.24], [0.56, 0.86], [0.20, 0.86]]),
-      stroke(function (x, W, H) {
-        x.beginPath(); x.arc(W * 0.64, H * 0.50, W * 0.15, -Math.PI * 0.45, Math.PI * 0.45);
-      }, 44)
-    )
-  });
-
-  ITEMS.push({
-    label: '나무', family: 'tree',
-    hint: '줄기 위에 잎이 무성한 이것. 숲에 가득.',
-    draw: both(
-      poly([[0.5, 0.08], [0.80, 0.46], [0.62, 0.46], [0.82, 0.76], [0.18, 0.76], [0.38, 0.46], [0.20, 0.46]]),
-      poly([[0.44, 0.74], [0.56, 0.74], [0.56, 0.92], [0.44, 0.92]])
-    )
-  });
-
-  ITEMS.push({
-    label: '물결', family: 'wave',
-    hint: '넓은 물 위에 잔물결이 일렁여.',
-    draw: stroke(function (x, W, H) {
-      for (var k = 0; k < 3; k++) {
-        var y = H * (0.28 + k * 0.22), amp = H * 0.09;
-        x.beginPath();
-        x.moveTo(W * 0.08, y);
-        x.bezierCurveTo(W * 0.28, y - amp, W * 0.40, y + amp, W * 0.52, y);
-        x.bezierCurveTo(W * 0.64, y - amp, W * 0.76, y + amp, W * 0.92, y);
-      }
-    }, 46)
-  });
+  ITEMS.push({ label: '하트', family: 'heart', hint: '위가 두 갈래로 갈라진 사랑의 표시.', draw: shape('e_heart') });
+  ITEMS.push({ label: '별', family: 'star', hint: '뾰족한 갈래가 다섯 개. 밤하늘에서 반짝여.', draw: shape('e_star') });
+  ITEMS.push({ label: '달', family: 'moon', hint: '한쪽이 파인 둥근 달. 갈고리처럼 오목해.', draw: shape('e_moon') });
+  ITEMS.push({ label: '화살표', family: 'arrow', hint: '한쪽으로 뻗어 나가는 표시. 끝이 뾰족해.', draw: shape('e_arrow') });
+  ITEMS.push({ label: '번개', family: 'bolt', hint: '번쩍이는 그 모양. 비 올 때 하늘에서.', draw: shape('e_bolt') });
+  ITEMS.push({ label: '십자', family: 'cross', hint: '가로획과 세로획이 가운데서 만나.', draw: shape('e_cross') });
+  ITEMS.push({ label: '네모', family: 'square', hint: '네 변이 똑같은 각진 도형.', draw: shape('e_square') });
+  ITEMS.push({ label: '세모', family: 'triangle', hint: '변이 셋. 피라미드처럼 뾰족해.', draw: shape('e_triangle') });
+  ITEMS.push({ label: '다이아몬드', family: 'diamond', hint: '가장 단단한 보석. 위는 넓고 아래는 뾰족해.', draw: shape('e_diamond') });
+  ITEMS.push({ label: '웃는 얼굴', family: 'smile', hint: '동그란 얼굴에 눈 두 개, 입은 웃고 있어.', draw: shape('e_smile') });
+  ITEMS.push({ label: '집', family: 'house', hint: '지붕이 뾰족한 사각형. 사람이 사는 곳.', draw: shape('e_house') });
+  ITEMS.push({ label: '컵', family: 'cup', hint: '손잡이가 달린 그릇. 물을 담아.', draw: shape('e_cup') });
+  ITEMS.push({ label: '나무', family: 'tree', hint: '줄기 위에 잎이 무성한 이것. 숲에 가득.', draw: shape('e_tree') });
+  ITEMS.push({ label: '물결', family: 'wave', hint: '넓은 물 위에 잔물결이 일렁여.', draw: shape('e_wave') });
 
   /* 헷갈리는 짝 — 같은 문제의 오답으로 쓰지 않는다 */
   var CONFLICT = {
