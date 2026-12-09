@@ -3,7 +3,7 @@
 앱 설치 없이 토스에서 바로 여는 미니앱을 한곳에 모은 허브 페이지입니다.
 
 - 공개 주소: https://primefinderno1-design.github.io/moaon-apps/
-- 파일: `index.html` 한 장 + `icons/` (webp 4장). 외부 폰트·스크립트·트래커 없음.
+- 파일: `index.html` 한 장 + `icons/` (앱별 webp 아이콘). 외부 폰트·스크립트·트래커 없음.
 
 ## 배포 구조
 
