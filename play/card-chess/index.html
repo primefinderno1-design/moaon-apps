@@ -769,13 +769,10 @@
 
   /* 실제 이동 */
   function applyMove(b, mv) {
-    var p = b[mv.from];
+    var p = b[mv.from], wasPawn = !!p && p.t === 'p';
     var res = applyRaw(b, mv);
-    var promo = false;
-    if (p && p.t === 'q' && mv.promo !== false) {
-      var tr = Math.floor(mv.to / COLS);
-      if ((p.c === 'w' && tr === 0) || (p.c === 'b' && tr === ROWS - 1)) promo = true;
-    }
+    var tr = Math.floor(mv.to / COLS);
+    var promo = !!(wasPawn && p && ((p.c === 'w' && tr === 0) || (p.c === 'b' && tr === ROWS - 1)));
     return { taken: res.taken, promo: promo, piece: p, castle: !!mv.castle };
   }
 
