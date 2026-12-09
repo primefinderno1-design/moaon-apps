@@ -954,7 +954,7 @@ window.ME_STAGES = [
   var PAD = SEP + 24;            // 왼쪽 시드 여백
   var TW = 149, TH = 173;        // 패턴 타일 (SEP 와 공명하지 않는 값)
   var BEVEL = 34;                // 경사 폭(px) — 시차(35px)와 맞먹게 넓혀 겹침을 막는다
-  var STAGE_X = 66;              // 무대 이동 — 왼쪽 시드 폭(최대 시차)만큼 비켜 놓기
+  var STAGE_X = 0;               // 무대 이동 — 깊이맵과 화면 열이 1:1 이라 가운데(440)에 그대로 둔다
   var CACHE_MAX = 6;             // 기기 메모리 보호용 캐시 상한
 
   var depthCache = {};   // key -> Float32Array
@@ -1089,7 +1089,8 @@ window.ME_STAGES = [
   var GL = {
     '0': [arcPts(.5, .5, .375, .44, 90, -270)],
     '1': [[[.50, .13], [.50, .87]], [[.26, .35], [.50, .13]], [[.25, .87], [.75, .87]]],
-    '2': [chain(bez([.12, .29], [.12, .03], [.88, .03], [.88, .30]), [[.13, .85], [.91, .85]])],
+    '2': [bez([.14, .30], [.16, .04], [.86, .04], [.86, .30]),
+      [[.86, .30], [.16, .82]], [[.16, .82], [.92, .82]]],
     '3': [chain(
       bez([.17, .15], [.30, -.02], [.88, .04], [.88, .27]),
       bez([.88, .27], [.88, .44], [.68, .50], [.47, .50]),
@@ -1227,40 +1228,67 @@ window.ME_STAGES = [
       erase(x, function (c) { disc(c, 600, 420, 268); });
     },
     butterfly: function (x) {
-      x.beginPath(); x.ellipse(440, 520, 34, 208, 0, 0, Math.PI * 2); x.fill();
-      disc(x, 440, 320, 46);
-      var wing = function (sx) {
+      /* 큰 앞날개 한 쌍 — 가슴에서 위·바깥으로 활짝 펼쳐지고 끝이 뾰족한 나비 날개 */
+      var fore = function (s) {
         x.beginPath();
-        x.moveTo(440, 452);
-        x.bezierCurveTo(440 + sx * 120, 268, 440 + sx * 330, 216, 440 + sx * 344, 366);
-        x.bezierCurveTo(440 + sx * 352, 462, 440 + sx * 186, 522, 440, 540);
-        x.closePath(); x.fill();
-        x.beginPath();
-        x.moveTo(440, 572);
-        x.bezierCurveTo(440 + sx * 168, 552, 440 + sx * 322, 592, 440 + sx * 292, 706);
-        x.bezierCurveTo(440 + sx * 266, 800, 440 + sx * 76, 706, 440, 632);
+        x.moveTo(440 + s * 30, 354);
+        x.bezierCurveTo(440 + s * 132, 262, 440 + s * 276, 200, 440 + s * 372, 196);  /* 앞선 → 날개 끝(뾰족) */
+        x.bezierCurveTo(440 + s * 364, 300, 440 + s * 350, 392, 440 + s * 316, 454);  /* 바깥 모서리(오목) */
+        x.bezierCurveTo(440 + s * 274, 512, 440 + s * 140, 498, 440 + s * 34, 450);  /* 뒷선 */
         x.closePath(); x.fill();
       };
-      wing(-1); wing(1);
-      bar(x, 430, 300, 356, 226, 26);
-      bar(x, 450, 300, 524, 226, 26);
-      disc(x, 356, 222, 24); disc(x, 524, 222, 24);
+      fore(-1); fore(1);
+      /* 작고 둥근 뒷날개 한 쌍 — 앞날개보다 확실히 작게, 아래·바깥으로 */
+      var hind = function (s) {
+        x.beginPath();
+        x.moveTo(440 + s * 44, 486);
+        x.bezierCurveTo(440 + s * 168, 492, 440 + s * 266, 542, 440 + s * 282, 630);
+        x.bezierCurveTo(440 + s * 292, 704, 440 + s * 222, 754, 440 + s * 158, 756);
+        x.bezierCurveTo(440 + s * 96, 746, 440 + s * 44, 666, 440 + s * 44, 582);
+        x.closePath(); x.fill();
+      };
+      hind(-1); hind(1);
+      /* 가운데 얇은 몸통 — 머리·가슴·배가 한 줄로 */
+      x.beginPath();
+      x.moveTo(398, 398);
+      x.bezierCurveTo(398, 536, 406, 654, 414, 720);
+      x.bezierCurveTo(418, 746, 462, 746, 466, 720);
+      x.bezierCurveTo(474, 654, 482, 536, 482, 398);
+      x.closePath(); x.fill();
+      x.beginPath(); x.ellipse(440, 372, 56, 78, 0, 0, Math.PI * 2); x.fill();
+      disc(x, 440, 264, 46);
+      /* 양 갈래 더듬이 — 머리에서 위·바깥으로 길게, 끝에 둥근 마디 */
+      x.lineWidth = 27; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(422, 236); x.quadraticCurveTo(390, 192, 348, 154); x.stroke();
+      x.beginPath(); x.moveTo(458, 236); x.quadraticCurveTo(490, 192, 532, 154); x.stroke();
+      disc(x, 342, 148, 29); disc(x, 538, 148, 29);
     },
     whale: function (x) {
+      /* 도톰한 몸통 — 왼쪽은 둥근 머리, 오른쪽은 가는 꼬리 자루 */
       x.beginPath();
-      x.moveTo(140, 500);
-      x.bezierCurveTo(170, 400, 300, 356, 430, 372);
-      x.bezierCurveTo(520, 382, 580, 408, 636, 430);
-      x.bezierCurveTo(660, 400, 690, 356, 700, 300);
-      x.bezierCurveTo(760, 348, 780, 440, 742, 520);
-      x.bezierCurveTo(700, 592, 520, 626, 400, 612);
-      x.bezierCurveTo(280, 598, 152, 570, 140, 500);
+      x.moveTo(124, 520);
+      x.bezierCurveTo(128, 408, 234, 346, 376, 352);
+      x.bezierCurveTo(520, 358, 640, 396, 704, 454);
+      x.bezierCurveTo(742, 490, 742, 552, 702, 584);
+      x.bezierCurveTo(620, 642, 468, 668, 334, 654);
+      x.bezierCurveTo(218, 642, 132, 604, 124, 520);
       x.closePath(); x.fill();
-      x.beginPath();
-      x.moveTo(330, 596);
-      x.bezierCurveTo(330, 668, 292, 712, 236, 726);
-      x.bezierCurveTo(256, 662, 272, 622, 300, 596);
-      x.closePath(); x.fill();
+      /* 큰 꼬리지느러미 — 위·아래 두 갈래로 크게 갈라진 부채 */
+      poly(x, [692, 456, 850, 296, 810, 512, 850, 728, 692, 574]);
+      /* 물줄기 분수 — 굵은 물기둥과 퍼져 나가는 물방울 */
+      bar(x, 258, 402, 258, 330, 46);
+      disc(x, 258, 272, 32);
+      disc(x, 196, 296, 26); disc(x, 320, 296, 26);
+      disc(x, 158, 348, 20); disc(x, 358, 348, 20);
+      /* 눈 (구멍) */
+      erase(x, function (c) { disc(c, 236, 470, 27); });
+      /* 입 — 머리 앞쪽에서 길게 이어지는 고래의 입매 */
+      erase(x, function (c) {
+        c.lineWidth = 24; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(150, 556); c.quadraticCurveTo(250, 626, 392, 616); c.stroke();
+      });
+      /* 가슴지느러미 */
+      poly(x, [330, 616, 296, 726, 412, 664]);
     },
     crown: function (x) {
       poly(x, [250, 632, 250, 600, 300, 424, 366, 610]);
@@ -1276,15 +1304,18 @@ window.ME_STAGES = [
       x.fillRect(618, 546, 54, 88);
     },
     trex: function (x) {
-      /* 옆모습 티라노 — 몸통·목·머리·꼬리·다리를 모두 110px 이상 굵게 */
-      poly(x, [570, 528, 786, 462, 812, 566, 596, 646]);           /* 꼬리 (위로 솟음) */
-      x.beginPath(); x.ellipse(470, 620, 168, 122, 0, 0, Math.PI * 2); x.fill();  /* 몸통 */
-      bar(x, 350, 546, 300, 470, 116);                             /* 목 */
-      poly(x, [148, 424, 236, 372, 320, 392, 336, 466, 250, 512, 158, 504]);  /* 머리+주둥이 */
-      bar(x, 556, 716, 548, 800, 116);                             /* 뒷다리 */
-      bar(x, 498, 826, 632, 826, 64);                              /* 뒷발 */
-      bar(x, 412, 716, 398, 796, 92);                              /* 앞다리 */
-      bar(x, 344, 820, 452, 820, 56);                              /* 앞발 */
+      /* 옆모습 티라노 — 큰 턱·긴 꼬리·굵은 다리가 한눈에 읽히게 */
+      poly(x, [600, 506, 786, 444, 850, 488, 616, 622]);            /* 꼬리 (길게 위로) */
+      x.beginPath(); x.ellipse(496, 636, 178, 138, 0, 0, Math.PI * 2); x.fill();  /* 몸통 */
+      bar(x, 330, 428, 444, 566, 142);                              /* 목 (굵게) */
+      poly(x, [110, 330, 250, 306, 342, 340, 346, 392, 240, 398, 112, 382]);  /* 위턱 */
+      poly(x, [136, 424, 240, 412, 334, 396, 340, 432, 220, 472, 132, 456]);  /* 아래턱 (입 벌어짐) */
+      bar(x, 600, 690, 596, 792, 124);                              /* 뒷다리 */
+      bar(x, 594, 792, 590, 862, 86);
+      bar(x, 518, 884, 664, 884, 60);                               /* 뒷발 */
+      bar(x, 452, 700, 446, 816, 100);                              /* 앞다리 */
+      bar(x, 384, 848, 516, 848, 54);                               /* 앞발 */
+      bar(x, 424, 596, 368, 632, 54);                               /* 작은 앞발 */
     },
     rocket: function (x) {
       x.beginPath();
@@ -1337,17 +1368,13 @@ window.ME_STAGES = [
     },
     note: function (x) {
       x.save();
-      x.translate(372, 706);
-      x.rotate(-0.42);
-      x.beginPath(); x.ellipse(0, 0, 112, 82, 0, 0, Math.PI * 2); x.fill();
+      x.translate(346, 722);
+      x.rotate(-0.34);
+      x.beginPath(); x.ellipse(0, 0, 128, 94, 0, 0, Math.PI * 2); x.fill();
       x.restore();
-      x.fillRect(462, 300, 56, 414);
-      x.beginPath();
-      x.moveTo(464, 300);
-      x.bezierCurveTo(560, 316, 618, 372, 606, 470);
-      x.bezierCurveTo(586, 404, 540, 372, 512, 366);
-      x.lineTo(512, 316);
-      x.closePath(); x.fill();
+      x.fillRect(448, 286, 66, 440);
+      /* 깃발 — 줄기 위에서 오른쪽 아래로 넓게 */
+      poly(x, [452, 292, 664, 468, 640, 520, 452, 400]);
     },
 
     /* ── 무한 도전용 도형 ── */
@@ -1369,18 +1396,19 @@ window.ME_STAGES = [
       x.strokeRect(214, 294, 452, 452);
     },
     e_triangle: function (x) { poly(x, [440, 176, 736, 856, 144, 856]); },
-    e_diamond: function (x) { poly(x, [440, 224, 706, 420, 566, 806, 314, 806, 174, 420]); },
+    e_diamond: function (x) { poly(x, [352, 292, 528, 292, 700, 438, 440, 862, 180, 438]); },
     e_smile: function (x) {
-      disc(x, 440, 506, 332);
-      erase(x, function (c) { disc(c, 344, 424, 48); disc(c, 536, 424, 48); });
-      erase(x, function (c) { ring(c, 440, 500, 186, 92); });
-      erase(x, function (c) { c.fillRect(220, 300, 440, 230); });
+      disc(x, 440, 506, 330);
+      erase(x, function (c) { disc(c, 348, 424, 54); disc(c, 532, 424, 54); });
+      erase(x, function (c) {
+        c.lineWidth = 76; c.lineCap = 'round';
+        c.beginPath(); c.arc(440, 486, 168, Math.PI * 0.20, Math.PI * 0.80); c.stroke();
+      });
     },
     e_house: function (x) { SHAPES.house(x); },
     e_cup: function (x) {
-      poly(x, [196, 300, 546, 300, 514, 840, 228, 840]);
-      ring(x, 566, 470, 122, 74);
-      erase(x, function (c) { c.fillRect(300, 372, 160, 40); });
+      poly(x, [196, 300, 540, 300, 508, 840, 228, 840]);
+      ring(x, 612, 486, 106, 64);
     },
     e_tree: function (x) {
       poly(x, [440, 150, 700, 480, 560, 480, 726, 760, 154, 760, 320, 480, 180, 480]);
