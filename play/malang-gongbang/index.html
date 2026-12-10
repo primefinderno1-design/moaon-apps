@@ -1022,12 +1022,12 @@ function drawBody(t, now){
   ctx.fillStyle = tl;
   ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 2.5);
 
-  /* 비단결 광택 */
-  specular(ctx, cx - R * .18, cy - R * .40, R * .44, R * .15, .22 * M.gloss, -.5);
+  /* 넓고 부드러운 광택 */
+  specular(ctx, cx - R * .24, cy - R * .40, R * .26, R * .10, .40 * M.gloss, -.5);
 
   /* 또렷한 스펙큘러 */
-  specular(ctx, cx - R * .30, cy - R * .44, R * .155, R * .048, .95 * M.gloss, -.48);
-  specular(ctx, cx - R * .47, cy - R * .14, R * .045, R * .028, .7 * M.gloss, -.4);
+  specular(ctx, cx - R * .31, cy - R * .45, R * .135, R * .040, .98 * M.gloss, -.48);
+  specular(ctx, cx - R * .48, cy - R * .12, R * .042, R * .026, .65 * M.gloss, -.4);
 
   /* 가장자리 어둡게 · 바닥 그늘 */
   ctx.fillStyle = GRADS.under;
@@ -1048,6 +1048,10 @@ function drawBody(t, now){
   drawGarnish(ctx, M, t);
 
   /* 테두리 */
+  buildPath(ctx);
+  ctx.strokeStyle = hexA(M.c[3], .12);
+  ctx.lineWidth = Math.max(2, R * .022);
+  ctx.stroke();
   buildPath(ctx);
   ctx.strokeStyle = GRADS.rim;
   ctx.lineWidth = Math.max(1.2, R * .014);
