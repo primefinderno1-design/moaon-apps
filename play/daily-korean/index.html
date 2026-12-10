@@ -3,158 +3,219 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F2F4F6">
-<title>오늘의 우리말 한 문제</title>
-<meta name="description" content="매일 한 문제, 30초면 끝나는 우리말 맞춤법·띄어쓰기·속담 퀴즈">
-<meta property="og:title" content="오늘의 우리말 한 문제">
-<meta property="og:description" content="매일 한 문제, 30초면 끝나는 우리말 퀴즈">
+<meta name="theme-color" content="#1B2438">
+<title>우리말 나드리 · 하루 세 걸음 우리말 산책</title>
+<meta name="description" content="매일 세 걸음, 1분이면 끝나는 우리말 산책. 맞춤법·표준어·속담을 풀며 서당 입학부터 세종 장원까지 등급을 올려 보세요.">
+<meta property="og:title" content="우리말 나드리">
+<meta property="og:description" content="하루 세 걸음, 우리말 산책 · 맞춤법·표준어·속담 퀴즈">
 <meta property="og:type" content="website">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/app.css?v=8">
+<link rel="preload" as="image" href="assets/hero-study.webp">
+<link rel="stylesheet" href="assets/app.css?v=12">
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
+  <div class="grain" aria-hidden="true"></div>
 
   <header class="top">
     <div class="brand">
-      <span class="mark" aria-hidden="true">한</span>
-      <span class="brand-t">오늘의 우리말</span>
+      <span class="brand-seal" aria-hidden="true">나</span>
+      <span class="brand-txt">
+        <b>우리말 나드리</b>
+        <i>한 걸음씩, 우리말 산책</i>
+      </span>
     </div>
-    <span class="today" id="today">–</span>
+    <button class="icon-btn" id="btnSound" type="button" aria-pressed="true" aria-label="효과음 끄기">
+      <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
+      <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/></svg>
+    </button>
   </header>
 
   <main id="main">
 
-    <!-- 오늘의 문제 -->
+    <!-- ── 오늘 ───────────────────────────────── -->
     <section class="view" id="view-home">
-      <div class="stats">
-        <div class="stat"><span class="k">연속</span><span class="v"><b id="statStreak">0</b><i>일</i></span></div>
-        <div class="stat"><span class="k">정답률</span><span class="v"><b id="statAcc">–</b></span></div>
-        <div class="stat"><span class="k">푼 문제</span><span class="v"><b id="statSolved">0</b><i>개</i></span></div>
+      <div class="hero">
+        <div class="hero-clip">
+          <img class="hero-img" src="assets/hero-study.webp" alt="" aria-hidden="true">
+          <div class="hero-shade"></div>
+        </div>
+        <div class="hero-in">
+          <p class="hero-eyebrow"><span class="dot"></span><span id="todayLabel">오늘</span></p>
+          <h1 class="hero-title">우리말<br>나드리</h1>
+          <p class="hero-sub">오늘도 세 걸음, 우리말 곁으로</p>
+        </div>
+        <img class="hero-mascot" src="assets/mascot-scholar.webp" alt="먹돌 훈장" width="120" height="230">
       </div>
 
-      <article class="card">
-        <div class="meta">
+      <div class="rank-card">
+        <span class="rank-seal" id="rankSeal" aria-hidden="true">서</span>
+        <div class="rank-main">
+          <p class="rank-cap"><span id="rankCap">내 등급</span><b id="rankStreak">오늘 첫 걸음</b></p>
+          <p class="rank-name" id="rankName">서당 입학</p>
+          <div class="rank-bar"><i id="rankBar"></i></div>
+          <p class="rank-next" id="rankNext">붓잡이까지 50점</p>
+        </div>
+        <div class="rank-pt"><b id="rankPt">0</b><span>점</span></div>
+      </div>
+
+      <div class="daily-card">
+        <div class="dc-head">
+          <h2>오늘의 세 걸음</h2>
+          <span class="dc-chip" id="dailyChip">3문제</span>
+        </div>
+        <ol class="steps" id="steps"></ol>
+      </div>
+
+      <button class="btn3d gold" id="btnStart" type="button">
+        <span id="btnStartTxt">오늘의 나드리 시작하기</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg>
+      </button>
+      <button class="btn3d plain" id="btnPractice" type="button">연습 나드리 한 바퀴</button>
+      <p class="hint" id="homeHint">새 나드리는 매일 0시에 열려요</p>
+    </section>
+
+    <!-- ── 플레이 ─────────────────────────────── -->
+    <section class="view play" id="view-play" hidden>
+      <div class="play-head">
+        <button class="icon-btn close" id="btnQuit" type="button" aria-label="나가기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        <div class="prog">
+          <div class="prog-bar"><i id="progFill"></i></div>
+          <div class="prog-row">
+            <span id="progText">1 / 3 걸음</span>
+            <span class="combo" id="comboChip" hidden>2연속</span>
+          </div>
+        </div>
+        <span class="gain" id="gainChip" hidden>+10</span>
+      </div>
+
+      <div class="coach">
+        <img id="coachImg" src="assets/mascot-scholar.webp" alt="먹돌 훈장" width="56" height="108">
+        <p class="coach-bubble" id="coachSay">첫 걸음, 가볍게 떼 보게.</p>
+      </div>
+
+      <div class="qcard" id="qcard">
+        <svg class="corner tl" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 20C4 11 11 4 20 4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 20c0-6 5-11 11-11" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".7"/><circle cx="20" cy="4" r="1.7" fill="currentColor"/></svg>
+        <svg class="corner tr" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 20C4 11 11 4 20 4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 20c0-6 5-11 11-11" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".7"/><circle cx="20" cy="4" r="1.7" fill="currentColor"/></svg>
+        <svg class="corner bl" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 20C4 11 11 4 20 4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 20c0-6 5-11 11-11" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".7"/><circle cx="20" cy="4" r="1.7" fill="currentColor"/></svg>
+        <svg class="corner br" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 20C4 11 11 4 20 4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 20c0-6 5-11 11-11" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".7"/><circle cx="20" cy="4" r="1.7" fill="currentColor"/></svg>
+
+        <div class="qmeta">
           <span class="cat" id="qCat">맞춤법</span>
-          <span class="qno" id="qNo">오늘의 문제</span>
+          <span class="qstep" id="qStep">첫 번째 걸음</span>
         </div>
-        <h1 class="q" id="qText"></h1>
+        <h2 class="qtext" id="qText"></h2>
         <div class="opts" id="qOpts" role="group" aria-label="보기"></div>
-        <p class="result" id="qResult" hidden></p>
-      </article>
-
-      <section class="explain" id="qExplain" hidden>
-        <div class="ex-head">
-          <h2>30초 해설</h2>
-          <span class="saved" id="qSaved" hidden>오답 노트에 담았어요</span>
-        </div>
-        <p id="qWhy"></p>
-        <div class="ex"><span class="lb">예</span><span class="tx" id="qEx"></span></div>
-      </section>
-
-      <div class="cta" id="qCta" hidden>
-        <button class="btn primary" id="btnShare" type="button">결과 공유하기</button>
-        <button class="btn ghost" id="btnPractice" type="button">연습 3문제</button>
+        <div class="stamp" id="stamp" hidden><span id="stampTxt">정답</span></div>
+        <div class="fx" id="fx" aria-hidden="true"></div>
       </div>
 
-      <p class="hint" id="homeHint">새 문제는 매일 0시에 열려요</p>
-    </section>
-
-    <!-- 연습 -->
-    <section class="view" id="view-practice" hidden>
-      <div class="p-head">
-        <span class="p-title" id="pTitle">연습 3문제</span>
-        <span class="dots" id="pDots" hidden></span>
+      <div class="explain" id="qExplain" hidden>
+        <p class="ex-top"><span class="ex-mark">解</span>한 걸음 더</p>
+        <p class="ex-why" id="qWhy"></p>
+        <p class="ex-ex"><i>예</i><span id="qEx"></span></p>
       </div>
 
-      <div class="start" id="pStart">
-        <div class="em" aria-hidden="true">✏️</div>
-        <h2>무작위 3문제</h2>
-        <p>오늘 문제와 상관없이 골라 드려요</p>
-        <button class="btn primary" id="btnStart" type="button">시작하기</button>
-      </div>
+      <button class="btn3d gold" id="btnNext" type="button" hidden><span>다음 걸음</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg>
+      </button>
 
-      <article class="card" id="pCard" hidden>
-        <div class="meta">
-          <span class="cat" id="pCat">맞춤법</span>
-          <span class="qno" id="pNo">1 / 3</span>
-        </div>
-        <h1 class="q" id="pText"></h1>
-        <div class="opts" id="pOpts" role="group" aria-label="보기"></div>
-      </article>
-
-      <section class="explain" id="pExplain" hidden>
-        <h2>30초 해설</h2>
-        <p id="pWhy"></p>
-        <div class="ex"><span class="lb">예</span><span class="tx" id="pEx"></span></div>
-      </section>
-
-      <div class="cta" id="pCta" hidden>
-        <button class="btn primary wide" id="btnNext" type="button">다음 문제</button>
-      </div>
-
-      <div class="summary" id="pSummary" hidden>
-        <div class="em" id="pEm" aria-hidden="true">🎯</div>
-        <p class="sc">3문제 중</p>
-        <p class="big"><span id="pScore">0</span><small>개 정답</small></p>
-        <p class="msg" id="pMsg"></p>
-        <div class="cta">
-          <button class="btn primary" id="btnAgain" type="button">한 번 더</button>
-          <button class="btn ghost" id="btnHome" type="button">홈으로</button>
-        </div>
+      <div class="psumm" id="pSumm" hidden>
+        <img src="assets/mascot-cheer.webp" alt="" class="psumm-mascot">
+        <p class="psumm-cap">연습 나드리</p>
+        <p class="psumm-score big" id="pSummScore">3</p>
+        <p class="psumm-msg" id="pSummMsg">세 걸음 모두 짚었네!</p>
+        <button class="btn3d gold" id="btnPracticeAgain" type="button">한 바퀴 더</button>
+        <button class="btn3d plain" id="btnPracticeHome" type="button">오늘 화면으로</button>
       </div>
     </section>
 
-    <!-- 오답 노트 -->
-    <section class="view" id="view-wrong" hidden>
-      <div class="p-head">
-        <span class="p-title">오답 노트</span>
-        <span class="p-sub" id="wCount"></span>
+    <!-- ── 결과 ───────────────────────────────── -->
+    <section class="view" id="view-result" hidden>
+      <div class="cert" id="cert">
+        <div class="cert-inner">
+          <p class="cert-kicker" id="certDate">오늘의 나드리</p>
+          <div class="cert-emblem"><img src="assets/award-scroll.webp" alt="" width="96" height="96"></div>
+          <h2 class="cert-title" id="certTitle">장원급제</h2>
+          <p class="cert-caption" id="certCaption">세 걸음 중 세 걸음</p>
+          <p class="cert-score"><b id="certScore">3</b><span>/3</span></p>
+          <ul class="cert-rows" id="certRows"></ul>
+          <p class="cert-promo" id="certPromo" hidden>등급 승급 · <b id="certPromoTier">붓잡이</b></p>
+          <p class="cert-foot" id="certFoot">서당 입학 · 0점</p>
+          <div class="cert-seal" id="certSeal" aria-hidden="true">장원</div>
+        </div>
+      </div>
+      <button class="btn3d gold" id="btnShare" type="button">결과 나누기</button>
+      <div class="duo">
+        <button class="btn3d plain" id="btnAgain" type="button">한 번 더</button>
+        <button class="btn3d plain" id="btnGoRank" type="button">등급 보기</button>
+      </div>
+    </section>
+
+    <!-- ── 등급 ───────────────────────────────── -->
+    <section class="view" id="view-rank" hidden>
+      <div class="sec-head">
+        <h2>한글 등급</h2>
+        <p class="sec-sub">정답 10점 · 연속 걸음엔 보너스</p>
+      </div>
+      <div class="tier-list" id="tierList"></div>
+      <p class="rank-tip">걸음을 모을수록 다음 등급이 열려요.</p>
+    </section>
+
+    <!-- ── 배움 노트 ──────────────────────────── -->
+    <section class="view" id="view-learn" hidden>
+      <div class="sec-head">
+        <h2>배움 노트</h2>
+        <p class="sec-sub" id="learnCount"></p>
       </div>
       <div class="wlist" id="wList"></div>
       <div class="empty" id="wEmpty">
-        <span class="ico" aria-hidden="true">🗂️</span>
-        <p>틀린 문제가 아직 없어요</p>
+        <span class="empty-mark" aria-hidden="true">筆</span>
+        <p>아직 담긴 배움이 없어요</p>
       </div>
-      <button class="mini-btn" id="btnClearWrong" type="button" hidden>오답 노트 비우기</button>
+      <button class="mini-btn" id="btnClearWrong" type="button" hidden>배움 노트 비우기</button>
     </section>
 
   </main>
 
   <nav class="tabs" id="tabs" aria-label="메뉴">
     <button class="tab on" type="button" data-tab="home" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="4.5"/><path d="M8.2 8.6h7.6M8.2 12.4h7.6M8.2 16.2h4.4"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4.4l8 6.8"/><path d="M6.4 10v9.2h11.2V10"/><path d="M10 19.2v-5h4v5"/></svg>
       <span>오늘</span>
     </button>
-    <button class="tab" type="button" data-tab="practice">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.9a2.4 2.4 0 0 1 3.4 3.4L8.4 18.8 4 20l1.2-4.4z"/><path d="M14 6.5l3.5 3.5"/></svg>
-      <span>연습</span>
+    <button class="tab" type="button" data-tab="rank">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5.4a4 4 0 0 1-8 0z"/><path d="M8 5.6H5.2v1.8A3 3 0 0 0 8 10.3M16 5.6h2.8v1.8A3 3 0 0 1 16 10.3"/><path d="M12 13.6V17M9 20h6"/></svg>
+      <span>등급</span>
     </button>
-    <button class="tab" type="button" data-tab="wrong">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l2.6 5.3 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.3l5.9-.8z"/></svg>
-      <span>오답</span>
+    <button class="tab" type="button" data-tab="learn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.6h9.4L19 9.2v10.2H5z"/><path d="M14.4 4.6v4.6H19"/><path d="M8.4 13h7M8.4 16.2h4.6"/></svg>
+      <span>배움</span>
     </button>
   </nav>
 
   <div id="adSlot"></div>
 
+  <!-- 결과 공유 시트 -->
   <div class="sheet-back" id="shareBack" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
       <div class="grab"></div>
-      <button class="sheet-x" id="btnCloseShare" type="button" aria-label="닫기">✕</button>
+      <button class="sheet-x" id="btnCloseShare" type="button" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
       <h2 id="shareTitle">오늘의 결과</h2>
-      <div class="share-card">
-        <p class="date" id="shDate"></p>
-        <div class="grid" id="shGrid"></div>
-        <div class="nums">
-          <div><b id="shStreak">0</b><span>연속</span></div>
-          <div><b id="shAcc">–</b><span>정답률</span></div>
-        </div>
+      <div class="share-card" id="shareCard">
+        <p class="sc-date" id="shDate"></p>
+        <p class="sc-title" id="shTitle">장원급제</p>
+        <p class="sc-seals" id="shSeals"></p>
+        <p class="sc-meta" id="shMeta"></p>
       </div>
-      <div class="cta">
-        <button class="btn primary" id="btnShareNow" type="button">공유하기</button>
-        <button class="btn ghost" id="btnCopy" type="button">복사</button>
+      <div class="sheet-acts">
+        <button class="btn3d gold" id="btnShareNow" type="button">공유하기</button>
+        <button class="btn3d plain" id="btnCopy" type="button">문구 복사</button>
       </div>
     </div>
   </div>
@@ -162,8 +223,8 @@
 
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="assets/questions.js?v=8"></script>
-<script src="toss-adapter.js?v=8"></script>
-<script src="assets/app.js?v=8"></script>
+<script src="assets/questions.js?v=12"></script>
+<script src="toss-adapter.js?v=12"></script>
+<script src="assets/app.js?v=12"></script>
 </body>
 </html>
