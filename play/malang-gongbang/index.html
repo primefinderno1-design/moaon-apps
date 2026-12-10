@@ -791,23 +791,34 @@ function drawInside(c, M, t){
       x = cx + Math.sin(t * .2 + k * 2.6) * R * .38 * (.3 + .7 * s5);
       y = cy + Math.cos(t * .17 + k * 1.1) * R * .36 * (.3 + .7 * s5);
       r = R * (.16 + .14 * s5);
-      c.beginPath(); c.arc(x, y, r, 0, 7);
-      c.fillStyle = 'rgba(255,255,255,.22)'; c.fill();
+      var pg = c.createRadialGradient(x, y, 0, x, y, r);
+      pg.addColorStop(0, 'rgba(255,255,255,' + (.34 + .1 * s5) + ')');
+      pg.addColorStop(.6, 'rgba(255,255,255,.16)');
+      pg.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = pg;
+      c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
     }
   } else if(type === 'syrup'){
     c.save();
+    var sy = c.createLinearGradient(0, cy + R * .05, 0, cy + R * 1.0);
+    sy.addColorStop(0, hexA(M.c[3], 0));
+    sy.addColorStop(.45, hexA(M.c[3], .20));
+    sy.addColorStop(1, hexA(M.c[3], .34));
     c.beginPath();
     c.moveTo(cx - R, cy + R * .18);
     for(var xx = -1; xx <= 1.02; xx += .1){
       c.lineTo(cx + xx * R, cy + R * (.18 + .1 * Math.sin(xx * 5 + t * .8)));
     }
     c.lineTo(cx + R, cy + R * 1.3); c.lineTo(cx - R, cy + R * 1.3); c.closePath();
-    c.fillStyle = hexA(M.c[3], .26); c.fill();
+    c.fillStyle = sy; c.fill();
     c.restore();
   } else if(type === 'cream'){
-    c.beginPath();
-    c.ellipse(cx, cy - R * .30, R * .95, R * .42, 0, 0, 7);
-    c.fillStyle = 'rgba(255,255,255,.34)'; c.fill();
+    var cg = c.createLinearGradient(0, cy - R * .82, 0, cy + R * .12);
+    cg.addColorStop(0, 'rgba(255,255,255,.46)');
+    cg.addColorStop(.55, 'rgba(255,255,255,.14)');
+    cg.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = cg;
+    c.fillRect(cx - R * 1.2, cy - R * 1.2, R * 2.4, R * 2.4);
   } else if(type === 'powder' || type === 'dust' || type === 'speck' || type === 'speck2'){
     var col = type === 'powder' ? 'rgba(255,255,255,.55)'
             : type === 'dust' ? 'rgba(90,58,40,.16)'
@@ -997,7 +1008,7 @@ function drawBody(t, now){
   ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 2.5);
 
   /* 비단결 광택 */
-  specular(ctx, cx - R * .20, cy - R * .40, R * .46, R * .16, .30 * M.gloss, -.5);
+  specular(ctx, cx - R * .18, cy - R * .40, R * .44, R * .15, .22 * M.gloss, -.5);
 
   /* 또렷한 스펙큘러 */
   specular(ctx, cx - R * .30, cy - R * .44, R * .155, R * .048, .95 * M.gloss, -.48);
@@ -1017,6 +1028,9 @@ function drawBody(t, now){
   ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
 
   ctx.restore();
+
+  /* 재료 장식 */
+  drawGarnish(ctx, M, t);
 
   /* 테두리 */
   buildPath(ctx);
