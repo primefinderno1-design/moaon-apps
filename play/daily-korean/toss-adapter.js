@@ -145,7 +145,7 @@
   api.ready = true;
   window.DailyKorean = api;
 })();
-},{"@apps-in-toss/web-framework":1}}],1:[function(module,exports,require){
+},{"@apps-in-toss/web-framework":1}],1:[function(module,exports,require){
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 //#region \0rolldown/runtime.js
 var __create = Object.create;
