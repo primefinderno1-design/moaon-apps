@@ -567,8 +567,8 @@ function diffuse(D){
 
 var SQY = 0.955;
 var squash = 0;
-function restX(i){ return cx + UX[i] * R * SHAPE[i] * (1 + .055 * squash); }
-function restY(i){ return cy + UY[i] * R * SHAPE[i] * SQY * (1 - .075 * squash); }
+function restX(i){ return cx + UX[i] * R * SHAPE[i] * (1 + .085 * squash); }
+function restY(i){ return cy + UY[i] * R * SHAPE[i] * SQY * (1 - .115 * squash); }
 
 function updateSquash(dt){
   var target = 0, now = performance.now();
@@ -719,9 +719,9 @@ function spawnScale(now){
 function posePoints(t, now){
   var sc = spawnScale(now);
   for(var i = 0; i < N; i++){
-    var rr = R * SHAPE[i] * sc + Math.sin(t * 1.35 + i * 0.21) * R * 0.007;
-    PTS[i].x = cx + UX[i] * rr * (1 + .055 * squash) + DX[i];
-    PTS[i].y = cy + UY[i] * rr * SQY * (1 - .075 * squash) + DY[i];
+    var rr = R * SHAPE[i] * sc + Math.sin(t * 1.25 + i * 0.21) * R * 0.011 + Math.sin(t * 0.55 + i * 0.05) * R * 0.006;
+    PTS[i].x = cx + UX[i] * rr * (1 + .085 * squash) + DX[i];
+    PTS[i].y = cy + UY[i] * rr * SQY * (1 - .115 * squash) + DY[i];
   }
 }
 
@@ -945,6 +945,14 @@ function drawBody(t, now){
   if(!GRADS) buildGrads();
   var sc = spawnScale(now);
 
+  /* 위에서 내려오는 빛무리 */
+  var lp = ctx.createRadialGradient(cx, cy - R * .85, R * .08, cx, cy - R * .85, R * 2.5);
+  lp.addColorStop(0, 'rgba(255,255,255,.42)');
+  lp.addColorStop(.55, 'rgba(255,255,255,.10)');
+  lp.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = lp;
+  ctx.fillRect(cx - R * 3, cy - R * 3, R * 6, R * 6);
+
   /* 뒤쪽 색 번짐 */
   ctx.save();
   ctx.globalAlpha = sc * (.55 + .1 * Math.sin(t * .7));
@@ -1018,11 +1026,12 @@ function drawBody(t, now){
   pointers.forEach(function(p){
     var d = Math.sqrt((p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy));
     if(d > R * 1.5) return;
-    var rg = ctx.createRadialGradient(p.x, p.y + R * .04, 0, p.x, p.y + R * .04, R * .30);
-    rg.addColorStop(0, 'rgba(8,40,60,.13)');
+    var rg = ctx.createRadialGradient(p.x, p.y + R * .05, 0, p.x, p.y + R * .05, R * .34);
+    rg.addColorStop(0, 'rgba(8,40,60,.17)');
+    rg.addColorStop(.6, 'rgba(8,40,60,.07)');
     rg.addColorStop(1, 'rgba(8,40,60,0)');
     ctx.fillStyle = rg;
-    ctx.beginPath(); ctx.arc(p.x, p.y + R * .04, R * .30, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x, p.y + R * .05, R * .34, 0, 7); ctx.fill();
   });
 }
 
