@@ -1644,8 +1644,8 @@ function wakAdd(x, y, s){
   var wa = {
     x: x, y: y, s: s, ph: rnd(0, 6.28), pop: -1,
     bx: x, by: -y, bz: z,
-    ca: Math.cos(Math.min(1.30, s * 1.5)),
-    h: s * 0.85
+    ca: Math.cos(Math.min(1.30, s * 1.75)),
+    h: s * 0.55
   };
   wa.inv = 1 / Math.max(.0001, 1 - wa.ca);
   waks.push(wa);
