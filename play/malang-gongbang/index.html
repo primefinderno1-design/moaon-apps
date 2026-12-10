@@ -93,7 +93,7 @@
     text-shadow:0 2px 24px rgba(255,255,255,.55);
   }
   .stats{display:flex;align-items:center;gap:9px;margin-top:9px;flex-wrap:wrap}
-  .cnt{display:flex;align-items:baseline;gap:5px}
+  .cnt{display:flex;align-items:baseline;gap:2px}
   .cnt b{
     font-size:23px;font-weight:900;letter-spacing:-.035em;color:var(--accent);
     font-variant-numeric:tabular-nums;transition:color .45s;
@@ -930,12 +930,13 @@ function specular(c, x, y, rx, ry, alpha, rot){
   c.save();
   c.translate(x, y);
   c.rotate(rot);
-  var g = c.createRadialGradient(0, 0, 0, 0, 0, Math.max(rx, ry));
+  c.scale(Math.max(.02, rx / ry), 1);
+  var g = c.createRadialGradient(0, 0, 0, 0, 0, ry);
   g.addColorStop(0, 'rgba(255,255,255,' + alpha + ')');
-  g.addColorStop(.5, 'rgba(255,255,255,' + (alpha * .85) + ')');
+  g.addColorStop(.55, 'rgba(255,255,255,' + (alpha * .55) + ')');
   g.addColorStop(1, 'rgba(255,255,255,0)');
   c.fillStyle = g;
-  c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, 7); c.fill();
+  c.beginPath(); c.arc(0, 0, ry, 0, 7); c.fill();
   c.restore();
 }
 
@@ -986,19 +987,11 @@ function drawBody(t, now){
   ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 2.5);
 
   /* 비단결 광택 */
-  ctx.save();
-  ctx.translate(cx - R * .24, cy - R * .38);
-  ctx.rotate(-.55);
-  var sg = ctx.createRadialGradient(0, 0, 0, 0, 0, R * .62);
-  sg.addColorStop(0, 'rgba(255,255,255,' + (.20 * M.gloss) + ')');
-  sg.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = sg;
-  ctx.beginPath(); ctx.ellipse(0, 0, R * .58, R * .24, 0, 0, 7); ctx.fill();
-  ctx.restore();
+  specular(ctx, cx - R * .20, cy - R * .40, R * .46, R * .16, .30 * M.gloss, -.5);
 
   /* 또렷한 스펙큘러 */
-  specular(ctx, cx - R * .27, cy - R * .44, R * .145, R * .052, .92 * M.gloss, -.5);
-  specular(ctx, cx - R * .46, cy - R * .16, R * .034, R * .026, .72 * M.gloss, -.4);
+  specular(ctx, cx - R * .30, cy - R * .44, R * .155, R * .048, .95 * M.gloss, -.48);
+  specular(ctx, cx - R * .47, cy - R * .14, R * .045, R * .028, .7 * M.gloss, -.4);
 
   /* 가장자리 어둡게 · 바닥 그늘 */
   ctx.fillStyle = GRADS.under;
@@ -1018,8 +1011,19 @@ function drawBody(t, now){
   /* 테두리 */
   buildPath(ctx);
   ctx.strokeStyle = GRADS.rim;
-  ctx.lineWidth = Math.max(1.4, R * .019);
+  ctx.lineWidth = Math.max(1.2, R * .014);
   ctx.stroke();
+
+  /* 손끝 접촉 그림자 */
+  pointers.forEach(function(p){
+    var d = Math.sqrt((p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy));
+    if(d > R * 1.5) return;
+    var rg = ctx.createRadialGradient(p.x, p.y + R * .04, 0, p.x, p.y + R * .04, R * .30);
+    rg.addColorStop(0, 'rgba(8,40,60,.13)');
+    rg.addColorStop(1, 'rgba(8,40,60,0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(p.x, p.y + R * .04, R * .30, 0, 7); ctx.fill();
+  });
 }
 
 /* ── 장식 입자 ── */
