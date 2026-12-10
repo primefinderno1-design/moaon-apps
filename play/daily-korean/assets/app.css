@@ -133,8 +133,8 @@ main::-webkit-scrollbar{width:0}
 .hm-aura{
   position:absolute;left:50%;bottom:2%;width:168%;height:76%;transform:translateX(-50%);
   border-radius:50%;pointer-events:none;
-  background:radial-gradient(50% 50% at 50% 50%,rgba(255,216,142,.4),rgba(255,196,112,.15) 46%,rgba(255,190,120,0) 74%);
-  filter:blur(7px);animation:hmAura 6.4s ease-in-out infinite;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(255,216,142,.30) 0%,rgba(255,208,132,.22) 24%,rgba(255,198,116,.11) 52%,rgba(255,192,112,.04) 72%,rgba(255,190,120,0) 86%);
+  animation:hmAura 6.4s ease-in-out infinite;
 }
 @keyframes hmAura{0%,100%{opacity:.5;transform:translateX(-50%) scale(.94)}50%{opacity:1;transform:translateX(-50%) scale(1.06)}}
 .hm-fig{

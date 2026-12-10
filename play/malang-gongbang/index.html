@@ -1403,7 +1403,7 @@ function softBox(x, a, b, f){
 var SPHERE = {};
 function sphereSprite(M){
   if(SPHERE[M.id]) return SPHERE[M.id];
-  var S = 256, half = S / 2;
+  var S = 448, half = S / 2;
   var cnv = mkC(S), g = cnv.getContext('2d');
   var img = g.createImageData(S, S), d = img.data;
   var c0 = rgbOf(M.c[0]), c1 = rgbOf(M.c[1]), c2 = rgbOf(M.c[2]), c3 = rgbOf(M.c[3]);
@@ -1477,8 +1477,10 @@ function sphereSprite(M){
       var win = 0, win2 = 0;
       if(rz > .04){
         var px = rx / rz, py = ry / rz;
-        win  = softBox(px, -1.80, -0.55, .07) * softBox(py, -1.95, -0.05, .09);
-        win2 = softBox(px, -0.34, -0.06, .05) * softBox(py, -1.80, -0.18, .07);
+        /* 창틀 안에서도 위쪽이 더 밝고 아래로 갈수록 옅어진다 */
+        var wfade = .58 + .42 * sstep(-1.85, -.35, py);
+        win  = softBox(px, -1.80, -0.52, .09) * softBox(py, -1.98, -0.05, .10) * wfade;
+        win2 = softBox(px, -0.33, -0.05, .06) * softBox(py, -1.80, -0.18, .08) * (.45 + .55 * sstep(-1.7, -.3, py));
       }
       /* 아주 작은 반짝임 */
       var hot = Math.pow(Math.max(0, rz * .70 - rx * .46 - ry * .42), 90);
@@ -1494,7 +1496,7 @@ function sphereSprite(M){
       B = B * (1 - rim) + envB * rim;
 
       /* 창문 반사광 */
-      var wsum = (win * .82 + win2 * .34) * gl;
+      var wsum = (win * .86 + win2 * .40) * gl;
       if(wsum > 0){
         R += (255 - R) * Math.min(1, wsum);
         G += (255 - G) * Math.min(1, wsum);
@@ -1672,8 +1674,8 @@ function drawBody(t, now){
   ctx.save();
   ctx.clip();
 
-  /* 1) 바탕색 + 구면 셰이딩 */
-  ctx.fillStyle = M.c[2];
+  /* 1) 바탕색 + 구면 셰이딩 (테두리 여백에도 밝은 색이 새지 않게 짙은 색으로) */
+  ctx.fillStyle = M.c[3];
   ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
 
   var sp = sphereSprite(M);
