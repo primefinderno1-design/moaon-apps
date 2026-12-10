@@ -1922,6 +1922,10 @@ window.__mg = {
     for(var i = 0; i < N; i++) mx = Math.max(mx, Math.sqrt(DX[i]*DX[i] + DY[i]*DY[i]));
     return mx;
   },
+  get audio(){ return ac ? ac.state : 'none'; },
+  get unlocked(){ return unlockedCount(); },
+  get special(){ return specialMat().id; },
+  get squash(){ return squash; },
   select: selectMaterial,
   unlockTotal: function(n){ state.total = n; LS.set('mg_total', String(n)); updateCount(); buildDex(); buildSwitcher(); }
 };

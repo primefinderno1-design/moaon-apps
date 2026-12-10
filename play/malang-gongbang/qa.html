@@ -55,7 +55,8 @@
           }, 45);
         }
         else if(mode === 'dex'){ w.document.getElementById('dexBtn').click(); }
-        else if(mode === 'unlock'){ w.__mg.unlockTotal(40); }
+        else if(mode === 'unlock'){ w.__mg.unlockTotal(34); pe('pointerdown', 180, 420, 1); pe('pointerup', 180, 420, 1); }
+        else if(mode === 'locked'){ w.document.getElementById('dexBtn').click(); setTimeout(function(){ var t = w.document.querySelectorAll('.tile')[5]; if(t) t.click(); }, 600); }
         else if(mode === 'all'){ w.__mg.unlockTotal(900); w.document.getElementById('dexBtn').click(); }
       }, 250);
     }catch(e){
@@ -63,7 +64,10 @@
       document.getElementById('lab').textContent += '\nERR ' + e.message;
     }
   }
-  q.addEventListener('load', function(){ setTimeout(run, 900); });
+  q.addEventListener('load', function(){
+    try{ q.contentWindow.addEventListener('error', function(e){ document.getElementById('lab').textContent += '\nERR: ' + e.message; }); }catch(e){}
+    setTimeout(run, 900);
+  });
 </script>
 </body>
 </html>
