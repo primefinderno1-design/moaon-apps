@@ -750,7 +750,7 @@ var feverAura = $('#feverAura'), feverBanner = $('#feverBanner');
    4. 레이아웃
    ═══════════════════════════════════════════ */
 var W = 360, H = 780, DPR = 1, cx = 180, cy = 400, R = 130;
-var SQY = 0.955;
+var SQY = 0.90;
 var tintFlip = false;
 
 function layout(){
@@ -800,7 +800,7 @@ function buildPtsBase(){
     SHAPE[i] = 1 + s[0] * Math.sin(ANG[i]) + s[1] * Math.cos(2 * ANG[i]) + 0.024 * UY[i];
   }
 }
-function setFlat(){ SQY = 0.955 * (cur.flat || 1); }
+function setFlat(){ SQY = 0.90 * (cur.flat || 1); }
 function resetBody(){
   for(var i = 0; i < N; i++){ DX[i] = 0; DY[i] = 0; VX[i] = 0; VY[i] = 0; }
   squash = 0;
@@ -1949,7 +1949,7 @@ var GL3D = (function(){
     var M = cur;
     var SXv = 1 + .085 * sq;
     var SYv = SQY * (1 - .115 * sq);
-    var FY = -0.72 * (SYv / 0.955);
+    var FY = -0.70 * (SYv / 0.90);
     var press = (M.phys && M.phys.press) || 1;
     var bw = bounceAmp * Math.sin(bouncePh);
     var wob = 1 + 0.004 * Math.sin(now * 0.0013);
@@ -2011,8 +2011,6 @@ var GL3D = (function(){
       var y = dy * sh * SYv;
       var z = dz * sh * belly * wob;
       x *= wob;
-      /* 살짝 눌린 듯한 윗면·아랫면 (완전한 구가 아닌 젤리 덩어리) */
-      y *= (1 - 0.12 * (y < 0 ? -y : y));
 
       /* 2D 변위장을 표면에 그대로 실어 준다 (잡아당김·늘어남) */
       var tA = DT[v];
