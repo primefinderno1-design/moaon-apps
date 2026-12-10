@@ -74,21 +74,21 @@ main{
 /* 통계 */
 .stats{
   flex:0 0 auto;display:flex;align-items:center;
-  background:var(--card);border-radius:20px;padding:13px 6px;margin-bottom:12px;
+  background:var(--card);border-radius:20px;padding:11px 6px;margin-bottom:10px;
   box-shadow:0 1px 2px rgba(25,31,40,.04),0 6px 18px rgba(25,31,40,.04);
 }
 .stat{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
 .stat + .stat::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:1px;background:var(--line)}
-.stat .k{font-size:12.5px;font-weight:600;color:var(--ter)}
+.stat .k{font-size:13px;font-weight:600;color:var(--ter)}
 .stat .v{display:flex;align-items:baseline;gap:2px}
-.stat b{font-size:20px;font-weight:800;letter-spacing:-.03em}
+.stat b{font-size:21px;font-weight:800;letter-spacing:-.03em}
 .stat i{font-size:13px;font-weight:700;font-style:normal;color:var(--sub)}
 
 /* 문제 카드 */
 .card{
   flex:0 0 auto;
   background:var(--card);border-radius:24px;
-  padding:18px 18px 20px;
+  padding:16px 18px 18px;
   box-shadow:0 1px 2px rgba(25,31,40,.05),0 10px 26px rgba(25,31,40,.05);
 }
 .meta{display:flex;align-items:center;gap:8px;margin-bottom:10px}
@@ -100,7 +100,7 @@ main{
 }
 .qno{font-size:12.5px;font-weight:600;color:var(--ter)}
 .q{
-  font-size:22px;line-height:1.45;font-weight:800;letter-spacing:-.035em;
+  font-size:21px;line-height:1.44;font-weight:800;letter-spacing:-.035em;
   word-break:keep-all;
 }
 .blank{
@@ -109,7 +109,7 @@ main{
 }
 .blank.on{margin:0;border-bottom-color:var(--blue);color:var(--blue);font-weight:800}
 
-.opts{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+.opts{display:flex;flex-direction:column;gap:9px;margin-top:14px}
 .opt{
   position:relative;
   display:flex;align-items:center;justify-content:center;
@@ -132,7 +132,7 @@ main{
 .opt.correct .mk{color:var(--green)}
 
 .result{
-  margin-top:14px;font-size:18px;font-weight:800;letter-spacing:-.02em;
+  margin-top:11px;font-size:19px;font-weight:800;letter-spacing:-.02em;
   display:flex;align-items:center;gap:7px;
 }
 .result.good{color:#009C5B}
@@ -141,17 +141,17 @@ main{
 
 /* 해설 */
 .explain{
-  flex:0 0 auto;margin-top:12px;
-  background:var(--card);border-radius:22px;padding:17px 18px 16px;
+  flex:0 0 auto;margin-top:10px;
+  background:var(--card);border-radius:22px;padding:15px 17px 14px;
   box-shadow:0 1px 2px rgba(25,31,40,.05),0 8px 22px rgba(25,31,40,.04);
   animation:up .22s ease both;
 }
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.explain h2{font-size:12.5px;font-weight:700;color:var(--ter);letter-spacing:.02em;margin-bottom:8px}
-.explain p{font-size:16.5px;line-height:1.6;font-weight:500;color:#333D4B;letter-spacing:-.02em;word-break:keep-all}
+.explain h2{font-size:13px;font-weight:700;color:var(--ter);letter-spacing:.02em;margin-bottom:7px}
+.explain p{font-size:17px;line-height:1.58;font-weight:500;color:#333D4B;letter-spacing:-.02em;word-break:keep-all}
 .ex{
   display:flex;gap:9px;align-items:flex-start;
-  margin-top:12px;padding:12px 13px;border-radius:14px;background:#F2F7FF;
+  margin-top:10px;padding:11px 12px;border-radius:14px;background:#F2F7FF;
 }
 .ex .lb{
   flex:0 0 auto;padding:1px 7px;border-radius:6px;background:#DBE9FF;color:var(--blue-ink);
@@ -161,7 +161,7 @@ main{
 .saved{margin-top:10px;font-size:13px;font-weight:600;color:var(--ter)}
 
 /* 버튼 */
-.cta{flex:0 0 auto;display:flex;gap:9px;margin-top:12px}
+.cta{flex:0 0 auto;display:flex;gap:9px;margin-top:10px}
 .btn{
   display:flex;align-items:center;justify-content:center;
   height:56px;border-radius:16px;
@@ -244,7 +244,7 @@ main{
 .tabs{
   flex:0 0 auto;display:flex;
   background:var(--card);border-top:1px solid var(--line);
-  padding:6px 8px calc(6px + var(--sb));
+  padding:5px 8px calc(5px + var(--sb));
 }
 .tab{
   flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;
