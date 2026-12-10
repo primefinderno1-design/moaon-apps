@@ -2218,7 +2218,8 @@ var GL3D = (function(){
   function draw(Rr, t, now, sq, cxv, cyv, Wc, Hc, dpr){
     if(!ok || !gl || !prog) return false;
     try{
-      var cw = Math.max(2, Math.round(Wc * dpr)), ch = Math.max(2, Math.round(Hc * dpr));
+      var gdpr = Math.min(dpr, 2);
+      var cw = Math.max(2, Math.round(Wc * gdpr)), ch = Math.max(2, Math.round(Hc * gdpr));
       if(cvs.width !== cw || cvs.height !== ch){ cvs.width = cw; cvs.height = ch; }
 
       /* 본체가 그려지는 띠만 렌더 (위·아래 빈 영역은 그리지 않고 복사도 하지 않는다) */
@@ -2227,7 +2228,7 @@ var GL3D = (function(){
       if(y0 < 0) y0 = 0;
       if(y0 + bandH > Hc) y0 = Hc - bandH;
       if(y0 < 0){ y0 = 0; bandH = Hc; }
-      var py0 = Math.round(y0 * dpr), ph = Math.min(ch, Math.round(bandH * dpr));
+      var py0 = Math.round(y0 * gdpr), ph = Math.min(ch, Math.round(bandH * gdpr));
       var glY = ch - py0 - ph;
       if(glY < 0){ glY = 0; ph = ch - py0; }
 
