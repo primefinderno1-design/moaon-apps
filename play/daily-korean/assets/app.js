@@ -45,10 +45,11 @@
   var preview = (location.search.match(/[?&]date=(\d{4}-\d{2}-\d{2})/) || [])[1];
   var TODAY = preview || kstKey;
 
-  (function label() {
+  function setLabel() {
     var d = dateOf(TODAY);
     $('#today').textContent = (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 ' + DOW[d.getUTCDay()];
-  })();
+  }
+  setLabel();
 
   /* ── 오늘의 문제 ────────────────────── */
   function hash(str) {
@@ -487,6 +488,23 @@
       return false;
     });
   }
+
+  /* ── 자정이 지나면 새 문제로 ─────────── */
+  function checkDay() {
+    if (preview) return;
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    var k = d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+    if (k === TODAY) return;
+    TODAY = k;
+    q = todayQuestion();
+    rec = S.days[TODAY];
+    P = null;
+    setLabel();
+    renderHome();
+    if (tab === 'practice') renderPractice();
+    if (tab === 'wrong') renderWrong();
+  }
+  setInterval(checkDay, 60000);
 
   /* ── 시작 ───────────────────────────── */
   renderHome();
