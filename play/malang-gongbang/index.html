@@ -1606,6 +1606,661 @@ function drawSurfaceLight(M, t){
   ctx.restore();
 }
 
+/* ═══════════════════════════════════════════
+   7-b. 왁뿌볼 방울 — 표면 기포 (터뜨리기)
+   ═══════════════════════════════════════════ */
+var waks = [];        /* {x,y,s,bx,by,bz,ca,inv,h,ph,pop} */
+var wakRip = [];      /* 표면 파동 {x,y,z,t0,amp} */
+var wakCombo = 0, wakComboT = 0, wakNextSpawn = 0;
+var bounceAmp = 0, bouncePh = 0;
+
+function wakAlive(){
+  var n = 0;
+  for(var i = 0; i < waks.length; i++) if(!(waks[i].pop > 0)) n++;
+  return n;
+}
+
+function wakAdd(x, y, s){
+  var i, dx, dy;
+  if(x == null){
+    var found = false;
+    for(var tries = 0; tries < 16 && !found; tries++){
+      var a = Math.random() * Math.PI * 2;
+      var r = 0.18 + Math.sqrt(Math.random()) * 0.55;
+      var tx = Math.cos(a) * r, ty = Math.sin(a) * r * 0.92;
+      var okp = true;
+      for(i = 0; i < waks.length; i++){
+        dx = waks[i].x - tx; dy = waks[i].y - ty;
+        if(dx * dx + dy * dy < 0.075){ okp = false; break; }
+      }
+      if(okp){ x = tx; y = ty; found = true; }
+    }
+    if(!found) return null;
+  }
+  var d = Math.sqrt(x * x + y * y);
+  if(d > 0.95){ x *= 0.95 / d; y *= 0.95 / d; d = 0.95; }
+  s = s || rnd(.10, .15);
+  var z = Math.sqrt(Math.max(0.02, 1 - d * d));
+  var wa = {
+    x: x, y: y, s: s, ph: rnd(0, 6.28), pop: -1,
+    bx: x, by: -y, bz: z,
+    ca: Math.cos(Math.min(1.35, s)),
+    h: s * 0.55
+  };
+  wa.inv = 1 / Math.max(.0001, 1 - wa.ca);
+  waks.push(wa);
+  if(waks.length > 9) waks.shift();
+  return wa;
+}
+
+function wakPop(i, chain){
+  var wa = waks[i];
+  if(!wa || wa.pop > 0) return false;
+  var now = performance.now();
+  wa.pop = now;
+
+  if(now - wakComboT < 900) wakCombo = Math.min(8, wakCombo + 1);
+  else wakCombo = 0;
+  wakComboT = now;
+
+  wakRip.push({ x: wa.bx, y: wa.by, z: wa.bz, t0: now, amp: 0.024 + wakCombo * 0.004 });
+  if(wakRip.length > 4) wakRip.shift();
+
+  var pt = toScreen(wa.x, wa.y);
+  pushRing(pt.x, pt.y, 'rgba(255,255,255,.9)', 1);
+  burst(pt.x, pt.y, 6, 'rgba(255,255,255,.95)', 1.7 + wakCombo * .12);
+  sndWak(wakCombo);
+  bounceAmp = Math.min(.07, .036 + wakCombo * .005);
+  bouncePh = 0;
+  if(navigator.vibrate){ try{ navigator.vibrate(wakCombo >= 3 ? 16 : 9); }catch(e){} }
+  increment(1);
+  addMood(4.5);
+
+  /* 연쇄 터짐 — 바로 옆 방울이 이어서 톡톡! */
+  if(chain !== false && wakCombo < 8){
+    var near = null, nd = 0.32;
+    for(var k = 0; k < waks.length; k++){
+      if(waks[k].pop > 0) continue;
+      var ddx = waks[k].x - wa.x, ddy = waks[k].y - wa.y;
+      var dd = Math.sqrt(ddx * ddx + ddy * ddy);
+      if(dd < nd){ nd = dd; near = waks[k]; }
+    }
+    if(near) setTimeout(function(){
+      var ix = waks.indexOf(near);
+      if(ix >= 0) wakPop(ix, true);
+    }, 60 + Math.random() * 55);
+  }
+  wakNextSpawn = Math.min(wakNextSpawn || now + 700, now + 520 + Math.random() * 520);
+  return true;
+}
+
+function wakHitTest(x, y){
+  for(var i = waks.length - 1; i >= 0; i--){
+    var wa = waks[i];
+    if(wa.pop > 0) continue;
+    var pt = toScreen(wa.x, wa.y);
+    var rr = wa.s * R * 1.28;
+    var dx = x - pt.x, dy = y - pt.y;
+    if(dx * dx + dy * dy < rr * rr) return wakPop(i, true);
+  }
+  return false;
+}
+
+/* 한번에 쭉 — 남은 방울이 연달아 터진다 */
+function wakChain(){
+  var list = [];
+  for(var i = 0; i < waks.length; i++) if(waks[i].pop <= 0) list.push(waks[i]);
+  for(var q = 0; q < list.length; q++){
+    (function(tg, dly){
+      setTimeout(function(){
+        var ix = waks.indexOf(tg);
+        if(ix >= 0) wakPop(ix, false);
+      }, dly);
+    })(list[q], 50 + q * 85 + Math.random() * 40);
+  }
+}
+
+/* 방울 테두리 (3D 혹 위에 얇게) */
+function drawWaks(t){
+  if(!waks.length) return;
+  for(var i = 0; i < waks.length; i++){
+    var wa = waks[i];
+    if(wa.pop > 0) continue;
+    var pt = toScreen(wa.x, wa.y);
+    var P = projAt(wa.x, wa.y);
+    var rr = wa.s * R * (0.62 + 0.38 * P.z);
+    var br = 0.5 + 0.5 * Math.sin(t * 1.7 + wa.ph);
+    ctx.save();
+    ctx.translate(pt.x, pt.y);
+    ctx.rotate(P.ang); ctx.scale(1, 0.50 + 0.50 * P.sq); ctx.rotate(-P.ang);
+    var g = ctx.createRadialGradient(-rr * .28, -rr * .34, rr * .05, 0, 0, rr * 1.08);
+    g.addColorStop(0, 'rgba(255,255,255,' + (0.10 + 0.07 * br).toFixed(3) + ')');
+    g.addColorStop(.70, 'rgba(255,255,255,0.02)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, rr * 1.08, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,' + (0.26 + 0.14 * br).toFixed(3) + ')';
+    ctx.lineWidth = Math.max(1, rr * .075);
+    ctx.beginPath(); ctx.arc(0, 0, rr * .95, 0, 7); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.55)';
+    ctx.lineWidth = Math.max(1, rr * .10);
+    ctx.beginPath(); ctx.arc(0, 0, rr * .86, Math.PI * 1.04, Math.PI * 1.52); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+/* ═══════════════════════════════════════════
+   7-c. 실시간 WebGL 3D 본체
+   · 96×64 UV 구체 메시 + 변위 후 법선 실시간 재계산
+   · 살짝 내려다보는 원근 카메라 + 접지 스쿼시
+   · 퐁 · 서브서피스 · 프레넬 · 창문 환경 반사
+   ═══════════════════════════════════════════ */
+var GL3D = (function(){
+  var cvs = document.createElement('canvas');
+  var gl = null, prog = null, ok = false, err = '';
+  var SU = 96, SV = 64, W1 = SU + 1;
+  var NV = W1 * (SV + 1);
+  var DIR = new Float32Array(NV * 3);
+  var POS = new Float32Array(NV * 3);
+  var NRM = new Float32Array(NV * 3);
+  var SH = new Float32Array(NV);
+  var DI0 = new Int32Array(NV), DI1 = new Int32Array(NV), DT = new Float32Array(NV);
+  var IDX = null, NIDX = 0, nSign = 1;
+  var bPos = null, bNrm = null, bIdx = null, loc = {}, U = {};
+  var ELEV = 15 * Math.PI / 180, DIST = 4.35;
+  var KMAX = 12, kN = 0;
+  var KX = new Float32Array(KMAX), KY = new Float32Array(KMAX), KZ = new Float32Array(KMAX),
+      KD = new Float32Array(KMAX), KI = new Float32Array(KMAX), KC = new Float32Array(KMAX);
+  var WBX = new Float32Array(10), WBY = new Float32Array(10), WBZ = new Float32Array(10),
+      WBH = new Float32Array(10), WBC = new Float32Array(10), WBI = new Float32Array(10);
+  var nWB = 0;
+  var mvp = new Float32Array(16);
+  var matC = '', colCache = {};
+
+  var VS = [
+    'attribute vec3 aPos;',
+    'attribute vec3 aNrm;',
+    'uniform mat4 uMVP;',
+    'uniform float uR;',
+    'varying vec3 vN;',
+    'varying vec3 vP;',
+    'void main(){',
+    '  vN = aNrm;',
+    '  vP = aPos * uR;',
+    '  gl_Position = uMVP * vec4(aPos, 1.0);',
+    '}'
+  ].join('\n');
+
+  var FS = [
+    '#ifdef GL_FRAGMENT_PRECISION_HIGH',
+    'precision highp float;',
+    '#else',
+    'precision mediump float;',
+    '#endif',
+    'varying vec3 vN;',
+    'varying vec3 vP;',
+    'uniform vec3 uCam;',
+    'uniform vec3 uC0;',
+    'uniform vec3 uC1;',
+    'uniform vec3 uC2;',
+    'uniform vec3 uC3;',
+    'uniform float uR;',
+    'uniform float uGloss;',
+    'uniform vec3 uL;',
+    'float sbox(float x, float a, float b, float f){',
+    '  return smoothstep(a - f, a + f, x) * (1.0 - smoothstep(b - f, b + f, x));',
+    '}',
+    'vec3 ramp(float lit){',
+    '  vec3 deep = mix(uC3, uC2, 0.60);',
+    '  vec3 c = mix(deep, uC2, smoothstep(0.0, 0.44, lit));',
+    '  c = mix(c, uC1, smoothstep(0.44, 0.78, lit));',
+    '  c = mix(c, uC0, smoothstep(0.78, 1.0, lit) * 0.86);',
+    '  return c;',
+    '}',
+    'void main(){',
+    '  vec3 N = normalize(vN);',
+    '  vec3 V = normalize(uCam - vP);',
+    '  float nv = clamp(dot(N, V), 0.0, 1.0);',
+    '  float ndl = dot(N, uL);',
+    '  float lit = pow(clamp((ndl + 0.16) / 1.16, 0.0, 1.0), 1.9);',
+    '  vec3 col = ramp(lit);',
+    '  col = mix(col, uC1, 0.055);',
+    '  float tg = exp(-pow((ndl - 0.02) / 0.30, 2.0)) * 0.14;',
+    '  col = mix(col, uC1, tg);',
+    '  float bn = clamp(-N.y * 0.80 + N.z * 0.20, 0.0, 1.0);',
+    '  col = mix(col, vec3(1.0, 0.955, 0.90), pow(bn, 1.9) * (0.10 + 0.14 * uGloss));',
+    '  float F = 0.035 + 0.965 * pow(1.0 - nv, 4.3);',
+    '  float upn = clamp(N.y * 0.55 + 0.45, 0.0, 1.0);',
+    '  vec3 env = mix(vec3(1.0, 0.945, 0.90), vec3(0.94, 0.975, 1.0), upn);',
+    '  col = mix(col, env, F * 0.82);',
+    '  vec3 Rf = reflect(-V, N);',
+    '  float win = 0.0;',
+    '  float win2 = 0.0;',
+    '  if(Rf.z > 0.04){',
+    '    vec2 q = Rf.xy / Rf.z;',
+    '    float fade = 0.55 + 0.45 * smoothstep(0.0, 1.5, q.y);',
+    '    win = sbox(q.x, -1.90, -0.60, 0.05) * sbox(q.y, 0.05, 1.95, 0.07) * fade;',
+    '    win2 = sbox(q.x, -0.40, -0.12, 0.03) * sbox(q.y, 0.02, 1.80, 0.06) * (0.35 + 0.45 * smoothstep(0.0, 1.4, q.y));',
+    '  }',
+    '  float ws = (win * 0.80 + win2 * 0.34) * uGloss;',
+    '  col = mix(col, vec3(1.0), clamp(ws, 0.0, 1.0) * 0.92);',
+    '  vec3 Hv = normalize(uL + V);',
+    '  float hd = max(dot(N, Hv), 0.0);',
+    '  float sp = pow(hd, 200.0) + pow(hd, 30.0) * 0.08;',
+    '  col += vec3(1.0) * sp * (0.45 + 0.55 * uGloss);',
+    '  float cs = (1.0 - smoothstep(-0.40, 0.04, ndl)) * smoothstep(0.55, 0.95, 1.0 - nv);',
+    '  col *= 1.0 - cs * 0.26;',
+    '  float yN = vP.y / uR;',
+    '  float occ = (1.0 - smoothstep(-0.92, -0.30, yN)) * 0.32;',
+    '  occ += pow(clamp(-N.y, 0.0, 1.0), 2.2) * 0.14;',
+    '  col *= 1.0 - occ;',
+    '  float dth = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);',
+    '  col += (dth - 0.5) / 255.0;',
+    '  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);',
+    '}'
+  ].join('\n');
+
+  function shader(type, src){
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
+      err = String(gl.getShaderInfoLog(s) || 'compile');
+      gl.deleteShader(s);
+      return null;
+    }
+    return s;
+  }
+
+  function buildSphere(){
+    var j, i, k, a, b, c, d;
+    for(j = 0; j <= SV; j++){
+      var th = j / SV * Math.PI, st = Math.sin(th), ct = Math.cos(th);
+      for(i = 0; i <= SU; i++){
+        var ph = i / SU * Math.PI * 2;
+        k = (j * W1 + i) * 3;
+        DIR[k] = st * Math.cos(ph);
+        DIR[k + 1] = ct;
+        DIR[k + 2] = st * Math.sin(ph);
+      }
+    }
+    IDX = new Uint16Array(SU * SV * 6);
+    var n = 0;
+    for(j = 0; j < SV; j++){
+      for(i = 0; i < SU; i++){
+        a = j * W1 + i; b = a + 1; c = a + W1; d = c + 1;
+        IDX[n++] = a; IDX[n++] = c; IDX[n++] = b;
+        IDX[n++] = b; IDX[n++] = c; IDX[n++] = d;
+      }
+    }
+    NIDX = n;
+    /* 바깥 법선 방향 확인 */
+    var v = Math.floor(SV / 2) * W1 + 4;
+    var ax = DIR[(v + 1) * 3] - DIR[(v - 1) * 3];
+    var ay = DIR[(v + 1) * 3 + 1] - DIR[(v - 1) * 3 + 1];
+    var az = DIR[(v + 1) * 3 + 2] - DIR[(v - 1) * 3 + 2];
+    var bx = DIR[(v + W1) * 3] - DIR[(v - W1) * 3];
+    var by = DIR[(v + W1) * 3 + 1] - DIR[(v - W1) * 3 + 1];
+    var bz = DIR[(v + W1) * 3 + 2] - DIR[(v - W1) * 3 + 2];
+    var nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+    nSign = (nx * DIR[v * 3] + ny * DIR[v * 3 + 1] + nz * DIR[v * 3 + 2]) >= 0 ? 1 : -1;
+  }
+
+  function prepShape(){
+    var M = cur;
+    var s0 = M.shape ? M.shape[0] : 0, s1 = M.shape ? M.shape[1] : 0;
+    for(var v = 0; v < NV; v++){
+      var k = v * 3;
+      var th = Math.atan2(DIR[k + 1], DIR[k]);
+      SH[v] = 1 + s0 * Math.sin(th) + s1 * Math.cos(2 * th);
+      var f = ((th + Math.PI) / (Math.PI * 2)) * NBin - 0.5;
+      var i0 = Math.floor(f);
+      i0 = ((i0 % NBin) + NBin) % NBin;
+      DI0[v] = i0;
+      DI1[v] = (i0 + 1) % NBin;
+      DT[v] = f - Math.floor(f);
+    }
+    matC = M.id;
+  }
+
+  function setK(x, y, z, d, ca){
+    if(kN >= KMAX) return;
+    KX[kN] = x; KY[kN] = y; KZ[kN] = z;
+    KD[kN] = d; KC[kN] = ca; KI[kN] = 1 / Math.max(.0001, 1 - ca);
+    kN++;
+  }
+
+  function update(Rr, now, sq){
+    var M = cur;
+    var SXv = 1 + .085 * sq;
+    var SYv = SQY * (1 - .115 * sq);
+    var FY = -0.88 * (SYv / 0.955);
+    var press = (M.phys && M.phys.press) || 1;
+    var bw = bounceAmp * Math.sin(bouncePh);
+    var wob = 1 + 0.004 * Math.sin(now * 0.0013);
+
+    if(matC !== M.id) prepShape();
+
+    kN = 0;
+    nWB = 0;
+
+    pointers.forEach(function(p){
+      if(p.tool !== 'touch') return;
+      var ux = (p.x - cx) / Rr, uy = -(p.y - cy) / Rr;
+      var l2 = Math.sqrt(ux * ux + uy * uy);
+      var far = 1 - Math.min(1, Math.max(0, (l2 - 0.96) / 0.5));
+      if(far <= 0.02) return;
+      if(l2 > 0.995){ ux *= 0.995 / l2; uy *= 0.995 / l2; l2 = 0.995; }
+      var uz = Math.sqrt(Math.max(0, 1 - l2 * l2));
+      var hold = Math.min(1, (now - p.t0) / 560);
+      var dep = (0.10 + 0.30 * hold) * press * far;
+      dep *= 1 + Math.min(1, p.moved / (Rr * 1.1)) * 0.35;
+      if(dep > 0.004) setK(ux, uy, uz, dep, 0.42);
+    });
+
+    for(var i = pokes.length - 1; i >= 0 && kN < 8; i--){
+      var pk = pokes[i];
+      var age = now - pk.t0;
+      if(age > 3000) continue;
+      var fall = 1 - age / 3000;
+      var px2 = pk.x, py2 = -pk.y;
+      var l3 = Math.sqrt(px2 * px2 + py2 * py2);
+      if(l3 > 0.975){ px2 *= 0.975 / l3; py2 *= 0.975 / l3; l3 = 0.975; }
+      var pz2 = Math.sqrt(Math.max(0, 1 - l3 * l3));
+      setK(px2, py2, pz2, 0.36 * fall * fall, 0.60);
+    }
+
+    /* 왁뿌볼 방울 혹 */
+    for(var w = 0; w < waks.length && nWB < 9; w++){
+      var wa = waks[w];
+      var hh = wa.h;
+      if(wa.pop > 0){
+        var pa = (now - wa.pop) / 170;
+        if(pa >= 1) continue;
+        hh *= Math.max(0, 1 - pa) * (1 - 0.5 * Math.sin(pa * Math.PI));
+      }
+      if(hh <= 0.001) continue;
+      WBX[nWB] = wa.bx; WBY[nWB] = wa.by; WBZ[nWB] = wa.bz;
+      WBH[nWB] = hh; WBC[nWB] = wa.ca; WBI[nWB] = wa.inv;
+      nWB++;
+    }
+
+    var pos = POS, nrm = NRM, dir = DIR, shv = SH;
+    for(var v = 0; v < NV; v++){
+      var k3 = v * 3;
+      var dx = dir[k3], dy = dir[k3 + 1], dz = dir[k3 + 2];
+      var sh = shv[v];
+      var yb = dy * sh * SYv + 0.30;
+      var belly = 1 + 0.045 / (1 + 9 * yb * yb);
+      var x = dx * sh * SXv * belly;
+      var y = dy * sh * SYv;
+      var z = dz * sh * belly * wob;
+      x *= wob;
+
+      /* 2D 변위장을 표면에 그대로 실어 준다 (잡아당김·늘어남) */
+      var tA = DT[v];
+      var dpx = DSPX[DI0[v]] * (1 - tA) + DSPX[DI1[v]] * tA;
+      var dpy = DSPY[DI0[v]] * (1 - tA) + DSPY[DI1[v]] * tA;
+      var r2d = Math.sqrt(x * x + y * y);
+      var fw = r2d * 1.25;
+      if(fw > 1) fw = 1;
+      x += dpx * fw / Rr;
+      y += dpy * fw / Rr;
+
+      if(dz > -0.30){
+        /* 누르는 손가락 · 콕 찌른 자국 (법선이 실시간으로 다시 계산된다) */
+        for(var q = 0; q < kN; q++){
+          var dd = dx * KX[q] + dy * KY[q] + dz * KZ[q];
+          var tt = (dd - KC[q]) * KI[q];
+          if(tt > 0){
+            var ww = tt * tt * (3 - 2 * tt) * KD[q];
+            x -= KX[q] * ww; y -= KY[q] * ww; z -= KZ[q] * ww;
+          }
+        }
+        /* 왁뿌볼 혹 */
+        for(var b2 = 0; b2 < nWB; b2++){
+          var d2 = dx * WBX[b2] + dy * WBY[b2] + dz * WBZ[b2];
+          var t2 = (d2 - WBC[b2]) * WBI[b2];
+          if(t2 > 0){
+            var h2 = t2 * t2 * (3 - 2 * t2) * WBH[b2];
+            x += dx * h2; y += dy * h2; z += dz * h2;
+          }
+        }
+        /* 방울이 터질 때 퍼지는 표면 파동 */
+        for(var r3 = 0; r3 < wakRip.length; r3++){
+          var rp = wakRip[r3];
+          var rage = (now - rp.t0) / 1000;
+          if(rage > 0.95) continue;
+          var qq = 1 - (dx * rp.x + dy * rp.y + dz * rp.z);
+          var wv = Math.sin(qq * 22 - rage * 26) * Math.exp(-qq * 6.5 - rage * 3.2) * rp.amp;
+          x += dx * wv; y += dy * wv; z += dz * wv;
+        }
+      }
+
+      /* 접지 스쿼시 — 테이블에 닿은 아랫부분이 눌려 퍼진다 */
+      if(y < FY){
+        var pen = FY - y;
+        y = FY - pen * 0.22;
+        var gr = 1 + pen * 1.9;
+        x *= gr; z *= gr;
+      }
+
+      /* 통통 반발 */
+      x *= (1 + bw * 0.55);
+      y *= (1 - bw);
+      z *= (1 + bw * 0.55);
+
+      pos[k3] = x; pos[k3 + 1] = y; pos[k3 + 2] = z;
+    }
+  }
+
+  function normals(){
+    var pos = POS, nrm = NRM, i, j, v, vp, vn, a3, b3, c3, ax, ay, az, bx, by, bz, nx, ny, nz, l;
+    for(j = 1; j < SV; j++){
+      for(i = 0; i < SU; i++){
+        v = j * W1 + i;
+        vp = j * W1 + (i === 0 ? SU - 1 : i - 1);
+        vn = j * W1 + (i === SU - 1 ? 0 : i + 1);
+        a3 = vp * 3; b3 = vn * 3;
+        ax = pos[b3] - pos[a3]; ay = pos[b3 + 1] - pos[a3 + 1]; az = pos[b3 + 2] - pos[a3 + 2];
+        c3 = (v + W1) * 3; a3 = (v - W1) * 3;
+        bx = pos[c3] - pos[a3]; by = pos[c3 + 1] - pos[a3 + 1]; bz = pos[c3 + 2] - pos[a3 + 2];
+        nx = ay * bz - az * by; ny = az * bx - ax * bz; nz = ax * by - ay * bx;
+        l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+        nrm[v * 3] = nx / l * nSign;
+        nrm[v * 3 + 1] = ny / l * nSign;
+        nrm[v * 3 + 2] = nz / l * nSign;
+      }
+      nrm[(j * W1 + SU) * 3] = nrm[(j * W1) * 3];
+      nrm[(j * W1 + SU) * 3 + 1] = nrm[(j * W1) * 3 + 1];
+      nrm[(j * W1 + SU) * 3 + 2] = nrm[(j * W1) * 3 + 2];
+    }
+    /* 극점 */
+    var sx = 0, sy = 0, sz = 0;
+    for(i = 0; i < SU; i++){
+      sx += nrm[(W1 + i) * 3]; sy += nrm[(W1 + i) * 3 + 1]; sz += nrm[(W1 + i) * 3 + 2];
+    }
+    l = Math.sqrt(sx * sx + sy * sy + sz * sz) || 1;
+    sx /= l; sy /= l; sz /= l;
+    for(i = 0; i <= SU; i++){
+      nrm[i * 3] = sx; nrm[i * 3 + 1] = sy; nrm[i * 3 + 2] = sz;
+    }
+    sx = 0; sy = 0; sz = 0;
+    for(i = 0; i < SU; i++){
+      var base = ((SV - 1) * W1 + i) * 3;
+      sx += nrm[base]; sy += nrm[base + 1]; sz += nrm[base + 2];
+    }
+    l = Math.sqrt(sx * sx + sy * sy + sz * sz) || 1;
+    sx /= l; sy /= l; sz /= l;
+    for(i = 0; i <= SU; i++){
+      var b0 = (SV * W1 + i) * 3;
+      nrm[b0] = sx; nrm[b0 + 1] = sy; nrm[b0 + 2] = sz;
+    }
+  }
+
+  function mul4(a, b){
+    var o = new Float32Array(16), r, c, k, s;
+    for(c = 0; c < 4; c++){
+      for(r = 0; r < 4; r++){
+        s = 0;
+        for(k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+        o[c * 4 + r] = s;
+      }
+    }
+    return o;
+  }
+
+  function hex3(h){
+    var n = parseInt(h.slice(1), 16);
+    return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
+  }
+  function cols(M){
+    if(colCache[M.id]) return colCache[M.id];
+    var v = [];
+    for(var i = 0; i < 4; i++){
+      var c = hex3(M.c[i]);
+      v.push(c[0], c[1], c[2]);
+    }
+    colCache[M.id] = v;
+    return v;
+  }
+
+  function init(){
+    try{
+      var opt = {alpha: true, antialias: true, depth: true, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance'};
+      gl = cvs.getContext('webgl', opt) || cvs.getContext('experimental-webgl', opt);
+      if(!gl){ err = 'no-webgl'; return false; }
+      var vs = shader(gl.VERTEX_SHADER, VS), fs = shader(gl.FRAGMENT_SHADER, FS);
+      if(!vs || !fs) return false;
+      prog = gl.createProgram();
+      gl.attachShader(prog, vs); gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if(!gl.getProgramParameter(prog, gl.LINK_STATUS)){ err = String(gl.getProgramInfoLog(prog)); return false; }
+      gl.useProgram(prog);
+      loc.aPos = gl.getAttribLocation(prog, 'aPos');
+      loc.aNrm = gl.getAttribLocation(prog, 'aNrm');
+      var un = ['uMVP', 'uCam', 'uC0', 'uC1', 'uC2', 'uC3', 'uR', 'uGloss', 'uL'], nn;
+      for(var i = 0; i < un.length; i++) U[un[i]] = gl.getUniformLocation(prog, un[i]);
+
+      buildSphere();
+
+      bPos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bPos);
+      gl.bufferData(gl.ARRAY_BUFFER, POS, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(loc.aPos);
+      gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 0, 0);
+
+      bNrm = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bNrm);
+      gl.bufferData(gl.ARRAY_BUFFER, NRM, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(loc.aNrm);
+      gl.vertexAttribPointer(loc.aNrm, 3, gl.FLOAT, false, 0, 0);
+
+      bIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, IDX, gl.STATIC_DRAW);
+
+      gl.disable(gl.CULL_FACE);
+      gl.disable(gl.BLEND);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LEQUAL);
+      gl.clearColor(0, 0, 0, 0);
+      cvs.addEventListener('webglcontextlost', function(ev){ ev.preventDefault(); ok = false; });
+
+      prepShape();
+      ok = true;
+      return true;
+    }catch(e){
+      err = String((e && e.message) || e);
+      ok = false;
+      return false;
+    }
+  }
+
+  function draw(Rr, t, now, sq, cxv, cyv, Wc, Hc, dpr){
+    if(!ok || !gl || !prog) return false;
+    try{
+      var cw = Math.max(2, Math.round(Wc * dpr)), ch = Math.max(2, Math.round(Hc * dpr));
+      if(cvs.width !== cw || cvs.height !== ch){ cvs.width = cw; cvs.height = ch; }
+
+      update(Rr, now, sq);
+      normals();
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, bPos);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, POS);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bNrm);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, NRM);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bPos);
+      gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bNrm);
+      gl.vertexAttribPointer(loc.aNrm, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx);
+
+      gl.viewport(0, 0, cw, ch);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(prog);
+
+      var ce = Math.cos(ELEV), se = Math.sin(ELEV), D = DIST;
+      var f = Rr * Math.sqrt(D * D - 1);
+      var A = 2 * f / Wc, B = 2 * cxv / Wc - 1;
+      var Ay = 2 * f / Hc, By = 1 - 2 * cyv / Hc;
+      var near = (D - 2.6) * Rr, far = (D + 2.6) * Rr;
+      var A2 = (far + near) / (far - near), B2 = -2 * far * near / (far - near);
+
+      /* V * S (열 우선) */
+      var VS2 = new Float32Array([
+        Rr, 0, 0, 0,
+        0, ce * Rr, -se * Rr, 0,
+        0, se * Rr, ce * Rr, 0,
+        0, 0, -D * Rr, 1
+      ]);
+      var P = new Float32Array([
+        A, 0, 0, 0,
+        0, Ay, 0, 0,
+        -B, -By, -A2, -1,
+        0, 0, B2, 0
+      ]);
+      mvp = mul4(P, VS2);
+
+      gl.uniformMatrix4fv(U.uMVP, false, mvp);
+      gl.uniform3f(U.uCam, 0, D * se * Rr, D * ce * Rr);
+      gl.uniform3f(U.uL, -0.415, 0.560, 0.718);
+      gl.uniform1f(U.uR, Rr);
+      gl.uniform1f(U.uGloss, cur.gloss || 1);
+      var cs = cols(cur);
+      gl.uniform3f(U.uC0, cs[0], cs[1], cs[2]);
+      gl.uniform3f(U.uC1, cs[3], cs[4], cs[5]);
+      gl.uniform3f(U.uC2, cs[6], cs[7], cs[8]);
+      gl.uniform3f(U.uC3, cs[9], cs[10], cs[11]);
+
+      gl.drawElements(gl.TRIANGLES, NIDX, gl.UNSIGNED_SHORT, 0);
+      return true;
+    }catch(e){
+      err = String((e && e.message) || e);
+      return false;
+    }
+  }
+
+  init();
+
+  return {
+    get ok(){ return ok; },
+    get err(){ return err; },
+    get canvas(){ return cvs; },
+    draw: draw
+  };
+})();
+
+/* 표면 안쪽 베일 — 속 재료가 유리 속에 잠긴 느낌 */
+function glaze(M){
+  ctx.save();
+  var g = ctx.createRadialGradient(cx - R * .16, cy - R * .30, R * .10, cx, cy + R * .16, R * 1.16);
+  g.addColorStop(0, hexA(M.c[1], 0));
+  g.addColorStop(.50, hexA(M.c[2], .07));
+  g.addColorStop(.84, hexA(M.c[3], .19));
+  g.addColorStop(1, hexA(M.c[3], .30));
+  ctx.fillStyle = g;
+  ctx.fillRect(cx - R * 1.6, cy - R * 1.6, R * 3.2, R * 3.2);
+  ctx.restore();
+}
+
 function drawBody(t, now){
   var M = cur;
   if(!GRADS) buildGrads();
@@ -1639,58 +2294,70 @@ function drawBody(t, now){
   /* ── 바닥 접촉 그림자 ── */
   drawGroundShadow(sc, M);
 
-  /* ── 본체 ── */
-  buildPath(ctx);
-  ctx.save();
-  ctx.clip();
+  /* ── 본체: 실시간 WebGL 3D ── */
+  var drew = GL3D.draw(R * sc, t, now, squash, cx, cy, W, H, DPR);
+  if(drew) ctx.drawImage(GL3D.canvas, 0, 0, W, H);
 
-  /* 1) 바탕색 + 구면 셰이딩 (테두리 여백에도 밝은 색이 새지 않게 짙은 색으로) */
-  ctx.fillStyle = M.c[3];
-  ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
+  if(drew){
+    /* 속 재료 · 표면 요소는 실루엣 안쪽에만 */
+    ctx.save();
+    buildPath(ctx);
+    ctx.clip();
+    drawInside(ctx, M, t);
+    if(pearlLv > .015) drawAurora(t);
+    drawTrails(t);
+    drawPearls(t);
+    drawBubbles();
+    glaze(M);
+    drawWaks(t);
+    drawTops(t);
+    drawDents(t);
+    ctx.restore();
+  } else {
+    /* ── 2D 스프라이트 폴백 ── */
+    buildPath(ctx);
+    ctx.save();
+    ctx.clip();
 
-  var sp = sphereSprite(M);
-  /* 실제 외곽 크기에 맞춰 그려서, 눌려 늘어나도 테두리 음영이 실루엣에 붙게 */
-  var extX = R * .5, extY = R * .5;
-  for(var pi = 0; pi < N; pi++){
-    var ddx = PTS[pi].x - cx, ddy = PTS[pi].y - cy;
-    if(ddx < 0) ddx = -ddx; if(ddy < 0) ddy = -ddy;
-    if(ddx > extX) extX = ddx;
-    if(ddy > extY) extY = ddy;
+    ctx.fillStyle = M.c[3];
+    ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
+
+    var sp = sphereSprite(M);
+    var extX = R * .5, extY = R * .5;
+    for(var pi = 0; pi < N; pi++){
+      var ddx = PTS[pi].x - cx, ddy = PTS[pi].y - cy;
+      if(ddx < 0) ddx = -ddx; if(ddy < 0) ddy = -ddy;
+      if(ddx > extX) extX = ddx;
+      if(ddy > extY) extY = ddy;
+    }
+    var brx = extX, bry = extY;
+    ctx.drawImage(sp, cx - brx, cy - bry, brx * 2, bry * 2);
+
+    drawInside(ctx, M, t);
+    if(pearlLv > .015) drawAurora(t);
+    drawTrails(t);
+    drawPearls(t);
+    drawBubbles();
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = .55;
+    ctx.drawImage(sp, cx - brx, cy - bry, brx * 2, bry * 2);
+    ctx.restore();
+
+    drawSurfaceLight(M, t);
+    drawWaks(t);
+    drawTops(t);
+    drawDents(t);
+    ctx.restore();
+
+    buildPath(ctx);
+    ctx.strokeStyle = hexA(M.c[3], .20);
+    ctx.lineWidth = Math.max(2, R * .026);
+    ctx.stroke();
   }
-  var brx = extX, bry = extY;
-  ctx.drawImage(sp, cx - brx, cy - bry, brx * 2, bry * 2);
-
-  /* 2) 속 재료 */
-  drawInside(ctx, M, t);
-  if(pearlLv > .015) drawAurora(t);
-  drawTrails(t);
-  drawPearls(t);
-
-  /* 3) 속 기포도 구면 음영 안에 놓이게 한다 */
-  drawBubbles();
-
-  ctx.save();
-  ctx.globalCompositeOperation = 'multiply';
-  ctx.globalAlpha = .55;
-  ctx.drawImage(sp, cx - brx, cy - bry, brx * 2, bry * 2);
-  ctx.restore();
-
-  /* 4) 표면 반사 */
-  drawSurfaceLight(M, t);
-
-  /* 5) 토핑 · 찌른 자국 */
-  drawTops(t);
-  drawDents(t);
-
-  ctx.restore();
 
   drawGarnish(ctx, M, t);
-
-  /* 테두리 */
-  buildPath(ctx);
-  ctx.strokeStyle = hexA(M.c[3], .20);
-  ctx.lineWidth = Math.max(2, R * .026);
-  ctx.stroke();
 
   /* 손끝 접촉 그림자 */
   ctx.save();
@@ -2306,6 +2973,44 @@ function sndPop(M){
   o.start(t); o.stop(t + .1);
 }
 
+/* 왁뿌 — 톡! (표면 방울이 터질 때) */
+function sndWak(k){
+  if(!ac || !state.sound) return;
+  var t = ac.currentTime + .001;
+  var lv = Math.min(7, k || 0);
+  var base = 700 + lv * 110 + Math.random() * 80;
+
+  var o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(base * 1.3, t);
+  o.frequency.exponentialRampToValueAtTime(base * .52, t + .085);
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(.30, t + .006);
+  g.gain.exponentialRampToValueAtTime(.0001, t + .13);
+  o.connect(g); g.connect(master);
+  o.start(t); o.stop(t + .15);
+
+  var n = noiseSrc(), bp = ac.createBiquadFilter(), ng = ac.createGain();
+  bp.type = 'bandpass'; bp.Q.value = 1.6;
+  bp.frequency.setValueAtTime(Math.min(9000, base * 3.2), t);
+  bp.frequency.exponentialRampToValueAtTime(Math.max(400, base * .9), t + .06);
+  ng.gain.setValueAtTime(.0001, t);
+  ng.gain.exponentialRampToValueAtTime(.16, t + .005);
+  ng.gain.exponentialRampToValueAtTime(.0001, t + .07);
+  n.connect(bp); bp.connect(ng); ng.connect(master);
+  n.start(t); n.stop(t + .09);
+
+  var o2 = ac.createOscillator(), g2 = ac.createGain();
+  o2.type = 'sine';
+  o2.frequency.setValueAtTime(150 + lv * 12, t);
+  o2.frequency.exponentialRampToValueAtTime(88, t + .12);
+  g2.gain.setValueAtTime(.0001, t);
+  g2.gain.exponentialRampToValueAtTime(.17, t + .008);
+  g2.gain.exponentialRampToValueAtTime(.0001, t + .16);
+  o2.connect(g2); g2.connect(master);
+  o2.start(t); o2.stop(t + .18);
+}
+
 /* 콕 — 뽀글 */
 function sndPoke(M){
   if(!ac || !state.sound) return;
@@ -2683,12 +3388,18 @@ function onDown(e){
   };
   pointers.set(e.pointerId, ptr);
 
+  /* 왁뿌볼 방울을 누르면 톡! */
+  var popped = false;
+  if(state.tool === 'touch' || state.tool === 'poke') popped = wakHitTest(p.x, p.y);
+
   if(!firstTouch){
     firstTouch = true;
     fadeHint();
   }
 
-  if(state.tool === 'touch'){
+  if(popped){
+    /* 방울을 터뜨린 터치 — 도구 동작은 생략 */
+  } else if(state.tool === 'touch'){
     sndPress(cur, .9);
     pushRing(p.x, p.y, hexA(cur.c[1], .85));
     burst(p.x, p.y, 4, 'rgba(255,255,255,.9)', 1.6);
@@ -2747,6 +3458,11 @@ function onMove(e){
         addMood(1.1);
       }
       if(Math.random() < cur.snd.pop * .12) sndPop(cur);
+      /* 문지르면 표면에 방울이 불룩 올라온다 */
+      if(wakAlive() < 7 && Math.random() < .20){
+        var lc = toLocal(p.x, p.y);
+        if(lc.x * lc.x + lc.y * lc.y < 0.72) wakAdd(lc.x, lc.y);
+      }
     }
   } else if(ptr.tool === 'topping' && ptr.moved > 40){
     /* 문지르며 토핑을 흩뿌리기 */
@@ -2776,7 +3492,11 @@ function onUp(e){
       addMood(1.6);
     } else {
       sndRelease(cur, Math.max(.25, power));
-      if(power > .55) burst(ptr.x, ptr.y, 8, 'rgba(255,255,255,.85)', 1.8);
+      if(power > .55){
+        burst(ptr.x, ptr.y, 8, 'rgba(255,255,255,.85)', 1.8);
+        /* 세게 당겼다 놓으면 표면 방울이 연달아 톡톡! */
+        wakChain();
+      }
     }
   }
 
@@ -2857,7 +3577,7 @@ function selectMaterial(id, opts){
    14. 도구 바 · 힌트
    ═══════════════════════════════════════════ */
 var HINTS = {
-  touch: '꾹 눌러 보고, 잡아당기고, 문질러 보세요',
+  touch: '꾹 누르고, 당기고, 방울 톡톡 터뜨려 보세요',
   poke: '콕콕 찌르면 자국이 뽀글 차올라요',
   topping: '말랑이 위를 톡톡 눌러 토핑을 얹어 보세요',
   pearl: '문지르면 오로라 펄이 스며들어요'
@@ -3272,6 +3992,17 @@ function frame(now){
   stepPhysics(dt);
   posePoints(t, now);
 
+  /* 왁뿌볼: 통통 반발 · 방울 보충 */
+  if(bounceAmp > 0.0015){ bouncePh += dt * 24; bounceAmp *= Math.exp(-dt * 5.2); }
+  else bounceAmp = 0;
+  if(now > wakNextSpawn){
+    wakNextSpawn = now + 1700 + Math.random() * 2300;
+    if(wakAlive() < 4) wakAdd();
+  }
+  for(var wi = waks.length - 1; wi >= 0; wi--){
+    if(waks[wi].pop > 0 && now - waks[wi].pop > 240) waks.splice(wi, 1);
+  }
+
   ctx.clearRect(0, 0, W, H);
   drawMat();
   drawDust(t);
@@ -3344,6 +4075,12 @@ function boot(){
     sc.drawImage(swatchFor(cur, 260), 0, 0, 260, 260);
   }
 
+  /* 왁뿌볼 — 처음부터 톡톡 터뜨릴 방울 몇 개 */
+  waks.length = 0;
+  wakAdd(-0.33, -0.24, .130);
+  wakAdd(0.31, -0.29, .112);
+  wakAdd(0.14, 0.35, .120);
+
   startLoop();
   setTimeout(function(){ splash.classList.add('gone'); }, 700);
 
@@ -3379,6 +4116,11 @@ window.__mg = {
     return mx;
   },
   get audio(){ return ac ? ac.state : 'none'; },
+  get gl(){ return GL3D.ok; },
+  get glErr(){ return GL3D.err; },
+  get waksAlive(){ return wakAlive(); },
+  wakAdd: wakAdd,
+  wakPopped: function(){ return waks.filter(function(w){ return w.pop > 0; }).length; },
   get unlocked(){ return unlockedCount(); },
   get special(){ return specialMat().id; },
   get level(){ return levelInfo(state.total); },
