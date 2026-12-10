@@ -100,6 +100,7 @@
         var b = document.createElement('span');
         b.className = 'blank' + (answer ? ' on' : '');
         if (answer) b.textContent = answer;
+        else b.setAttribute('aria-label', '빈칸');
         el.appendChild(b);
       }
     });
@@ -165,10 +166,12 @@
       $('#qEx').textContent = q.ex;
       $('#qSaved').hidden = !!rec.ok;
       $('#qCta').hidden = false;
+      $('#homeHint').hidden = true;
     } else {
       res.hidden = true;
       $('#qExplain').hidden = true;
       $('#qCta').hidden = true;
+      $('#homeHint').hidden = false;
     }
   }
 
