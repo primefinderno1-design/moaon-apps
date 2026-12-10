@@ -106,12 +106,12 @@ main::-webkit-scrollbar{width:0}
   position:absolute;inset:0;border-radius:26px;overflow:hidden;background:#2C3D63;
   box-shadow:0 22px 36px -22px rgba(26,36,62,.9), 0 0 0 1px rgba(255,241,214,.35), inset 0 0 0 1px rgba(255,255,255,.14);
 }
-.hero-img{width:100%;height:100%;object-fit:cover;object-position:54% 46%;transform:scale(1.04)}
+.hero-img{width:100%;height:100%;object-fit:cover;object-position:54% 46%;transform:scale(1.04);filter:brightness(1.07) saturate(1.04)}
 .hero-shade{
   position:absolute;inset:0;
   background:
-    linear-gradient(102deg,rgba(12,18,34,.62) 0%,rgba(12,18,34,.3) 44%,rgba(12,18,34,.04) 70%,rgba(12,18,34,0) 84%),
-    linear-gradient(180deg,rgba(18,24,42,.3) 0%,rgba(18,24,42,0) 30%,rgba(16,23,42,.5) 72%,rgba(14,20,38,.94) 100%),
+    linear-gradient(102deg,rgba(12,18,34,.58) 0%,rgba(12,18,34,.26) 44%,rgba(12,18,34,.03) 70%,rgba(12,18,34,0) 84%),
+    linear-gradient(180deg,rgba(18,24,42,.26) 0%,rgba(18,24,42,0) 30%,rgba(16,23,42,.44) 72%,rgba(14,20,38,.9) 100%),
     radial-gradient(120% 80% at 100% 100%,rgba(194,155,69,.4),transparent 62%);
 }
 .hero-in{position:relative;z-index:1;padding:16px 18px 0}
@@ -269,8 +269,8 @@ main::-webkit-scrollbar{width:0}
 }
 .blank{display:inline-block;min-width:2.4em;margin:0 3px;border-bottom:2.5px solid #C9A75E;vertical-align:-.06em}
 .blank.on{
-  min-width:0;margin:0;border-bottom-color:transparent;color:#8E3A2C;padding:0 2px;
-  background:linear-gradient(180deg,transparent 60%,#F8DCC4 60%);border-radius:3px;
+  min-width:0;margin:0;padding:0;border-bottom-color:transparent;color:#8E3A2C;
+  background:none;box-shadow:inset 0 -7px 0 #F7DBC1;border-radius:2px;
 }
 
 .opts{display:flex;flex-direction:column;gap:8px;margin-top:13px}
