@@ -1639,13 +1639,13 @@ function wakAdd(x, y, s){
   }
   var d = Math.sqrt(x * x + y * y);
   if(d > 0.95){ x *= 0.95 / d; y *= 0.95 / d; d = 0.95; }
-  s = s || rnd(.10, .15);
+  s = s || rnd(.17, .24);
   var z = Math.sqrt(Math.max(0.02, 1 - d * d));
   var wa = {
     x: x, y: y, s: s, ph: rnd(0, 6.28), pop: -1,
     bx: x, by: -y, bz: z,
-    ca: Math.cos(Math.min(1.35, s)),
-    h: s * 0.55
+    ca: Math.cos(Math.min(1.30, s * 1.5)),
+    h: s * 0.30
   };
   wa.inv = 1 / Math.max(.0001, 1 - wa.ca);
   waks.push(wa);
@@ -1699,7 +1699,7 @@ function wakHitTest(x, y){
     var wa = waks[i];
     if(wa.pop > 0) continue;
     var pt = toScreen(wa.x, wa.y);
-    var rr = wa.s * R * 1.28;
+    var rr = wa.s * R * 1.36;
     var dx = x - pt.x, dy = y - pt.y;
     if(dx * dx + dy * dy < rr * rr) return wakPop(i, true);
   }
@@ -1728,7 +1728,7 @@ function drawWaks(t){
     if(wa.pop > 0) continue;
     var pt = toScreen(wa.x, wa.y);
     var P = projAt(wa.x, wa.y);
-    var rr = wa.s * R * (0.62 + 0.38 * P.z);
+    var rr = wa.s * R * 1.36 * (0.62 + 0.38 * P.z);
     var br = 0.5 + 0.5 * Math.sin(t * 1.7 + wa.ph);
     ctx.save();
     ctx.translate(pt.x, pt.y);
@@ -1767,7 +1767,7 @@ var GL3D = (function(){
   var DI0 = new Int32Array(NV), DI1 = new Int32Array(NV), DT = new Float32Array(NV);
   var IDX = null, NIDX = 0, nSign = 1;
   var bPos = null, bNrm = null, bIdx = null, loc = {}, U = {};
-  var ELEV = 15 * Math.PI / 180, DIST = 4.35;
+  var ELEV = 18 * Math.PI / 180, DIST = 4.15;
   var KMAX = 12, kN = 0;
   var KX = new Float32Array(KMAX), KY = new Float32Array(KMAX), KZ = new Float32Array(KMAX),
       KD = new Float32Array(KMAX), KI = new Float32Array(KMAX), KC = new Float32Array(KMAX);
@@ -1822,13 +1822,13 @@ var GL3D = (function(){
     '  vec3 V = normalize(uCam - vP);',
     '  float nv = clamp(dot(N, V), 0.0, 1.0);',
     '  float ndl = dot(N, uL);',
-    '  float lit = pow(clamp((ndl + 0.16) / 1.16, 0.0, 1.0), 1.9);',
+    '  float lit = pow(clamp((ndl + 0.10) / 1.10, 0.0, 1.0), 1.35);',
     '  vec3 col = ramp(lit);',
-    '  col = mix(col, uC1, 0.055);',
-    '  float tg = exp(-pow((ndl - 0.02) / 0.30, 2.0)) * 0.14;',
+    '  col = mix(col, uC1, 0.05);',
+    '  float tg = exp(-pow((ndl - 0.02) / 0.26, 2.0)) * 0.13;',
     '  col = mix(col, uC1, tg);',
     '  float bn = clamp(-N.y * 0.80 + N.z * 0.20, 0.0, 1.0);',
-    '  col = mix(col, vec3(1.0, 0.955, 0.90), pow(bn, 1.9) * (0.10 + 0.14 * uGloss));',
+    '  col = mix(col, vec3(1.0, 0.955, 0.90), pow(bn, 1.9) * (0.08 + 0.12 * uGloss));',
     '  float F = 0.035 + 0.965 * pow(1.0 - nv, 4.3);',
     '  float upn = clamp(N.y * 0.55 + 0.45, 0.0, 1.0);',
     '  vec3 env = mix(vec3(1.0, 0.945, 0.90), vec3(0.94, 0.975, 1.0), upn);',
@@ -1839,20 +1839,20 @@ var GL3D = (function(){
     '  if(Rf.z > 0.04){',
     '    vec2 q = Rf.xy / Rf.z;',
     '    float fade = 0.55 + 0.45 * smoothstep(0.0, 1.5, q.y);',
-    '    win = sbox(q.x, -1.90, -0.60, 0.05) * sbox(q.y, 0.05, 1.95, 0.07) * fade;',
-    '    win2 = sbox(q.x, -0.40, -0.12, 0.03) * sbox(q.y, 0.02, 1.80, 0.06) * (0.35 + 0.45 * smoothstep(0.0, 1.4, q.y));',
+    '    win = sbox(q.x, -2.05, -0.62, 0.035) * sbox(q.y, 0.02, 2.10, 0.04) * fade * (1.0 - sbox(q.x, -1.30, -1.18, 0.02));',
+    '    win2 = sbox(q.x, -0.42, -0.16, 0.02) * sbox(q.y, 0.02, 1.95, 0.035) * (0.30 + 0.5 * smoothstep(0.0, 1.4, q.y));',
     '  }',
-    '  float ws = (win * 0.80 + win2 * 0.34) * uGloss;',
-    '  col = mix(col, vec3(1.0), clamp(ws, 0.0, 1.0) * 0.92);',
+    '  float ws = (win * 0.95 + win2 * 0.40) * uGloss;',
+    '  col = mix(col, vec3(1.0), clamp(ws, 0.0, 1.0) * 0.95);',
     '  vec3 Hv = normalize(uL + V);',
     '  float hd = max(dot(N, Hv), 0.0);',
-    '  float sp = pow(hd, 200.0) + pow(hd, 30.0) * 0.08;',
-    '  col += vec3(1.0) * sp * (0.45 + 0.55 * uGloss);',
-    '  float cs = (1.0 - smoothstep(-0.40, 0.04, ndl)) * smoothstep(0.55, 0.95, 1.0 - nv);',
-    '  col *= 1.0 - cs * 0.26;',
+    '  float sp = pow(hd, 420.0) * 1.15 + pow(hd, 60.0) * 0.10;',
+    '  col += vec3(1.0) * sp * (0.5 + 0.55 * uGloss);',
+    '  float cs = (1.0 - smoothstep(-0.34, 0.06, ndl)) * smoothstep(0.50, 0.92, 1.0 - nv);',
+    '  col *= 1.0 - cs * 0.34;',
     '  float yN = vP.y / uR;',
-    '  float occ = (1.0 - smoothstep(-0.92, -0.30, yN)) * 0.32;',
-    '  occ += pow(clamp(-N.y, 0.0, 1.0), 2.2) * 0.14;',
+    '  float occ = (1.0 - smoothstep(-0.86, -0.22, yN)) * 0.40;',
+    '  occ += pow(clamp(-N.y, 0.0, 1.0), 2.0) * 0.20;',
     '  col *= 1.0 - occ;',
     '  float dth = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);',
     '  col += (dth - 0.5) / 255.0;',
@@ -1934,7 +1934,7 @@ var GL3D = (function(){
     var M = cur;
     var SXv = 1 + .085 * sq;
     var SYv = SQY * (1 - .115 * sq);
-    var FY = -0.88 * (SYv / 0.955);
+    var FY = -0.80 * (SYv / 0.955);
     var press = (M.phys && M.phys.press) || 1;
     var bw = bounceAmp * Math.sin(bouncePh);
     var wob = 1 + 0.004 * Math.sin(now * 0.0013);
@@ -1996,6 +1996,8 @@ var GL3D = (function(){
       var y = dy * sh * SYv;
       var z = dz * sh * belly * wob;
       x *= wob;
+      /* 살짝 눌린 듯한 윗면·아랫면 (완전한 구가 아닌 젤리 덩어리) */
+      y *= (1 - 0.12 * (y < 0 ? -y : y));
 
       /* 2D 변위장을 표면에 그대로 실어 준다 (잡아당김·늘어남) */
       var tA = DT[v];
@@ -2041,7 +2043,7 @@ var GL3D = (function(){
       if(y < FY){
         var pen = FY - y;
         y = FY - pen * 0.22;
-        var gr = 1 + pen * 1.9;
+        var gr = 1 + pen * 2.4;
         x *= gr; z *= gr;
       }
 
@@ -2221,7 +2223,7 @@ var GL3D = (function(){
 
       gl.uniformMatrix4fv(U.uMVP, false, mvp);
       gl.uniform3f(U.uCam, 0, D * se * Rr, D * ce * Rr);
-      gl.uniform3f(U.uL, -0.415, 0.560, 0.718);
+      gl.uniform3f(U.uL, -0.560, 0.600, 0.572);
       gl.uniform1f(U.uR, Rr);
       gl.uniform1f(U.uGloss, cur.gloss || 1);
       var cs = cols(cur);
@@ -4077,9 +4079,9 @@ function boot(){
 
   /* 왁뿌볼 — 처음부터 톡톡 터뜨릴 방울 몇 개 */
   waks.length = 0;
-  wakAdd(-0.33, -0.24, .130);
-  wakAdd(0.31, -0.29, .112);
-  wakAdd(0.14, 0.35, .120);
+  wakAdd(-0.30, -0.20, .210);
+  wakAdd(0.30, -0.28, .180);
+  wakAdd(0.06, 0.40, .200);
 
   startLoop();
   setTimeout(function(){ splash.classList.add('gone'); }, 700);
