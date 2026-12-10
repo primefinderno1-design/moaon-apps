@@ -11,40 +11,32 @@
     </linearGradient>
     <linearGradient id="paper" x1="0" y1="0" x2="0.35" y2="1">
       <stop offset="0" stop-color="#FFFDF6"/>
-      <stop offset="1" stop-color="#EFE0BE"/>
+      <stop offset="1" stop-color="#EEDFBC"/>
     </linearGradient>
-    <linearGradient id="brush" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#DCEBE2"/>
-      <stop offset="1" stop-color="#6E9C84"/>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3A4B70"/>
+      <stop offset="1" stop-color="#1B2438"/>
     </linearGradient>
   </defs>
 
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <circle cx="256" cy="252" r="182" fill="none" stroke="url(#gold)" stroke-width="3" opacity="0.4"/>
-  <circle cx="256" cy="252" r="164" fill="none" stroke="url(#gold)" stroke-width="1.5" opacity="0.26"/>
+  <circle cx="256" cy="248" r="186" fill="none" stroke="url(#gold)" stroke-width="3" opacity="0.42"/>
+  <circle cx="256" cy="248" r="166" fill="none" stroke="url(#gold)" stroke-width="1.5" opacity="0.26"/>
 
   <!-- 한지 -->
-  <g transform="rotate(-4 256 250)">
-    <rect x="112" y="146" width="288" height="208" rx="16" fill="url(#paper)"/>
-    <rect x="112" y="146" width="288" height="208" rx="16" fill="none" stroke="#DCC28B" stroke-width="3"/>
-    <rect x="130" y="164" width="252" height="172" rx="8" fill="none" stroke="#C9A75E" stroke-width="1.6" opacity="0.55"/>
-    <!-- 붓글씨 획 -->
-    <path d="M156 268c26-40 52-40 72-8s42 34 64-10c14-28 30-30 46-16"
-          fill="none" stroke="#2B3A5C" stroke-width="17" stroke-linecap="round" opacity="0.9"/>
-    <circle cx="344" cy="286" r="7" fill="#2B3A5C" opacity="0.6"/>
-  </g>
+  <rect x="112" y="120" width="288" height="272" rx="20" fill="url(#paper)"/>
+  <rect x="112" y="120" width="288" height="272" rx="20" fill="none" stroke="#DCC28B" stroke-width="3"/>
+  <rect x="130" y="138" width="252" height="236" rx="10" fill="none" stroke="#C9A75E" stroke-width="1.6" opacity="0.5"/>
 
-  <!-- 붓 -->
-  <g transform="rotate(-38 300 250)">
-    <rect x="290" y="120" width="22" height="150" rx="10" fill="url(#gold)"/>
-    <rect x="290" y="120" width="8" height="150" rx="4" fill="#FFF3D2" opacity="0.5"/>
-    <rect x="286" y="264" width="30" height="26" rx="6" fill="url(#gold)"/>
-    <path d="M292 288h18l16 52c3 10-1 19-10 23l-15 6-15-6c-9-4-13-13-10-23z" fill="url(#brush)"/>
-    <path d="M296 354h10l4 16-9 5-9-5z" fill="#2B3A5C" opacity="0.9"/>
+  <!-- ㅎ -->
+  <g stroke="url(#ink)" stroke-linecap="round" fill="none">
+    <path d="M206 190h100" stroke-width="21"/>
+    <path d="M184 240h144" stroke-width="21"/>
+    <circle cx="256" cy="312" r="42" stroke-width="21"/>
   </g>
 
   <!-- 매화 -->
-  <g transform="translate(120 148)">
+  <g transform="translate(120 134)">
     <g fill="#F7E4EA">
       <ellipse cx="0" cy="-17" rx="8.5" ry="14"/>
       <ellipse cx="16" cy="-5" rx="8.5" ry="14" transform="rotate(72 16 -5)"/>
@@ -56,9 +48,9 @@
   </g>
 
   <!-- 낙관 -->
-  <g transform="translate(330 268) rotate(6)">
-    <rect x="0" y="0" width="82" height="82" rx="14" fill="#B03A2E"/>
-    <rect x="8" y="8" width="66" height="66" rx="9" fill="none" stroke="#FFF1E2" stroke-width="4.5"/>
-    <path d="M24 28h26M24 42h26M24 56h26M57 28v28" stroke="#FFF1E2" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.95"/>
+  <g transform="translate(322 292) rotate(7)">
+    <rect x="0" y="0" width="86" height="86" rx="15" fill="#B03A2E"/>
+    <rect x="9" y="9" width="68" height="68" rx="10" fill="none" stroke="#FFF1E2" stroke-width="4.5"/>
+    <path d="M26 30h28M26 44h28M26 58h28M60 30v28" stroke="#FFF1E2" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.95"/>
   </g>
 </svg>
