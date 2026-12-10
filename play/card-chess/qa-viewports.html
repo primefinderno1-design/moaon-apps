@@ -2,34 +2,31 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>QA viewports</title>
+<title>QA viewport</title>
 <style>
-  html,body{margin:0;background:#111;font:12px/1.4 sans-serif;color:#ddd}
-  .row{display:flex;gap:16px;padding:10px;align-items:flex-start}
-  figure{margin:0}
-  figcaption{padding:4px 0;color:#9c9}
-  iframe{display:block;border:1px solid #444;background:#000}
+  html,body{margin:0;background:#111;font:12px/1.4 sans-serif;color:#9c9}
+  #wrap{padding:0}
+  iframe{display:block;border:0;background:#000}
 </style>
 </head>
 <body>
-<div class="row">
-  <figure><figcaption>360 × 780</figcaption>
-    <iframe id="f360" src="./?qa=360" width="360" height="780"></iframe></figure>
-  <figure><figcaption>390 × 844</figcaption>
-    <iframe id="f390" src="./?qa=390" width="390" height="844"></iframe></figure>
-</div>
+<div id="wrap"><iframe id="f" src="./?qa=1"></iframe></div>
 <script>
-  function start(id){
-    var f = document.getElementById(id);
-    f.addEventListener('load', function(){
-      try {
-        var d = f.contentDocument;
-        var b = d.getElementById('btnStart');
-        if (b) b.click();
-      } catch(e){ document.title = 'ERR ' + e.message; }
-    });
-  }
-  start('f360'); start('f390');
+  var p = new URLSearchParams(location.search);
+  var w = +(p.get('w') || 360), h = +(p.get('h') || 780);
+  var f = document.getElementById('f');
+  f.width = w; f.height = h;
+  f.addEventListener('load', function () {
+    try {
+      var d = f.contentDocument;
+      var b = d.getElementById('btnStart');
+      if (b) b.click();
+      setTimeout(function () {
+        var de = d.documentElement;
+        document.title = w + 'x' + h + ' scroll=' + de.scrollHeight + ' client=' + de.clientHeight;
+      }, 400);
+    } catch (e) { document.title = 'ERR ' + e.message; }
+  });
 </script>
 </body>
 </html>
