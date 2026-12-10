@@ -1974,9 +1974,9 @@ var GL3D = (function(){
       if(l2 > 0.995){ ux *= 0.995 / l2; uy *= 0.995 / l2; l2 = 0.995; }
       var uz = Math.sqrt(Math.max(0, 1 - l2 * l2));
       var hold = Math.min(1, (now - p.t0) / 560);
-      var dep = (0.10 + 0.30 * hold) * press * far;
+      var dep = (0.10 + 0.22 * hold) * press * far;
       dep *= 1 + Math.min(1, p.moved / (Rr * 1.1)) * 0.35;
-      if(dep > 0.004) setK(ux, uy, uz, dep, 0.42);
+      if(dep > 0.004) setK(ux, uy, uz, dep, 0.58);
     });
 
     for(var i = pokes.length - 1; i >= 0 && kN < 8; i--){
