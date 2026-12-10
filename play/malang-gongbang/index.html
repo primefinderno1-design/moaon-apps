@@ -1840,8 +1840,8 @@ var GL3D = (function(){
     '  col = mix(col, uC1, 0.05);',
     '  float tg = exp(-pow((ndl - 0.02) / 0.26, 2.0)) * 0.13;',
     '  col = mix(col, uC1, tg);',
-    '  float bn = clamp(-N.y * 0.80 + N.z * 0.20, 0.0, 1.0);',
-    '  col = mix(col, vec3(1.0, 0.955, 0.90), pow(bn, 1.9) * (0.08 + 0.12 * uGloss));',
+    '  float bn = clamp(-N.y * 0.55 + N.z * 0.45, 0.0, 1.0);',
+    '  col = mix(col, vec3(1.0, 0.955, 0.90), pow(bn, 2.2) * (0.06 + 0.10 * uGloss));',
     '  float F = 0.035 + 0.965 * pow(1.0 - nv, 4.3);',
     '  float upn = clamp(N.y * 0.55 + 0.45, 0.0, 1.0);',
     '  vec3 env = mix(vec3(1.0, 0.945, 0.90), vec3(0.94, 0.975, 1.0), upn);',
@@ -1855,7 +1855,7 @@ var GL3D = (function(){
     '    win = sbox(q.x, -2.05, -0.62, 0.035) * sbox(q.y, 0.02, 2.10, 0.04) * fade * (1.0 - sbox(q.x, -1.30, -1.18, 0.02));',
     '    win2 = sbox(q.x, -0.42, -0.16, 0.02) * sbox(q.y, 0.02, 1.95, 0.035) * (0.30 + 0.5 * smoothstep(0.0, 1.4, q.y));',
     '  }',
-    '  float ws = (win * 0.95 + win2 * 0.40) * uGloss;',
+    '  float ws = (win * 0.95 + win2 * 0.40) * uGloss * smoothstep(-0.25, 0.35, N.y);',
     '  col = mix(col, vec3(1.0), clamp(ws, 0.0, 1.0) * 0.95);',
     '  vec3 Hv = normalize(uL + V);',
     '  float hd = max(dot(N, Hv), 0.0);',
@@ -1866,8 +1866,8 @@ var GL3D = (function(){
     '  vec3 H2 = normalize(uL + V);',
     '  col += vec3(1.0) * pow(max(dot(N, H2), 0.0), 12.0) * 0.06 * uGloss;',
     '  float yN = vP.y / uR;',
-    '  float occ = (1.0 - smoothstep(-0.80, -0.18, yN)) * 0.34;',
-    '  occ += pow(clamp(-N.y, 0.0, 1.0), 2.0) * 0.14;',
+    '  float occ = (1.0 - smoothstep(-0.80, -0.18, yN)) * 0.30;',
+    '  occ += pow(clamp(-N.y, 0.0, 1.0), 1.4) * 0.36;',
     '  col = mix(col, col * 0.62 + uC3 * 0.16, clamp(occ, 0.0, 1.0));',
     '  float dth = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);',
     '  col += (dth - 0.5) / 255.0;',
@@ -1949,7 +1949,7 @@ var GL3D = (function(){
     var M = cur;
     var SXv = 1 + .085 * sq;
     var SYv = SQY * (1 - .115 * sq);
-    var FY = -0.70 * (SYv / 0.90);
+    var FY = -0.82 * (SYv / 0.90);
     var press = (M.phys && M.phys.press) || 1;
     var bw = bounceAmp * Math.sin(bouncePh);
     var wob = 1 + 0.004 * Math.sin(now * 0.0013);
@@ -2052,12 +2052,20 @@ var GL3D = (function(){
         }
       }
 
-      /* 접지 스쿼시 — 테이블에 닿은 아랫부분이 눌려 퍼진다 */
-      if(y < FY){
-        var pen = FY - y;
-        y = FY - pen * 0.22;
-        var gr = 1 + pen * 2.4;
-        x *= gr; z *= gr;
+      /* 접지 스쿼시 — 테이블에 닿은 아랫부분이 부드럽게 눌려 퍼진다 */
+      if(y < FY + 0.22){
+        var vq = (y - FY) / 0.055;
+        var sp2;
+        if(vq > 14) sp2 = vq;
+        else if(vq < -14) sp2 = Math.exp(vq);
+        else sp2 = Math.log(1 + Math.exp(vq));
+        var ny2 = FY + sp2 * 0.055;
+        var pen2 = FY - ny2;
+        if(pen2 > 0){
+          var gr = 1 + pen2 * 1.55;
+          x *= gr; z *= gr;
+        }
+        y = ny2;
       }
 
       /* 통통 반발 */
