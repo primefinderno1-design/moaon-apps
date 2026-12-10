@@ -99,7 +99,7 @@
 
   function daySet(key) {
     var s = hash('nadri-v2:' + key);
-    var b1 = pool(1), b2 = pool(2), b3 = pool(3);
+    var b1 = pool(1), b2 = pool(2), b3 = pool(3).filter(function (q) { return q.opts.length === 4; });
     var qs = [b1[s % b1.length], b2[(s >>> 5) % b2.length], b3[(s >>> 11) % b3.length]];
     return qs.map(function (q, i) { return shuffled(q, s + i * 131); });
   }
@@ -249,11 +249,12 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'opt';
-      var mk = document.createElement('span'); mk.className = 'mk'; mk.textContent = MK[i] || '·';
+      var mk = document.createElement('span'); mk.className = 'mk'; mk.setAttribute('aria-hidden', 'true'); mk.textContent = MK[i] || '·';
       var tx = document.createElement('span'); tx.className = 'tx'; tx.textContent = label;
-      var chk = document.createElement('span'); chk.className = 'chk'; chk.textContent = (i === q.a ? '✓' : '✕');
-      b.appendChild(mk); b.appendChild(tx); b.appendChild(chk);
+      b.appendChild(mk); b.appendChild(tx);
       if (locked) {
+        var chk = document.createElement('span'); chk.className = 'chk'; chk.setAttribute('aria-hidden', 'true'); chk.textContent = (i === q.a ? '✓' : '✕');
+        b.appendChild(chk);
         b.classList.add('lock');
         if (i === q.a) b.classList.add('ok');
         else if (i === picked) { b.classList.add('no'); b.classList.add('shake'); }
@@ -361,8 +362,7 @@
 
   function renderPlay() {
     var cur = P.qs[P.i];
-    var done = P.locked ? 1 : 0;
-    $('#progFill').style.width = Math.round(((P.i + done) / P.qs.length) * 100) + '%';
+    $('#progFill').style.width = Math.round(((P.i + 1) / P.qs.length) * 100) + '%';
     $('#progText').textContent = P.mode === 'practice'
       ? '연습 ' + (P.i + 1) + ' / ' + P.qs.length
       : (P.i + 1) + ' / ' + P.qs.length + ' 걸음';
@@ -376,20 +376,26 @@
     renderOpts($('#qOpts'), cur, P.picks[P.i], P.locked);
 
     var next = $('#btnNext');
+    var hint = $('#playHint');
     if (P.locked) {
       $('#qExplain').hidden = false;
       $('#qWhy').textContent = cur.why;
       $('#qEx').textContent = cur.ex;
       next.hidden = false;
+      hint.querySelector('span').textContent = P.i === P.qs.length - 1
+        ? '해설을 읽고 오늘의 결과를 볼까요'
+        : '해설을 읽고 다음 걸음으로';
       next.querySelector('span').textContent =
         P.i === P.qs.length - 1 ? (P.mode === 'practice' ? '연습 마치기' : '결과 보기') : '다음 걸음';
     } else {
       $('#qExplain').hidden = true;
       next.hidden = true;
+      hint.querySelector('span').textContent = '정답을 고르면 해설이 열려요';
       var msg = P.mode === 'practice' ? '연습도 나드리처럼.' : COACH[P.i][Math.floor(Math.random() * COACH[P.i].length)];
       coachSay(msg, null);
     }
     $('#pSumm').hidden = true;
+    $('#playHint').hidden = false;
     $('#qcard').hidden = false;
   }
 
@@ -473,6 +479,7 @@
     $('#qcard').hidden = true;
     $('#qExplain').hidden = true;
     $('#btnNext').hidden = true;
+    $('#playHint').hidden = true;
     $('#pSumm').hidden = false;
     $('#pSummScore').textContent = got;
     $('#pSummMsg').textContent = ['한 걸음씩 다시 가 보게.', '거의 다 왔네.', '좋아, 하나만 더!', '세 걸음 모두 짚었네!'][got] || '';
