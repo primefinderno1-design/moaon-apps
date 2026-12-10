@@ -106,7 +106,10 @@ main::-webkit-scrollbar{width:0}
   position:absolute;inset:0;border-radius:26px;overflow:hidden;background:#2C3D63;
   box-shadow:0 22px 36px -22px rgba(26,36,62,.9), 0 0 0 1px rgba(255,241,214,.35), inset 0 0 0 1px rgba(255,255,255,.14);
 }
-.hero-img{width:100%;height:100%;object-fit:cover;object-position:54% 46%;transform:scale(1.04);filter:brightness(1.07) saturate(1.04)}
+.hero-video{
+  display:block;width:100%;height:100%;object-fit:cover;object-position:52% 46%;
+  filter:brightness(1.04) saturate(1.03);background:#2C3D63;
+}
 .hero-shade{
   position:absolute;inset:0;
   background:
@@ -124,44 +127,22 @@ main::-webkit-scrollbar{width:0}
 .hero-sub{font-size:12px;font-weight:600;color:rgba(255,246,226,.82);margin-top:7px;letter-spacing:.01em;text-shadow:0 1px 10px rgba(0,0,0,.5)}
 /* 히어로 마스코트 · 살아있는 숨결 */
 .hero-mascot{
-  position:absolute;right:1px;bottom:1px;z-index:2;width:100px;
+  position:absolute;right:2%;bottom:0;z-index:2;width:36%;height:100%;
   display:block;padding:0;margin:0;border:0;background:none;border-radius:22px;
   cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   font:inherit;color:inherit;text-align:left;line-height:0;
 }
 .hero-mascot:focus-visible{outline:2px solid #F2DCA6;outline-offset:4px}
 .hm-aura{
-  position:absolute;left:50%;bottom:2%;width:168%;height:76%;transform:translateX(-50%);
+  position:absolute;left:50%;bottom:2%;width:150%;height:82%;transform:translateX(-50%);
   border-radius:50%;pointer-events:none;
   background:radial-gradient(50% 50% at 50% 50%,rgba(255,216,142,.30) 0%,rgba(255,208,132,.22) 24%,rgba(255,198,116,.11) 52%,rgba(255,192,112,.04) 72%,rgba(255,190,120,0) 86%);
   animation:hmAura 6.4s ease-in-out infinite;
 }
 @keyframes hmAura{0%,100%{opacity:.5;transform:translateX(-50%) scale(.94)}50%{opacity:1;transform:translateX(-50%) scale(1.06)}}
-.hm-fig{
-  position:relative;display:block;width:100%;
-  transform-origin:50% 94%;
-  animation:hmBreath 5.4s ease-in-out infinite;
-}
-@keyframes hmBreath{
-  0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
-  26%{transform:translate3d(0,-2.6px,0) rotate(-.7deg)}
-  52%{transform:translate3d(0,-4.2px,0) rotate(.25deg)}
-  78%{transform:translate3d(0,-1.8px,0) rotate(.65deg)}
-}
-.hm-img{display:block;width:100%;height:auto;transition:opacity .16s linear}
-.hm-scholar{filter:drop-shadow(0 12px 15px rgba(10,16,32,.45))}
-.hm-cheer{position:absolute;left:0;bottom:0;opacity:0;visibility:hidden;transition:opacity .16s linear,visibility 0s linear .16s}
-.hero-mascot.cheer .hm-scholar{opacity:0}
-.hero-mascot.cheer .hm-cheer{opacity:1;visibility:visible;transition:opacity .16s linear}
-.hero-mascot.tap .hm-fig{animation:hmHop .68s cubic-bezier(.22,1.32,.42,1)}
-@keyframes hmHop{
-  0%{transform:translateY(0) scale(1,1) rotate(0)}
-  16%{transform:translateY(3px) scale(1.06,.93) rotate(0)}
-  42%{transform:translateY(-16px) scale(.95,1.06) rotate(-3deg)}
-  60%{transform:translateY(-9px) scale(.99,1.02) rotate(2deg)}
-  82%{transform:translateY(1px) scale(1.04,.96) rotate(0)}
-  100%{transform:translateY(0) scale(1,1) rotate(0)}
-}
+/* 영상 속 선비가 직접 움직이므로 도형·반짝임·말풍선만 반응한다 */
+.hero-mascot.tap .hm-aura{animation:hmAuraTap .7s ease-out}
+@keyframes hmAuraTap{0%{opacity:.9;transform:translateX(-50%) scale(.9)}55%{opacity:1;transform:translateX(-50%) scale(1.14)}100%{opacity:.6;transform:translateX(-50%) scale(1)}}
 .hm-ring{
   position:absolute;left:50%;bottom:14%;width:112px;height:112px;margin:0 0 -56px -56px;
   border-radius:50%;border:2px solid rgba(255,233,182,.9);opacity:0;pointer-events:none;transform:scale(.4);
@@ -193,7 +174,7 @@ main::-webkit-scrollbar{width:0}
   100%{opacity:0;transform:translate(-28px,-112px) rotate(200deg)}
 }
 .hm-bubble{
-  position:absolute;right:94px;bottom:16px;z-index:3;
+  position:absolute;right:38%;bottom:16px;z-index:3;
   display:block;width:152px;padding:8px 11px;border-radius:12px;pointer-events:none;
   font-family:var(--serif);font-size:11.5px;line-height:1.45;font-weight:700;letter-spacing:-.01em;
   color:#3B3020;text-align:left;word-break:keep-all;
@@ -700,7 +681,7 @@ main::-webkit-scrollbar{width:0}
 @keyframes pop{0%{opacity:0;transform:scale(.8)}60%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
 
 @media (max-width:360px){
-  .hm-bubble{width:138px;font-size:11px;right:88px}
+  .hm-bubble{width:138px;font-size:11px;right:38%}
 }
 
 @media (max-height:700px){
@@ -712,8 +693,8 @@ main::-webkit-scrollbar{width:0}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .hm-fig,.hm-aura,.hm-spark,.hm-leaf,.coach.think img{animation:none!important}
+  .hm-aura,.hm-spark,.hm-leaf,.coach.think img{animation:none!important}
   .hm-spark{opacity:.45}
   .hm-leaf{display:none}
-  .hero-mascot.tap .hm-fig,.coach.happy img,.coach.sad img,.coach.tap img{animation-duration:.01ms!important}
+  .hero-mascot.tap .hm-aura,.coach.happy img,.coach.sad img,.coach.tap img{animation-duration:.01ms!important}
 }

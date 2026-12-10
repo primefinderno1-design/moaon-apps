@@ -275,6 +275,28 @@
   $('#heroMascot').addEventListener('click', heroHello);
   $('#coachMascot').addEventListener('click', coachHello);
 
+  /* ── 히어로 영상 ─────────────────────── */
+  var heroVid = $('#heroVideo');
+  var stillMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function heroPlay() {
+    if (!heroVid || stillMotion) return;
+    var p = heroVid.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+  function heroPause() { if (heroVid && !heroVid.paused) heroVid.pause(); }
+  if (heroVid) {
+    heroVid.muted = true;
+    heroVid.setAttribute('muted', '');
+    if (stillMotion) { heroVid.removeAttribute('autoplay'); heroPause(); }
+    else {
+      heroPlay();
+      heroVid.addEventListener('canplay', heroPlay);
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) heroPause(); else if (!$('#view-home').hidden) heroPlay();
+      });
+    }
+  }
+
   /* ── 공통 렌더 ────────────────────────── */
   function fillBlank(el, text, answer) {
     el.textContent = '';
@@ -785,7 +807,7 @@
     });
     var tabsHidden = (name === 'play' || name === 'result');
     $('#tabs').hidden = tabsHidden;
-    if (name === 'home') { tab = 'home'; renderHome(); }
+    if (name === 'home') { tab = 'home'; renderHome(); heroPlay(); } else heroPause();
     $('#main').scrollTop = 0;
   }
 
