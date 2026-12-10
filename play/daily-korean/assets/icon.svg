@@ -29,7 +29,7 @@
   <rect x="130" y="138" width="252" height="236" rx="10" fill="none" stroke="#C9A75E" stroke-width="1.6" opacity="0.5"/>
 
   <!-- ㅎ -->
-  <g stroke="url(#ink)" stroke-linecap="round" fill="none">
+  <g stroke="#2B3C60" stroke-linecap="round" fill="none">
     <path d="M206 190h100" stroke-width="21"/>
     <path d="M184 240h144" stroke-width="21"/>
     <circle cx="256" cy="312" r="42" stroke-width="21"/>
