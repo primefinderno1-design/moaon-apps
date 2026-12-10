@@ -344,6 +344,7 @@ function dayNum(){ return Math.floor((Date.now() + KST_MS) / 86400000); }
    ═══════════════════════════════════════════ */
 var MATS = [
   { id:'jelly', name:'물방울 젤리', need:0,
+    flat:0.97,
     c:['#F4FDFF','#96E2FF','#2FAEE6','#0A5B80'],
     bg:['#F1FCFF','#D6F2FF','#B3DFF5'],
     accent:'#1D96C8', ink:'#0B3F57',
@@ -353,6 +354,7 @@ var MATS = [
     snd:{body:165, f0:1700, f1:430, q:1.8, rustle:.55, pop:.45, bright:.85}
   },
   { id:'matcha', name:'말차 푸딩', need:0,
+    flat:0.86,
     c:['#F7FBE4','#CFE49B','#8FB25C','#4B6A2A'],
     bg:['#F9FCEE','#E9F3D0','#D3E4B2'],
     accent:'#6E9038', ink:'#2C411A',
@@ -362,6 +364,7 @@ var MATS = [
     snd:{body:105, f0:850, f1:240, q:1.2, rustle:.42, pop:.18, bright:.35}
   },
   { id:'mochi', name:'꿀떡 모찌', need:0,
+    flat:0.9,
     c:['#FFFDF7','#F7ECDA','#E1CDB2','#B29574'],
     bg:['#FFFCF4','#F8EFE1','#EDDFCC'],
     accent:'#B08454', ink:'#503A22',
@@ -371,6 +374,7 @@ var MATS = [
     snd:{body:135, f0:640, f1:210, q:.9, rustle:.62, pop:.08, bright:.28}
   },
   { id:'starlight', name:'별빛 슬라임', need:0,
+    flat:0.98,
     c:['#EFEAFF','#BCA9F7','#7B63DA','#3A2A8C'],
     bg:['#F5F2FF','#E4DDFF','#CCC0F8'],
     accent:'#6B54D0', ink:'#2A1F63',
@@ -380,6 +384,7 @@ var MATS = [
     snd:{body:190, f0:2400, f1:800, q:2.2, rustle:.5, pop:.8, bright:.95}
   },
   { id:'cloud', name:'구름 솜사탕', need:80,
+    flat:1.0,
     c:['#FFF9FD','#FFD9EE','#F3A9D0','#C26D9B'],
     bg:['#FFFAFD','#FFE7F4','#F9D2E7'],
     accent:'#D976A9', ink:'#6B2E4C',
@@ -389,6 +394,7 @@ var MATS = [
     snd:{body:70, f0:3200, f1:1500, q:.7, rustle:.78, pop:.05, bright:.5}
   },
   { id:'strawberry', name:'딸기 시럽', need:350,
+    flat:0.92,
     c:['#FFF2F3','#FFA2AC','#EE5064','#A41D33'],
     bg:['#FFF3F4','#FFDEE3','#F9C6CD'],
     accent:'#DC4257', ink:'#5E1322',
@@ -398,6 +404,7 @@ var MATS = [
     snd:{body:150, f0:1250, f1:300, q:1.4, rustle:.6, pop:.55, bright:.6}
   },
   { id:'ice', name:'크리스탈 얼음', need:240,
+    flat:0.95,
     c:['#FFFFFF','#DCF3FF','#9CD6ED','#588FAB'],
     bg:['#F6FDFF','#E4F5FE','#CBE9F7'],
     accent:'#5FA6C4', ink:'#1D4A61',
@@ -407,6 +414,7 @@ var MATS = [
     snd:{body:320, f0:4200, f1:2600, q:3.5, rustle:.42, pop:.28, bright:1.0}
   },
   { id:'boba', name:'흑당 버블티', need:150,
+    flat:0.95,
     c:['#F9EBD9','#DCB287','#AA7346','#683C1F'],
     bg:['#FDF5EB','#F1E1CC','#E3CBAD'],
     accent:'#9A6435', ink:'#4A2A13',
@@ -416,6 +424,7 @@ var MATS = [
     snd:{body:92, f0:700, f1:220, q:1.1, rustle:.5, pop:.5, bright:.4}
   },
   { id:'peach', name:'복숭아 젤리', need:35,
+    flat:0.92,
     c:['#FFF5EC','#FFCBAA','#FB8F5F','#C3522A'],
     bg:['#FFF7F1','#FFE5D4','#FBCDB3'],
     accent:'#EE7B48', ink:'#5F2511',
@@ -425,6 +434,7 @@ var MATS = [
     snd:{body:170, f0:1500, f1:450, q:1.6, rustle:.5, pop:.3, bright:.6}
   },
   { id:'grape', name:'포도 알갱이', need:480,
+    flat:1.0,
     c:['#F8EDFF','#D7AEF2','#9C62D2','#5A298C'],
     bg:['#FBF3FF','#F0DEFC','#DFC2F3'],
     accent:'#8B4FC4', ink:'#3A1856',
@@ -434,6 +444,7 @@ var MATS = [
     snd:{body:185, f0:1900, f1:600, q:1.9, rustle:.45, pop:.4, bright:.72}
   },
   { id:'yuja', name:'유자 청', need:640,
+    flat:0.9,
     c:['#FFFDF0','#FFE895','#F3BB2B','#B58110'],
     bg:['#FFFDF3','#FFF5CD','#FBE9A6'],
     accent:'#DFA210', ink:'#5A4206',
@@ -443,6 +454,7 @@ var MATS = [
     snd:{body:205, f0:2100, f1:700, q:1.8, rustle:.55, pop:.42, bright:.85}
   },
   { id:'cocoa', name:'코코아 폼', need:820,
+    flat:0.88,
     c:['#FAF1EA','#DCBFAE','#AB7F66','#6B4A38'],
     bg:['#FCF6F1','#F1E2D8','#E2CBBB'],
     accent:'#9A6B52', ink:'#4A3024',
@@ -569,6 +581,7 @@ function diffuse(D){
 
 var SQY = 0.955;
 var squash = 0;
+function setFlat(){ SQY = 0.955 * (cur.flat || 1); }
 function restX(i){ return cx + UX[i] * R * SHAPE[i] * (1 + .085 * squash); }
 function restY(i){ return cy + UY[i] * R * SHAPE[i] * SQY * (1 - .115 * squash); }
 
@@ -838,7 +851,7 @@ function drawGarnish(c, M, t){
   var p = PTS[0];
   var x = (p.x + PTS[1].x + PTS[N - 1].x) / 3;
   var y = (p.y + PTS[1].y + PTS[N - 1].y) / 3;
-  var s = R * .21;
+  var s = R * .24;
   var type = M.garnish;
   c.save();
   c.translate(x, y - s * .15);
@@ -1448,6 +1461,7 @@ document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
    ═══════════════════════════════════════════ */
 function applyTheme(){
   var M = cur;
+  setFlat();
   document.documentElement.style.setProperty('--ink', M.ink);
   document.documentElement.style.setProperty('--ink-soft', hexA(M.ink, .52));
   document.documentElement.style.setProperty('--accent', M.accent);
