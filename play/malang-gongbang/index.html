@@ -1428,7 +1428,9 @@ function sphereSprite(M){
       if(rr > 1.14){ d[i + 3] = 0; continue; }
       var w, inEdge = 0;
       if(rr > 1){
-        var ir = 1 / rr; u *= ir; v *= ir; w = 0;
+        /* 가장자리 바깥 여백은 바로 안쪽 색을 그대로 이어 준다 (밝은 테가 생기지 않게) */
+        var ir = .982 / rr; u *= ir; v *= ir;
+        w = Math.sqrt(1 - .982 * .982);
         inEdge = (rr - 1) / .14;
       } else {
         w = Math.sqrt(1 - rr * rr);
@@ -1485,7 +1487,8 @@ function sphereSprite(M){
       var F = .04 + .96 * Math.pow(1 - w, 4.6);
       var upT = (-v) * .5 + .5;
       var envR = 236 + 19 * upT, envG = 244 + 11 * upT, envB = 250 + 5 * upT;
-      var rim = F * .85;
+      /* 말랑이가 테이블에 닿는 아랫부분은 프레넬 반사가 약하다 */
+      var rim = F * .85 * (1 - sstep(.58, .98, v) * .72);
       R = R * (1 - rim) + envR * rim;
       G = G * (1 - rim) + envG * rim;
       B = B * (1 - rim) + envB * rim;
@@ -1503,8 +1506,18 @@ function sphereSprite(M){
         R += (255 - R) * hs; G += (255 - G) * hs; B += (255 - B) * hs;
       }
 
-      /* 스스로 가려지는 바닥 그늘 */
+      /* 빛이 등을 진 쪽의 핵 그림자 (가장 어두운 띠) */
+      var cs = sstep(.02, -.42, ndl) * sstep(.62, .98, rr);
+      if(cs > 0){
+        var csA = cs * .34;
+        R *= 1 - csA;
+        G *= 1 - csA * 1.06;
+        B *= 1 - csA * .92;
+      }
+
+      /* 스스로 가려지는 바닥 그늘 + 접지부 어둠 */
       var occl = Math.pow(Math.max(0, v), 3.2) * .34 * (0.4 + 0.6 * w);
+      occl += sstep(.74, 1.0, rr) * sstep(-.1, .55, v) * .30;
       R *= 1 - occl; G *= 1 - occl; B *= 1 - occl;
 
       d[i] = R < 0 ? 0 : (R > 255 ? 255 : R);
