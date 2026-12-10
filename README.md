@@ -15,26 +15,51 @@
 - 예전에 임시로 쓰던 `today-giveaway-data`의 `gh-pages` 브랜치는 2026-12-09에 정리했습니다.
   그 저장소의 Pages는 `main` / root로 돌려 두어 `events.json` 폴백 주소가 살아 있습니다.
 
+## 화면 구성 (2026-12-10 토스 실행 중심 개편)
+
+일반 방문자에게는 **토스로 보내는 것**이 목적이라, 토스에 출시된 앱은
+`토스에서 열기` 버튼 하나만 크게 보여 주고 웹 버전 버튼은 숨깁니다.
+
+| 구역 | 내용 |
+|---|---|
+| `토스에서 바로 실행` | 토스 출시 앱 4종. 카드마다 **`토스에서 열기` 단일 버튼**(공식 공유 링크). |
+| `웹 전용 게임` | 토스에 없는 앱(전술 카드 체스)과 심사 중/미출시 앱(술자리게임파티·냉장고 한 칸). **`🌐 웹에서 바로 하기`** 버튼. |
+| `토스에서 더 보기` | 다른 토스 앱(두레 Deal·이번주6·빽투더본) 링크 카드. |
+| `함께 보기` | 모아온 생활 서비스 허브·네이버 블로그. |
+
+### 테스트 모드 `?test=1`
+
+<https://primefinderno1-design.github.io/moaon-apps/?test=1> 로 열면 모든 앱 카드에
+`웹 테스트` 버튼이 함께 나와 웹 버전을 바로 확인할 수 있습니다. 주소에 `?test=1`이
+없으면 `웹 테스트` 버튼은 `display:none`이라 일반 방문자에게는 보이지 않습니다.
+(비밀번호 보호는 아니므로, 주소를 아는 사람은 쓸 수 있습니다.)
+
 ## 새 미니앱 추가하기
 
 1. 아이콘을 `icons/`에 144×144 webp로 저장합니다.
-2. 출시된 앱이면 `.stack` 안에 아래 카드를 추가합니다.
+2. **토스에 출시된 앱**은 `토스에서 바로 실행` 구역에 아래 카드를 추가합니다.
+   웹 테스트 버튼(`test-only`)은 테스트 모드에서만 보입니다.
 
 ```html
-<a class="card" href="토스-공식-링크" target="_blank" rel="noopener noreferrer">
-  <img class="ico" src="icons/파일명.webp" width="56" height="56" alt="앱이름 아이콘">
-  <div class="body">
-    <div class="name">앱이름</div>
-    <div class="desc">한 줄 소개</div>
+<div class="play">
+  <div class="top">
+    <img class="ico" src="icons/파일명.webp" width="56" height="56" alt="앱이름 아이콘">
+    <div class="body">
+      <div class="name">앱이름</div>
+      <div class="desc">한 줄 소개</div>
+    </div>
   </div>
-  <span class="chev" aria-hidden="true">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-  </span>
-</a>
+  <div class="acts">
+    <a class="btn primary" href="토스-공식-링크" target="_blank" rel="noopener noreferrer">토스에서 열기</a>
+    <a class="btn ghost test-only" href="./play/앱폴더/">웹 테스트</a>
+  </div>
+</div>
 ```
 
-3. 심사 중인 앱은 `class="card soon"` + `<span class="badge">토스 심사 중</span>`로 넣고
-   `href` 없이 `<div>`로 둡니다. 출시되면 `<a href>`로 바꾸고 배지를 뺍니다.
+3. **토스에 없는 앱·심사 중 앱**은 `웹 전용 게임` 구역에 넣고, 버튼은
+   `<a class="btn primary" href="./play/앱폴더/">🌐 웹에서 바로 하기</a>` 하나만 둡니다.
+   심사 중이면 이름 옆에 `<span class="badge soft">토스 심사 중</span>`을 붙이고,
+   출시되면 그 카드를 `토스에서 바로 실행` 구역으로 옮기며 `토스에서 열기` 버튼을 답니다.
 
 ## 배포
 
