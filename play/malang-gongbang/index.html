@@ -1017,8 +1017,8 @@ function buildGrads(){
   bo.addColorStop(1, 'rgba(255,255,255,0)');
 
   var sh = ctx.createRadialGradient(cx, cy + R * .95, R * .05, cx, cy + R * .95, R * 1.45);
-  sh.addColorStop(0, 'rgba(48,26,10,.34)');
-  sh.addColorStop(.42, 'rgba(48,26,10,.14)');
+  sh.addColorStop(0, 'rgba(48,26,10,.42)');
+  sh.addColorStop(.42, 'rgba(48,26,10,.17)');
   sh.addColorStop(1, 'rgba(48,26,10,0)');
 
   var rim = ctx.createLinearGradient(cx - R * .9, cy - R * .9, cx + R * .9, cy + R * .9);
@@ -1357,11 +1357,15 @@ function drawBody(t, now){
   ctx.fillStyle = GRADS.shadow; ctx.fill();
   ctx.restore();
   ctx.save();
-  ctx.globalAlpha = sc * sc * .55;
-  ctx.translate(cx, cy + R * .95);
-  ctx.scale(1.05, .13);
-  ctx.beginPath(); ctx.arc(0, 0, R * .92, 0, 7);
-  ctx.fillStyle = 'rgba(44,22,8,.42)'; ctx.fill();
+  ctx.globalAlpha = sc * sc * .6;
+  ctx.translate(cx, cy + R * .94);
+  ctx.scale(1.02, .14);
+  var sh2 = ctx.createRadialGradient(0, 0, R * .1, 0, 0, R * .96);
+  sh2.addColorStop(0, 'rgba(44,22,8,.55)');
+  sh2.addColorStop(.6, 'rgba(44,22,8,.30)');
+  sh2.addColorStop(1, 'rgba(44,22,8,0)');
+  ctx.fillStyle = sh2;
+  ctx.beginPath(); ctx.arc(0, 0, R * .96, 0, 7); ctx.fill();
   ctx.restore();
 
   buildPath(ctx);
@@ -1541,18 +1545,19 @@ function drawDents(t){
     /* 움푹 패인 그늘 */
     ctx.save();
     ctx.globalAlpha = alive;
+    var c3 = cur.c[3];
     var g = ctx.createRadialGradient(pt.x, pt.y - sc * .04, sc * .03, pt.x, pt.y, sc * 1.16);
-    g.addColorStop(0, 'rgba(16,4,30,.62)');
-    g.addColorStop(.38, 'rgba(20,6,34,.56)');
-    g.addColorStop(.62, 'rgba(26,10,42,.40)');
-    g.addColorStop(.82, 'rgba(32,14,48,.16)');
-    g.addColorStop(.94, 'rgba(36,18,52,.05)');
-    g.addColorStop(1, 'rgba(36,18,52,0)');
+    g.addColorStop(0, 'rgba(14,22,48,.48)');
+    g.addColorStop(.38, 'rgba(16,24,52,.42)');
+    g.addColorStop(.62, hexA(c3, .40));
+    g.addColorStop(.82, hexA(c3, .16));
+    g.addColorStop(.94, hexA(c3, .04));
+    g.addColorStop(1, hexA(c3, 0));
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(pt.x, pt.y, sc * 1.16, 0, 7); ctx.fill();
-    ctx.globalAlpha = .5 * alive;
+    ctx.globalAlpha = .45 * alive;
     ctx.beginPath(); ctx.ellipse(pt.x + sc * .05, pt.y + sc * .08, sc * .5, sc * .38, 0, 0, 7);
-    ctx.fillStyle = 'rgba(14,4,26,.55)'; ctx.fill();
+    ctx.fillStyle = hexA(c3, .55); ctx.fill();
     ctx.restore();
 
     /* 오목한 테두리 빛 */
