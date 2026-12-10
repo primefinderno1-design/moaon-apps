@@ -92,6 +92,8 @@
     color:var(--ink);transition:color .45s;
     text-shadow:0 2px 24px rgba(255,255,255,.55);
   }
+  h1.swap{animation:nameIn .42s cubic-bezier(.2,1,.3,1)}
+  @keyframes nameIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
   .stats{display:flex;align-items:center;gap:9px;margin-top:9px;flex-wrap:wrap}
   .cnt{display:flex;align-items:baseline;gap:2px}
   .cnt b{
@@ -1477,6 +1479,9 @@ function applyTheme(){
   bgFlip = !bgFlip;
 
   elName.textContent = M.name;
+  elName.classList.remove('swap');
+  void elName.offsetWidth;
+  elName.classList.add('swap');
   elPill.hidden = !(specialMat().id === M.id && !isPermanent(M));
   GRADS = null;
   buildPtsBase();
@@ -1694,6 +1699,14 @@ function swatchFor(M, size){
 function buildSwitcher(){
   var list = MATS.filter(function(m){ return isUnlocked(m); });
   var extra = unlockedCount();
+  /* 한 화면에 5개까지만 — 지금 만지는 말랑이는 항상 보이게 */
+  var MAXV = 5;
+  if(list.length > MAXV){
+    var ci = -1;
+    for(var q = 0; q < list.length; q++) if(list[q].id === cur.id) ci = q;
+    if(ci >= MAXV){ list = list.slice(0, MAXV - 1).concat([list[ci]]); }
+    else { list = list.slice(0, MAXV); }
+  }
   elSwitcher.innerHTML = '';
   list.forEach(function(m){
     var b = document.createElement('button');
@@ -1710,6 +1723,7 @@ function buildSwitcher(){
     var more = document.createElement('button');
     more.className = 'chip more';
     more.innerHTML = '+' + (MATS.length - extra) + '<span>도감</span>';
+    more.setAttribute('aria-label', '도감 열기, ' + (MATS.length - extra) + '종 남음');
     more.addEventListener('click', openSheet);
     elSwitcher.appendChild(more);
   }
