@@ -37,6 +37,7 @@ h1,h2,p{margin:0}
   width:100%;max-width:440px;height:100dvh;
   margin:0 auto;
   background:var(--bg);
+  overflow:hidden;
 }
 @media (min-width:560px){
   body{display:flex;align-items:center;justify-content:center;padding:20px}
@@ -101,13 +102,12 @@ main{
 .q{
   font-size:22px;line-height:1.45;font-weight:800;letter-spacing:-.035em;
   word-break:keep-all;
-  min-height:96px;
 }
 .blank{
   display:inline-block;min-width:2.2em;margin:0 2px;
   border-bottom:3px solid #CFD6DE;border-radius:1px;
 }
-.blank.on{border-bottom-color:var(--blue);color:var(--blue);font-weight:800}
+.blank.on{margin:0;border-bottom-color:var(--blue);color:var(--blue);font-weight:800}
 
 .opts{display:flex;flex-direction:column;gap:9px;margin-top:16px}
 .opt{
@@ -262,24 +262,32 @@ main{
 
 /* 공유 시트 */
 .sheet-back{
-  position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;
+  position:absolute;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;
   background:rgba(23,29,38,.5);animation:fade .18s ease both;
 }
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .sheet{
+  position:relative;
   width:100%;max-width:440px;background:var(--card);
   border-radius:26px 26px 0 0;padding:18px 20px calc(20px + var(--sb));
   animation:slide .24s cubic-bezier(.2,.9,.3,1) both;
 }
 @keyframes slide{from{transform:translateY(30px)}to{transform:none}}
 .sheet .grab{width:40px;height:4px;border-radius:2px;background:#DCE1E7;margin:0 auto 16px}
+.sheet-x{
+  position:absolute;right:14px;top:12px;width:36px;height:36px;border-radius:50%;
+  display:grid;place-items:center;font-size:16px;color:var(--ter);background:#F2F4F6;
+}
 .sheet h2{font-size:19px;font-weight:800;letter-spacing:-.03em;text-align:center}
 .share-card{
   margin:16px 0 18px;padding:20px 16px;border-radius:20px;
   background:linear-gradient(165deg,#F4F8FF,#EAF2FF);text-align:center;
 }
 .share-card .date{font-size:13px;font-weight:700;color:var(--blue-ink);margin-bottom:12px}
-.grid{font-size:25px;line-height:1.35;letter-spacing:3px}
+.grid{display:flex;justify-content:center;gap:7px}
+.grid i{display:block;width:26px;height:26px;border-radius:8px;background:#DDE3EA}
+.grid i.ok{background:#00C471}
+.grid i.no{background:#F04452}
 .share-card .nums{display:flex;justify-content:center;gap:14px;margin-top:14px}
 .share-card .nums div{display:flex;flex-direction:column;gap:2px}
 .share-card .nums b{font-size:19px;font-weight:800;letter-spacing:-.03em}

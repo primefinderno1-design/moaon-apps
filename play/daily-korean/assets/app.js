@@ -283,6 +283,7 @@
     var ok = i === cur.a;
     P.res[P.i] = ok;
     if (ok) P.ok++;
+    else { S.wrong[cur.id] = TODAY; save(); }
     haptic(ok ? 'success' : 'error');
     renderPractice();
   }
@@ -439,7 +440,14 @@
     var d = dateOf(TODAY);
     var acc = accuracy();
     $('#shDate').textContent = (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 · 오늘의 우리말';
-    $('#shGrid').textContent = grid(7);
+    $('#shGrid').textContent = '';
+    for (var i = 6; i >= 0; i--) {
+      var k = keyOf(TODAY, -i);
+      var day = S.days[k];
+      var cell = document.createElement('i');
+      if (day) cell.className = day.ok ? 'ok' : 'no';
+      $('#shGrid').appendChild(cell);
+    }
     $('#shStreak').textContent = streak() + '일';
     $('#shAcc').textContent = acc == null ? '–' : acc + '%';
     $('#shareBack').hidden = false;
@@ -460,6 +468,7 @@
       copyText(text).then(function (ok) { toast(ok ? '복사했어요' : '복사하지 못했어요'); });
     }
   });
+  $('#btnCloseShare').addEventListener('click', closeShare);
   $('#shareBack').addEventListener('click', function (e) {
     if (e.target === $('#shareBack')) closeShare();
   });

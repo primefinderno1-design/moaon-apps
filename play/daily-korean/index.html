@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/app.css?v=2">
+<link rel="stylesheet" href="assets/app.css?v=3">
 </head>
 <body>
 <div class="app">
@@ -134,31 +134,32 @@
   </nav>
 
   <div id="adSlot"></div>
-</div>
 
-<div class="sheet-back" id="shareBack" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
-    <div class="grab"></div>
-    <h2 id="shareTitle">오늘의 결과</h2>
-    <div class="share-card">
-      <p class="date" id="shDate"></p>
-      <p class="grid" id="shGrid"></p>
-      <div class="nums">
-        <div><b id="shStreak">0</b><span>연속</span></div>
-        <div><b id="shAcc">–</b><span>정답률</span></div>
+  <div class="sheet-back" id="shareBack" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+      <div class="grab"></div>
+      <button class="sheet-x" id="btnCloseShare" type="button" aria-label="닫기">✕</button>
+      <h2 id="shareTitle">오늘의 결과</h2>
+      <div class="share-card">
+        <p class="date" id="shDate"></p>
+        <div class="grid" id="shGrid"></div>
+        <div class="nums">
+          <div><b id="shStreak">0</b><span>연속</span></div>
+          <div><b id="shAcc">–</b><span>정답률</span></div>
+        </div>
       </div>
-    </div>
-    <div class="cta">
-      <button class="btn primary" id="btnShareNow" type="button">공유하기</button>
-      <button class="btn ghost" id="btnCopy" type="button">복사</button>
+      <div class="cta">
+        <button class="btn primary" id="btnShareNow" type="button">공유하기</button>
+        <button class="btn ghost" id="btnCopy" type="button">복사</button>
+      </div>
     </div>
   </div>
 </div>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="assets/questions.js?v=2"></script>
-<script src="toss-adapter.js?v=2"></script>
-<script src="assets/app.js?v=2"></script>
+<script src="assets/questions.js?v=3"></script>
+<script src="toss-adapter.js?v=3"></script>
+<script src="assets/app.js?v=3"></script>
 </body>
 </html>
