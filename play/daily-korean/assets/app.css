@@ -147,7 +147,8 @@ main{
   animation:up .22s ease both;
 }
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.explain h2{font-size:13px;font-weight:700;color:var(--ter);letter-spacing:.02em;margin-bottom:7px}
+.ex-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.explain h2{font-size:13px;font-weight:700;color:var(--ter);letter-spacing:.02em}
 .explain p{font-size:17px;line-height:1.58;font-weight:500;color:#333D4B;letter-spacing:-.02em;word-break:keep-all}
 .ex{
   display:flex;gap:9px;align-items:flex-start;
@@ -158,7 +159,7 @@ main{
   font-size:12px;font-weight:800;line-height:1.6;
 }
 .ex span.tx{font-size:15.5px;line-height:1.55;color:#3D5A82;font-weight:600;word-break:keep-all}
-.saved{margin-top:10px;font-size:13px;font-weight:600;color:var(--ter)}
+.saved{font-size:12.5px;font-weight:700;color:#B09A6A}
 
 /* 버튼 */
 .cta{flex:0 0 auto;display:flex;gap:9px;margin-top:10px}
