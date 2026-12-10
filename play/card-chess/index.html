@@ -127,6 +127,16 @@
   .stage-chip b{font-family:var(--round);font-weight:400;font-size:12.5px;line-height:1.1;color:#FFE39B;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .stage-chip span{font-size:9.5px;color:#B9ADCB;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 말 글자 뱃지 ON/OFF — 상단 바에서 한 번 탭으로 전환 */
+  .lblbtn{flex:none;height:28px;min-width:66px;padding:0 8px;border-radius:99px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--round);font-weight:400;font-size:11px;line-height:1;letter-spacing:0;white-space:nowrap;
+    background:rgba(10,8,22,.62);border:1.5px solid rgba(255,255,255,.18);color:#9B90B2;
+    box-shadow:0 2px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06)}
+  .lblbtn.on{color:#FFE39B;border-color:rgba(247,201,72,.55);background:rgba(72,50,10,.6);
+    box-shadow:0 2px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.14), 0 0 10px rgba(247,201,72,.22)}
+  .lblbtn:active{transform:translateY(2px)}
+  .no-label .pc .rank{display:none}
   .battle-strip{display:flex;align-items:center;gap:8px;flex:none;padding:2px 4px 4px}
   .army{flex:1;display:flex;align-items:center;gap:6px;min-width:0}
   .army img{width:22px;height:22px;flex:none}
@@ -415,6 +425,7 @@
       </div>
       <div class="pill dim"><img src="assets/c_coin.webp" alt=""><b id="pCoins">0</b></div>
       <div class="pill dim" id="comboPill" hidden><b id="pCombo">×2</b></div>
+      <button class="lblbtn on" id="btnLabel" aria-pressed="true">글자 ON</button>
     </div>
 
     <div class="battle-strip">
@@ -1351,6 +1362,7 @@
     btnStartLabel: $('btnStartLabel'), btnStagesSub: $('btnStagesSub'), btnEndlessSub: $('btnEndlessSub'),
     btnCodexSub: $('btnCodexSub'),
     pStage: $('pStage'), pTurn: $('pTurn'), pCoins: $('pCoins'), pCombo: $('pCombo'), comboPill: $('comboPill'),
+    btnLabel: $('btnLabel'),
     eCount: $('eCount'), eBar: $('eBar'), pCount: $('pCount'), pBar: $('pBar'),
     boardWrap: $('boardWrap'), board: $('board'), cells: $('cells'), pcs: $('pcs'), fx: $('fx'), vig: $('vig'),
     status: $('status'), statusTxt: $('statusTxt'), hand: $('hand'),
@@ -1382,6 +1394,25 @@
   function soundPref() { try { return localStorage.getItem('cc_sound') !== '0'; } catch (e) { return true; } }
   function vibPref() { try { return localStorage.getItem('cc_vib') !== '0'; } catch (e) { return true; } }
   function setPref(k, v) { try { localStorage.setItem(k, v ? '1' : '0'); } catch (e) {} }
+  // 말 글자 뱃지(왕·여·차·마·상·병) 표시 여부 — 기본 ON
+  function labelPref() { try { return localStorage.getItem('cc_label') !== '0'; } catch (e) { return true; } }
+  function syncLabelUI() {
+    var on = labelPref();
+    if (el.btnLabel) {
+      el.btnLabel.textContent = on ? '글자 ON' : '글자 OFF';
+      el.btnLabel.classList.toggle('on', on);
+      el.btnLabel.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    document.body.classList.toggle('no-label', !on);
+    var tg = document.getElementById('tgLabel');
+    if (tg) tg.textContent = on ? '켜짐' : '꺼짐';
+  }
+  function toggleLabel() {
+    var nv = !labelPref();
+    setPref('cc_label', nv);
+    syncLabelUI();
+    FX.play('click');
+  }
 
   /* ── 게임 상태 ─────────────────────────────────────────── */
   var G = {
@@ -2231,6 +2262,8 @@
   function setSheet() {
     var s = soundPref(), v = vibPref();
     var html = '<div class="grab"></div><div class="sh-title">설정</div><div class="sh-sub">전투 환경을 맞춰요</div>' +
+      '<div class="cx" style="margin-bottom:7px"><div class="tx" style="flex:1"><b>말 글자</b><span>왕·여·차·마·상·병 뱃지 표시</span></div>' +
+      '<button class="chip" id="tgLabel">' + (labelPref() ? '켜짐' : '꺼짐') + '</button></div>' +
       '<div class="cx" style="margin-bottom:7px"><div class="tx" style="flex:1"><b>효과음</b><span>타격·카드·승리 사운드</span></div>' +
       '<button class="chip" id="tgSound">' + (s ? '켜짐' : '꺼짐') + '</button></div>' +
       '<div class="cx" style="margin-bottom:7px"><div class="tx" style="flex:1"><b>진동</b><span>타격·체크 알림</span></div>' +
@@ -2238,6 +2271,7 @@
       '<div class="cx"><div class="tx" style="flex:1"><b>기록</b><span>최고 연승 ' + store.bestStreak + ' · 누적 별 ' + totalStars() + '</span></div></div>' +
       '<div class="close-row"><button class="btn btn-dark" data-act="close">닫기</button></div>';
     var sc = openSheet(html);
+    sc.querySelector('#tgLabel').onclick = toggleLabel;
     sc.querySelector('#tgSound').onclick = function () {
       var nv = !soundPref(); setPref('cc_sound', nv); FX.setSound(nv);
       this.textContent = nv ? '켜짐' : '꺼짐'; if (nv) FX.play('click');
@@ -2287,6 +2321,7 @@
   el.btnCodex.onclick = function () { FX.play('click'); codexSheet(); };
   el.btnHow.onclick = function () { FX.play('click'); howSheet(); };
   el.btnSet.onclick = function () { FX.play('click'); setSheet(); };
+  el.btnLabel.onclick = toggleLabel;
   el.btnBack.onclick = function () {
     if (G.over) { goHome(); return; }
     if (G.cardMode) { cancelCard(); return; }
@@ -2315,6 +2350,7 @@
   function boot2() {
     load();
     buildCells();
+    syncLabelUI();
     FX.init(el.fx);
     renderHome();
     el.bgImg.src = 'assets/bg_home.webp';
