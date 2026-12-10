@@ -1784,10 +1784,12 @@ function buildDex(){
         closeSheetNow();
       } else {
         toast((m.need - state.total) + '번 더 만지면 열려요', '🔒', null);
-        tile.animate(
-          [{transform: 'translateX(0)'},{transform: 'translateX(-4px)'},{transform: 'translateX(4px)'},{transform: 'translateX(0)'}],
-          {duration: 240}
-        );
+        if(tile.animate){
+          tile.animate(
+            [{transform: 'translateX(0)'},{transform: 'translateX(-4px)'},{transform: 'translateX(4px)'},{transform: 'translateX(0)'}],
+            {duration: 240}
+          );
+        }
       }
     });
     dexGrid.appendChild(tile);
@@ -1830,6 +1832,7 @@ soundBtn.addEventListener('click', function(){
     if(e.target.closest('.tile')) return;
     startY = e.clientY; dragY = 0;
     sheet.style.transition = 'none';
+    if(sheet.setPointerCapture){ try{ sheet.setPointerCapture(e.pointerId); }catch(err){} }
   });
   sheet.addEventListener('pointermove', function(e){
     if(startY === null) return;
