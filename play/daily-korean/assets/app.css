@@ -122,12 +122,90 @@ main::-webkit-scrollbar{width:0}
   color:#FFF8E7;margin-top:7px;text-shadow:0 3px 18px rgba(0,0,0,.5), 0 1px 0 rgba(0,0,0,.2);
 }
 .hero-sub{font-size:12px;font-weight:600;color:rgba(255,246,226,.82);margin-top:7px;letter-spacing:.01em;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+/* 히어로 마스코트 · 살아있는 숨결 */
 .hero-mascot{
-  position:absolute;right:2px;bottom:0;z-index:2;width:98px;height:auto;
-  filter:drop-shadow(0 14px 16px rgba(12,18,34,.5));
-  animation:heroFloat 5.6s ease-in-out infinite;
+  position:absolute;right:0;bottom:0;z-index:2;width:104px;
+  display:block;padding:0;margin:0;border:0;background:none;border-radius:22px;
+  cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  font:inherit;color:inherit;text-align:left;line-height:0;
 }
-@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.hero-mascot:focus-visible{outline:2px solid #F2DCA6;outline-offset:4px}
+.hm-aura{
+  position:absolute;left:50%;bottom:2%;width:168%;height:76%;transform:translateX(-50%);
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(255,216,142,.4),rgba(255,196,112,.15) 46%,rgba(255,190,120,0) 74%);
+  filter:blur(7px);animation:hmAura 6.4s ease-in-out infinite;
+}
+@keyframes hmAura{0%,100%{opacity:.5;transform:translateX(-50%) scale(.94)}50%{opacity:1;transform:translateX(-50%) scale(1.06)}}
+.hm-fig{
+  position:relative;display:block;width:100%;
+  transform-origin:50% 94%;will-change:transform;
+  animation:hmBreath 5.4s ease-in-out infinite;
+}
+@keyframes hmBreath{
+  0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
+  26%{transform:translate3d(0,-2.6px,0) rotate(-.7deg)}
+  52%{transform:translate3d(0,-4.2px,0) rotate(.25deg)}
+  78%{transform:translate3d(0,-1.8px,0) rotate(.65deg)}
+}
+.hm-img{display:block;width:100%;height:auto;filter:drop-shadow(0 12px 15px rgba(10,16,32,.45));transition:opacity .16s linear}
+.hm-cheer{position:absolute;left:0;bottom:0;opacity:0}
+.hero-mascot.cheer .hm-scholar{opacity:0}
+.hero-mascot.cheer .hm-cheer{opacity:1}
+.hero-mascot.tap .hm-fig{animation:hmHop .68s cubic-bezier(.22,1.32,.42,1)}
+@keyframes hmHop{
+  0%{transform:translateY(0) scale(1,1) rotate(0)}
+  16%{transform:translateY(3px) scale(1.06,.93) rotate(0)}
+  42%{transform:translateY(-16px) scale(.95,1.06) rotate(-3deg)}
+  60%{transform:translateY(-9px) scale(.99,1.02) rotate(2deg)}
+  82%{transform:translateY(1px) scale(1.04,.96) rotate(0)}
+  100%{transform:translateY(0) scale(1,1) rotate(0)}
+}
+.hm-ring{
+  position:absolute;left:50%;bottom:14%;width:112px;height:112px;margin:0 0 -56px -56px;
+  border-radius:50%;border:2px solid rgba(255,233,182,.9);opacity:0;pointer-events:none;transform:scale(.4);
+}
+.hero-mascot.tap .hm-ring{animation:hmRing .66s ease-out}
+@keyframes hmRing{0%{opacity:.85;transform:scale(.35)}100%{opacity:0;transform:scale(1.3)}}
+.hm-spark{
+  position:absolute;width:8px;height:8px;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,#FFF9E4 0 20%,rgba(255,226,160,.9) 40%,rgba(255,206,120,0) 72%);
+  animation:hmTwinkle 4.6s ease-in-out infinite;
+}
+.hm-spark::before{content:"";position:absolute;left:50%;top:-3px;width:1.4px;height:calc(100% + 6px);transform:translateX(-50%);border-radius:2px;background:linear-gradient(180deg,rgba(255,231,176,0),#FFE7B0,rgba(255,231,176,0))}
+.hm-spark::after{content:"";position:absolute;top:50%;left:-3px;height:1.4px;width:calc(100% + 6px);transform:translateY(-50%);border-radius:2px;background:linear-gradient(90deg,rgba(255,231,176,0),#FFE7B0,rgba(255,231,176,0))}
+.hm-spark.s1{left:-9%;top:20%;animation-delay:.2s}
+.hm-spark.s2{right:-11%;top:46%;animation-delay:1.7s;width:6px;height:6px}
+.hm-spark.s3{left:-4%;top:62%;animation-delay:3s;width:5px;height:5px}
+@keyframes hmTwinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}34%{opacity:1;transform:scale(1) rotate(8deg)}58%{opacity:.3;transform:scale(.7) rotate(16deg)}}
+.hm-leaf{
+  position:absolute;width:10px;height:6px;border-radius:64% 6% 64% 6%;pointer-events:none;opacity:0;
+  background:linear-gradient(135deg,#CBD8AC,#7E9A6C);box-shadow:0 1px 2px rgba(20,34,22,.28);
+  animation:hmLeaf 9.5s linear infinite;
+}
+.hm-leaf.l1{left:-15%;bottom:22%}
+.hm-leaf.l2{right:-6%;top:32%;width:8px;height:5px;animation-delay:4.7s}
+@keyframes hmLeaf{
+  0%{opacity:0;transform:translate(6px,10px) rotate(-6deg)}
+  12%{opacity:.85}
+  55%{opacity:.6}
+  100%{opacity:0;transform:translate(-28px,-112px) rotate(200deg)}
+}
+.hm-bubble{
+  position:absolute;right:92%;bottom:16px;z-index:3;
+  display:block;width:max-content;max-width:min(172px,78vw);padding:8px 11px;border-radius:12px;
+  font-family:var(--serif);font-size:11.5px;line-height:1.4;font-weight:700;letter-spacing:-.01em;
+  color:#3B3020;text-align:left;white-space:normal;
+  background:linear-gradient(180deg,#FFFCF1,#F7EBD3);border:1px solid #E2CEA2;
+  box-shadow:0 10px 20px -12px rgba(8,14,28,.75), inset 0 1px 0 #fff;
+  transform-origin:100% 100%;animation:hmBubble .34s cubic-bezier(.2,1.4,.4,1) both;
+}
+.hm-bubble[hidden]{display:none}
+.hm-bubble::after{
+  content:"";position:absolute;right:-5px;bottom:13px;width:9px;height:9px;
+  background:#F9EFD9;border-right:1px solid #E2CEA2;border-bottom:1px solid #E2CEA2;transform:rotate(-45deg);
+}
+@keyframes hmBubble{0%{opacity:0;transform:translateY(7px) scale(.85)}100%{opacity:1;transform:none}}
 
 /* ── 등급 카드 ────────────────────────── */
 .rank-card{
@@ -227,10 +305,32 @@ main::-webkit-scrollbar{width:0}
 }
 
 /* ── 훈장 말풍선 ──────────────────────── */
-.coach{display:flex;align-items:flex-end;gap:9px;margin-top:6px;height:84px}
+.coach{position:relative;display:flex;align-items:flex-end;gap:9px;margin-top:6px;height:84px}
+.coach-mascot{
+  position:relative;flex:0 0 auto;display:block;padding:0;margin:0;border:0;background:none;
+  line-height:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:12px;
+}
+.coach-mascot:focus-visible{outline:2px solid var(--indigo-2);outline-offset:3px}
 .coach img{flex:0 0 auto;width:auto;height:76px;transform-origin:50% 92%;filter:drop-shadow(0 8px 10px rgba(30,42,74,.22));transition:filter .2s}
-.coach.happy img{animation:hop .55s cubic-bezier(.2,1.4,.4,1)}
-.coach.sad img{animation:shakeX .5s ease}
+.coach-mascot::after{
+  content:"";position:absolute;left:50%;bottom:8%;width:66px;height:66px;margin:0 0 -33px -33px;border-radius:50%;
+  opacity:0;pointer-events:none;transform:scale(.5);
+  background:radial-gradient(circle,rgba(255,224,152,.8),rgba(255,208,116,0) 70%);
+}
+.coach.happy .coach-mascot::after{animation:coachGlow .95s ease-out}
+@keyframes coachGlow{0%{opacity:0;transform:scale(.45)}30%{opacity:.95}100%{opacity:0;transform:scale(1.55)}}
+.coach.think img{animation:coachThink 3.8s ease-in-out infinite}
+@keyframes coachThink{
+  0%,100%{transform:rotate(0deg) translateY(0)}
+  28%{transform:rotate(-2.6deg) translateY(-1px)}
+  52%{transform:rotate(-1deg) translateY(0)}
+  74%{transform:rotate(1.8deg) translateY(-.5px)}
+}
+.coach.happy img{animation:hop .62s cubic-bezier(.2,1.4,.4,1)}
+.coach.sad img{animation:droop .78s ease}
+.coach.tap img{animation:coachTapHop .6s cubic-bezier(.2,1.4,.4,1)}
+.coach.tap .coach-bubble{animation:coachBubble .34s cubic-bezier(.2,1.4,.4,1)}
+@keyframes coachBubble{0%{transform:scale(.92);opacity:.5}100%{transform:scale(1);opacity:1}}
 .coach-bubble{
   flex:1;align-self:center;position:relative;padding:9px 12px;border-radius:14px 14px 14px 3px;
   font-size:12.5px;line-height:1.45;font-weight:600;color:#4A3D28;letter-spacing:-.01em;
@@ -241,8 +341,30 @@ main::-webkit-scrollbar{width:0}
   content:"";position:absolute;left:-5px;bottom:10px;width:9px;height:9px;transform:rotate(45deg);
   background:#FBF3E1;border-left:1px solid var(--line);border-bottom:1px solid var(--line);
 }
-@keyframes hop{0%{transform:translateY(0)}35%{transform:translateY(-11px) scale(1.04)}70%{transform:translateY(1px)}100%{transform:translateY(0)}}
-@keyframes shakeX{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-5px) rotate(-3deg)}45%{transform:translateX(4px) rotate(3deg)}70%{transform:translateX(-2px) rotate(-1deg)}}
+@keyframes hop{
+  0%{transform:translateY(0) scale(1,1)}
+  18%{transform:translateY(2px) scale(1.07,.93)}
+  44%{transform:translateY(-14px) scale(.96,1.05)}
+  70%{transform:translateY(1px) scale(1.04,.96)}
+  86%{transform:translateY(-3px) scale(1,1)}
+  100%{transform:translateY(0) scale(1,1)}
+}
+@keyframes droop{
+  0%{transform:translateY(0) rotate(0)}
+  20%{transform:translateY(3px) rotate(-4deg)}
+  38%{transform:translateY(4px) rotate(-6.5deg)}
+  54%{transform:translateX(-3px) translateY(4px) rotate(-4deg)}
+  70%{transform:translateX(3px) translateY(4px) rotate(-5.5deg)}
+  86%{transform:translateX(-1px) translateY(2px) rotate(-2deg)}
+  100%{transform:translateY(0) rotate(0)}
+}
+@keyframes coachTapHop{
+  0%{transform:translateY(0) scale(1,1)}
+  18%{transform:translateY(2px) scale(1.07,.93)}
+  46%{transform:translateY(-12px) scale(.97,1.04) rotate(-3deg)}
+  74%{transform:translateY(1px) scale(1.03,.97)}
+  100%{transform:translateY(0) scale(1,1)}
+}
 
 /* ── 문제 카드 ────────────────────────── */
 .qcard{
@@ -579,6 +701,14 @@ main::-webkit-scrollbar{width:0}
 @media (max-height:700px){
   .hero{height:190px}
   .hero-title{font-size:31px}
+  .hero-mascot{width:96px}
   .coach{height:64px}
   .coach img{width:44px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .hm-fig,.hm-aura,.hm-spark,.hm-leaf,.coach.think img{animation:none!important}
+  .hm-spark{opacity:.45}
+  .hm-leaf{display:none}
+  .hero-mascot.tap .hm-fig,.coach.happy img,.coach.sad img,.coach.tap img{animation-duration:.01ms!important}
 }

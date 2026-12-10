@@ -152,6 +152,11 @@
   }
   var Snd = {
     tap: function () { tone({ f: 880, to: 1240, d: 0.06, type: 'triangle', g: 0.035 }); },
+    hello: function () {
+      tone({ f: 392, to: 300, d: 0.07, type: 'triangle', g: 0.05 });
+      pluck(783.99, 0.05, 0.055);
+      pluck(1046.5, 0.13, 0.038);
+    },
     correct: function () {
       tone({ f: 150, to: 68, d: 0.2, type: 'sine', g: 0.14 });
       pluck(523.25, 0.015, 0.09);
@@ -226,6 +231,49 @@
     clearTimeout(toast._t);
     toast._t = setTimeout(function () { el.hidden = true; }, 1900);
   }
+
+  /* ── 마스코트 반응 ─────────────────────── */
+  var HELLO = ['오늘도 함께 걸어요!', '장원급제 가보자구!', '한 걸음씩 천천히!', '우리말이 참 곱구먼.', '숨 고르고, 한 걸음!'];
+  var CHEER = ['한 걸음씩 가면 되네.', '천천히 봐도 늦지 않네.', '우리말은 늘 곁에 있네.', '오늘도 반갑구먼.'];
+  var helloAt = -1;
+  function helloLine() {
+    var i = Math.floor(Math.random() * HELLO.length);
+    if (HELLO.length > 1 && i === helloAt) i = (i + 1) % HELLO.length;
+    helloAt = i;
+    return HELLO[i];
+  }
+  function heroHello() {
+    var btn = $('#heroMascot'), bub = $('#heroBubble');
+    if (!btn || !bub) return;
+    btn.classList.remove('tap', 'cheer');
+    void btn.offsetWidth;
+    btn.classList.add('tap', 'cheer');
+    clearTimeout(heroHello._pose); clearTimeout(heroHello._bub); clearTimeout(heroHello._tap);
+    heroHello._pose = setTimeout(function () { btn.classList.remove('cheer'); }, 1000);
+    heroHello._bub = setTimeout(function () { bub.hidden = true; }, 2800);
+    heroHello._tap = setTimeout(function () { btn.classList.remove('tap'); }, 740);
+    bub.textContent = helloLine();
+    bub.hidden = false;
+    bub.style.animation = 'none';
+    void bub.offsetWidth;
+    bub.style.animation = '';
+    Snd.hello();
+    buzz('light');
+  }
+  function coachHello() {
+    var box = $('.coach');
+    if (!box) return;
+    box.classList.remove('tap');
+    void box.offsetWidth;
+    box.classList.add('tap');
+    clearTimeout(coachHello._t);
+    coachHello._t = setTimeout(function () { box.classList.remove('tap'); }, 720);
+    $('#coachSay').textContent = pick(CHEER);
+    Snd.hello();
+    buzz('light');
+  }
+  $('#heroMascot').addEventListener('click', heroHello);
+  $('#coachMascot').addEventListener('click', coachHello);
 
   /* ── 공통 렌더 ────────────────────────── */
   function fillBlank(el, text, answer) {
@@ -357,13 +405,14 @@
   function coachSay(text, mood) {
     var box = $('.coach');
     $('#coachSay').textContent = text;
-    $('#coachImg').src = mood === 'happy' ? 'assets/mascot-cheer.webp?v=15' : 'assets/mascot-scholar.webp?v=15';
+    $('#coachImg').src = mood === 'happy' ? 'assets/mascot-cheer.webp?v=21' : 'assets/mascot-scholar.webp?v=21';
     box.classList.remove('happy', 'sad');
     if (mood) { void box.offsetWidth; box.classList.add(mood); }
   }
 
   function renderPlay() {
     var cur = P.qs[P.i];
+    $('.coach').classList.toggle('think', !P.locked);
     $('#progFill').style.width = Math.round(((P.i + 1) / P.qs.length) * 100) + '%';
     $('#progText').textContent = P.mode === 'practice'
       ? '연습 ' + (P.i + 1) + ' / ' + P.qs.length

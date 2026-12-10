@@ -12,8 +12,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon.svg">
-<link rel="preload" as="image" href="assets/hero-study.webp?v=20">
-<link rel="stylesheet" href="assets/app.css?v=20">
+<link rel="preload" as="image" href="assets/hero-study.webp?v=21">
+<link rel="preload" as="image" href="assets/mascot-scholar.webp?v=21">
+<link rel="stylesheet" href="assets/app.css?v=21">
 </head>
 <body>
 <div class="app" id="app">
@@ -39,7 +40,7 @@
     <section class="view" id="view-home">
       <div class="hero">
         <div class="hero-clip">
-          <img class="hero-img" src="assets/hero-study.webp?v=20" alt="" aria-hidden="true">
+          <img class="hero-img" src="assets/hero-study.webp?v=21" alt="" aria-hidden="true">
           <div class="hero-shade"></div>
         </div>
         <div class="hero-in">
@@ -47,7 +48,20 @@
           <h1 class="hero-title">우리말<br>나드리</h1>
           <p class="hero-sub">오늘도 세 걸음, 우리말 곁으로</p>
         </div>
-        <img class="hero-mascot" src="assets/mascot-scholar.webp?v=20" alt="먹돌 훈장" width="120" height="230">
+        <button class="hero-mascot" id="heroMascot" type="button" aria-label="먹돌 훈장에게 인사하기">
+          <span class="hm-aura" aria-hidden="true"></span>
+          <span class="hm-fig" aria-hidden="true">
+            <img class="hm-img hm-scholar" src="assets/mascot-scholar.webp?v=21" alt="" width="120" height="230">
+            <img class="hm-img hm-cheer" src="assets/mascot-cheer.webp?v=21" alt="" width="120" height="230">
+          </span>
+          <span class="hm-ring" aria-hidden="true"></span>
+          <span class="hm-spark s1" aria-hidden="true"></span>
+          <span class="hm-spark s2" aria-hidden="true"></span>
+          <span class="hm-spark s3" aria-hidden="true"></span>
+          <span class="hm-leaf l1" aria-hidden="true"></span>
+          <span class="hm-leaf l2" aria-hidden="true"></span>
+          <span class="hm-bubble" id="heroBubble" aria-live="polite" hidden></span>
+        </button>
       </div>
 
       <div class="rank-card">
@@ -94,7 +108,9 @@
       </div>
 
       <div class="coach">
-        <img id="coachImg" src="assets/mascot-scholar.webp?v=20" alt="먹돌 훈장" width="56" height="108">
+        <button class="coach-mascot" id="coachMascot" type="button" aria-label="먹돌 훈장에게 인사하기">
+          <img id="coachImg" src="assets/mascot-scholar.webp?v=21" alt="" width="56" height="108">
+        </button>
         <p class="coach-bubble" id="coachSay">첫 걸음, 가볍게 떼 보게.</p>
       </div>
 
@@ -128,7 +144,7 @@
       <p class="play-hint" id="playHint"><i aria-hidden="true"></i><span>정답을 고르면 해설이 열려요</span><i aria-hidden="true"></i></p>
 
       <div class="psumm" id="pSumm" hidden>
-        <img src="assets/mascot-cheer.webp?v=20" alt="" class="psumm-mascot">
+        <img src="assets/mascot-cheer.webp?v=21" alt="" class="psumm-mascot">
         <p class="psumm-cap">연습 나드리</p>
         <p class="psumm-score"><b id="pSummScore">3</b><span>/3</span></p>
         <p class="psumm-msg" id="pSummMsg">세 걸음 모두 짚었네!</p>
@@ -142,7 +158,7 @@
       <div class="cert" id="cert">
         <div class="cert-inner">
           <p class="cert-kicker" id="certDate">오늘의 나드리</p>
-          <div class="cert-emblem"><img src="assets/award-scroll.webp?v=20" alt="" width="104" height="104"></div>
+          <div class="cert-emblem"><img src="assets/award-scroll.webp?v=21" alt="" width="104" height="104"></div>
           <h2 class="cert-title" id="certTitle">장원급제</h2>
           <p class="cert-caption" id="certCaption">세 걸음 중 세 걸음</p>
           <p class="cert-score"><b id="certScore">3</b><span>/3</span></p>
@@ -227,8 +243,8 @@
 
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="assets/questions.js?v=20"></script>
-<script src="toss-adapter.js?v=20"></script>
-<script src="assets/app.js?v=20"></script>
+<script src="assets/questions.js?v=21"></script>
+<script src="toss-adapter.js?v=21"></script>
+<script src="assets/app.js?v=21"></script>
 </body>
 </html>
