@@ -1782,6 +1782,7 @@ var GL3D = (function(){
   var WBX = new Float32Array(10), WBY = new Float32Array(10), WBZ = new Float32Array(10),
       WBH = new Float32Array(10), WBC = new Float32Array(10), WBI = new Float32Array(10);
   var nWB = 0;
+  var band = {px: 0, hpx: 0, y: 0, h: 0};
   var mvp = new Float32Array(16);
   var matC = '', colCache = {};
 
@@ -1973,13 +1974,13 @@ var GL3D = (function(){
     for(var i = pokes.length - 1; i >= 0 && kN < 8; i--){
       var pk = pokes[i];
       var age = now - pk.t0;
-      if(age > 3000) continue;
-      var fall = 1 - age / 3000;
+      if(age > 3200) continue;
+      var fall = 1 - age / 3200;
       var px2 = pk.x, py2 = -pk.y;
       var l3 = Math.sqrt(px2 * px2 + py2 * py2);
       if(l3 > 0.975){ px2 *= 0.975 / l3; py2 *= 0.975 / l3; l3 = 0.975; }
       var pz2 = Math.sqrt(Math.max(0, 1 - l3 * l3));
-      setK(px2, py2, pz2, 0.36 * fall * fall, 0.60);
+      setK(px2, py2, pz2, 0.40 * fall, 0.72);
     }
 
     /* 왁뿌볼 방울 혹 */
@@ -2212,6 +2213,16 @@ var GL3D = (function(){
       var cw = Math.max(2, Math.round(Wc * dpr)), ch = Math.max(2, Math.round(Hc * dpr));
       if(cvs.width !== cw || cvs.height !== ch){ cvs.width = cw; cvs.height = ch; }
 
+      /* 본체가 그려지는 띠만 렌더 (위·아래 빈 영역은 그리지 않고 복사도 하지 않는다) */
+      var bandH = Math.min(Hc, Rr * 5.4);
+      var y0 = cyv - bandH / 2;
+      if(y0 < 0) y0 = 0;
+      if(y0 + bandH > Hc) y0 = Hc - bandH;
+      if(y0 < 0){ y0 = 0; bandH = Hc; }
+      var py0 = Math.round(y0 * dpr), ph = Math.min(ch, Math.round(bandH * dpr));
+      var glY = ch - py0 - ph;
+      if(glY < 0){ glY = 0; ph = ch - py0; }
+
       update(Rr, now, sq);
       normals();
 
@@ -2225,14 +2236,16 @@ var GL3D = (function(){
       gl.vertexAttribPointer(loc.aNrm, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx);
 
-      gl.viewport(0, 0, cw, ch);
+      gl.viewport(0, glY, cw, ph);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, glY, cw, ph);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(prog);
 
       var ce = Math.cos(ELEV), se = Math.sin(ELEV), D = DIST;
       var f = Rr * Math.sqrt(D * D - 1);
       var A = 2 * f / Wc, B = 2 * cxv / Wc - 1;
-      var Ay = 2 * f / Hc, By = 1 - 2 * cyv / Hc;
+      var Ay = 2 * f / bandH, By = 1 - 2 * (cyv - y0) / bandH;
       var near = (D - 2.6) * Rr, far = (D + 2.6) * Rr;
       var A2 = (far + near) / (far - near), B2 = -2 * far * near / (far - near);
 
@@ -2263,6 +2276,8 @@ var GL3D = (function(){
       gl.uniform3f(U.uC3, cs[9], cs[10], cs[11]);
 
       gl.drawElements(gl.TRIANGLES, NIDX, gl.UNSIGNED_SHORT, 0);
+      gl.disable(gl.SCISSOR_TEST);
+      band.px = py0; band.hpx = ph; band.y = y0; band.h = bandH;
       return true;
     }catch(e){
       err = String((e && e.message) || e);
@@ -2276,6 +2291,7 @@ var GL3D = (function(){
     get ok(){ return ok; },
     get err(){ return err; },
     get canvas(){ return cvs; },
+    get band(){ return band; },
     draw: draw
   };
 })();
@@ -2327,8 +2343,13 @@ function drawBody(t, now){
   drawGroundShadow(sc, M);
 
   /* ── 본체: 실시간 WebGL 3D ── */
+  var tGL0 = performance.now();
   var drew = GL3D.draw(R * sc, t, now, squash, cx, cy, W, H, DPR);
-  if(drew) ctx.drawImage(GL3D.canvas, 0, 0, W, H);
+  if(drew){
+    var bd = GL3D.band;
+    ctx.drawImage(GL3D.canvas, 0, bd.px, GL3D.canvas.width, bd.hpx, 0, bd.y, W, bd.h);
+  }
+  glMs = glMs * .8 + (performance.now() - tGL0) * .2;
 
   if(drew){
     /* 속 재료 · 표면 요소는 실루엣 안쪽에만 */
@@ -3256,6 +3277,7 @@ function paintGauge(){
    ═══════════════════════════════════════════ */
 var firstTouch = false;
 var hintTimer = null;
+var glMs = 0;
 
 function appPoint(e){
   var r = app.getBoundingClientRect();
@@ -4151,6 +4173,7 @@ window.__mg = {
   get gl(){ return GL3D.ok; },
   get glErr(){ return GL3D.err; },
   get glCanvas(){ return GL3D.canvas; },
+  get glMs(){ return glMs; },
   get waksAlive(){ return wakAlive(); },
   wakAdd: wakAdd,
   wakPopped: function(){ return waks.filter(function(w){ return w.pop > 0; }).length; },
