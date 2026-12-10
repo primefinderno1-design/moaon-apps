@@ -8,8 +8,10 @@
 <meta name="description" content="손끝으로 누르고, 콕콕 찌르고, 토핑을 얹고, 펄을 섞는 촉감 ASMR. 말랑이 도감 12종 수집.">
 <title>말랑이 공방</title>
 <!--
-  말랑이 공방 v2 — 토스 미니앱 / 웹 공용 페이지 (단일 파일)
+  말랑이 공방 v3 — 토스 미니앱 / 웹 공용 페이지 (단일 파일)
   · 2D 소프트바디(표면 변위장) + WebAudio 합성 ASMR + 공방 책상 배경(내장 이미지)
+  · 3D 입체감: 구면 셰이딩 스프라이트(서브서피스 확산 + 프레넬 림 + 창문 반사 + 바닥 바운스)
+              + 이중 접촉 그림자·컬러 투과 그림자 + 구면 투영(기포·토핑·펄)
   · 놀이 도구 4종: 쭈욱 만지기 / 콕콕 찌르기 / 토핑 뿌리기 / 오로라 펄 섞기
   · 피버 타임: 기분 게이지 100% → 무지개 오로라 + 하트·별 폭죽 + 횟수 2배
   · 저장: mg_total, mg_mat, mg_sound, mg_tool, mg_c_<id>, mg_top_<id>, mg_pearl_<id>, mg_fever
@@ -999,45 +1001,12 @@ function hexA(h, a){
 }
 function buildGrads(){
   var M = cur;
-  var g = ctx.createRadialGradient(cx - R * .30, cy - R * .34, R * .02, cx + R * .05, cy + R * .12, R * 1.22);
-  g.addColorStop(0, M.c[0]);
-  g.addColorStop(.15, M.c[1]);
-  g.addColorStop(.52, M.c[2]);
-  g.addColorStop(.86, M.c[2]);
-  g.addColorStop(1, M.c[3]);
-
-  var edge = ctx.createRadialGradient(cx, cy, R * .52, cx, cy, R * 1.0);
-  edge.addColorStop(0, 'rgba(0,0,0,0)');
-  edge.addColorStop(.70, hexA(M.c[3], .06));
-  edge.addColorStop(1, hexA(M.c[3], .34));
-
-  var bo = ctx.createRadialGradient(cx + R * .04, cy + R * .64, R * .02, cx + R * .04, cy + R * .64, R * .82);
-  bo.addColorStop(0, 'rgba(255,255,255,' + (.55 * M.gloss + .1) + ')');
-  bo.addColorStop(.55, 'rgba(255,255,255,.10)');
-  bo.addColorStop(1, 'rgba(255,255,255,0)');
-
-  var sh = ctx.createRadialGradient(cx, cy + R * .95, R * .05, cx, cy + R * .95, R * 1.45);
-  sh.addColorStop(0, 'rgba(48,26,10,.42)');
-  sh.addColorStop(.42, 'rgba(48,26,10,.17)');
-  sh.addColorStop(1, 'rgba(48,26,10,0)');
-
-  var rim = ctx.createLinearGradient(cx - R * .9, cy - R * .9, cx + R * .9, cy + R * .9);
-  rim.addColorStop(0, 'rgba(255,255,255,' + (.85 * M.gloss) + ')');
-  rim.addColorStop(.4, 'rgba(255,255,255,.12)');
-  rim.addColorStop(.72, hexA(M.c[3], .18));
-  rim.addColorStop(1, 'rgba(255,255,255,' + (.5 * M.gloss) + ')');
-
-  var under = ctx.createLinearGradient(cx, cy + R * .10, cx, cy + R * 1.05);
-  under.addColorStop(0, hexA(M.c[3], 0));
-  under.addColorStop(.65, hexA(M.c[3], .10));
-  under.addColorStop(1, hexA(M.c[3], .38));
-
+  /* 말랑이 주변에 번지는 재료빛 */
   var glow = ctx.createRadialGradient(cx, cy + R * .1, R * .35, cx, cy + R * .1, R * 2.1);
   glow.addColorStop(0, hexA(M.c[1], .58));
   glow.addColorStop(.55, hexA(M.c[1], .17));
   glow.addColorStop(1, hexA(M.c[1], 0));
-
-  GRADS = {body: g, edge: edge, bottom: bo, shadow: sh, rim: rim, under: under, glow: glow};
+  GRADS = { glow: glow };
 }
 
 function buildPath(c){
@@ -1679,7 +1648,15 @@ function drawBody(t, now){
   ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
 
   var sp = sphereSprite(M);
-  var brx = R * (1 + .085 * squash), bry = R * SQY * (1 - .115 * squash);
+  /* 실제 외곽 크기에 맞춰 그려서, 눌려 늘어나도 테두리 음영이 실루엣에 붙게 */
+  var extX = R * .5, extY = R * .5;
+  for(var pi = 0; pi < N; pi++){
+    var ddx = PTS[pi].x - cx, ddy = PTS[pi].y - cy;
+    if(ddx < 0) ddx = -ddx; if(ddy < 0) ddy = -ddy;
+    if(ddx > extX) extX = ddx;
+    if(ddy > extY) extY = ddy;
+  }
+  var brx = extX, bry = extY;
   ctx.drawImage(sp, cx - brx, cy - bry, brx * 2, bry * 2);
 
   /* 2) 속 재료 */
