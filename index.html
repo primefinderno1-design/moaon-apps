@@ -4,13 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>모아온 미니앱</title>
-<meta name="description" content="설치 없이 브라우저에서 바로 플레이하는 미니앱 모음">
+<meta name="description" content="토스 앱에서 바로 실행하는 미니앱 모음">
 <meta name="theme-color" content="#0B1120">
 <meta property="og:title" content="모아온 미니앱">
-<meta property="og:description" content="설치 없이 브라우저에서 바로 플레이하는 미니앱 모음">
+<meta property="og:description" content="토스 앱에서 바로 실행하는 미니앱 모음">
 <meta property="og:type" content="website">
 <link rel="icon" href="icons/giveaway.webp" type="image/webp">
 <link rel="apple-touch-icon" href="icons/giveaway.webp">
+<script>
+  /* 테스트 모드: 주소 뒤에 ?test=1 을 붙이면 모든 앱의 '웹 테스트' 버튼이 보입니다. */
+  (function () {
+    try {
+      if (/(^|[?&])test=1(&|=|$)/.test(location.search)) {
+        document.documentElement.className += ' test-mode';
+      }
+    } catch (e) {}
+  })();
+</script>
 <style>
   :root{
     --bg:#0B1120;
@@ -57,6 +67,17 @@
     -webkit-background-clip:text;background-clip:text;color:transparent;
   }
   .tagline{margin:0;font-size:13.5px;line-height:1.55;color:var(--sub)}
+
+  /* test mode notice */
+  .testbar{
+    display:none;
+    margin-top:14px;
+    padding:9px 12px;border-radius:12px;
+    background:rgba(242,185,92,.12);
+    border:1px solid rgba(242,185,92,.32);
+    color:#F4CB85;font-size:11.5px;font-weight:650;line-height:1.45;
+  }
+  html.test-mode .testbar{display:block}
 
   /* section */
   .sec{margin-top:24px}
@@ -134,8 +155,8 @@
   .btn{
     flex:1 1 0;min-width:0;
     display:flex;align-items:center;justify-content:center;gap:5px;
-    height:39px;border-radius:12px;
-    font-size:12.5px;font-weight:750;letter-spacing:-.01em;
+    height:41px;border-radius:12px;
+    font-size:13px;font-weight:750;letter-spacing:-.01em;
     text-decoration:none;white-space:nowrap;
     transition:transform .12s ease,filter .18s ease;
   }
@@ -147,11 +168,16 @@
   }
   @media (hover:hover){ .btn.primary:hover{filter:brightness(1.06)} }
   .btn.ghost{
+    flex:0 0 40%;
     background:rgba(255,255,255,.055);
     border:1px solid rgba(255,255,255,.13);
     color:#DCE5F7;
   }
   @media (hover:hover){ .btn.ghost:hover{background:rgba(127,168,255,.14);border-color:rgba(127,168,255,.4)} }
+
+  /* test mode: show web-test buttons */
+  .btn.test-only{display:none}
+  html.test-mode .btn.test-only{display:flex}
 
   /* footer links */
   .mini{
@@ -185,25 +211,13 @@
   <header>
     <div class="brand"><span class="dot"></span>MOAON</div>
     <h1><span>모아온 미니앱</span></h1>
-    <p class="tagline">설치 없이 브라우저에서 바로 플레이</p>
+    <p class="tagline">토스 앱에서 바로 실행 · 일부 웹 전용 게임</p>
+    <div class="testbar">🔧 테스트 모드 — 각 앱의 웹 버전 버튼도 함께 보입니다</div>
   </header>
 
   <section class="sec">
-    <h2 class="sec-title">웹에서 바로 하기</h2>
+    <h2 class="sec-title">토스에서 바로 실행</h2>
     <div class="stack">
-
-      <div class="play">
-        <div class="top">
-          <img class="ico" src="icons/card-chess.webp" width="56" height="56" alt="전술 카드 체스 아이콘">
-          <div class="body">
-            <div class="name">전술 카드 체스 <span class="badge">NEW</span></div>
-            <div class="desc">매 턴 스킬 카드 3장으로 뒤집는 8×8 정통 체스 16 vs 16</div>
-          </div>
-        </div>
-        <div class="acts">
-          <a class="btn primary" href="./play/card-chess/">🌐 웹에서 바로 하기</a>
-        </div>
-      </div>
 
       <div class="play">
         <div class="top">
@@ -214,8 +228,8 @@
           </div>
         </div>
         <div class="acts">
-          <a class="btn primary" href="./play/giveaway-finder/">🌐 웹에서 바로 하기</a>
-          <a class="btn ghost" href="https://minion.toss.im/BZk2Lyt7" target="_blank" rel="noopener noreferrer">토스에서 열기</a>
+          <a class="btn primary" href="https://minion.toss.im/BZk2Lyt7" target="_blank" rel="noopener noreferrer">토스에서 열기</a>
+          <a class="btn ghost test-only" href="./play/giveaway-finder/">웹 테스트</a>
         </div>
       </div>
 
@@ -228,8 +242,8 @@
           </div>
         </div>
         <div class="acts">
-          <a class="btn primary" href="./play/spot-diff/">🌐 웹에서 바로 하기</a>
-          <a class="btn ghost" href="https://tossminiapp.com/s/Plg9fT4q" target="_blank" rel="noopener noreferrer">토스에서 열기</a>
+          <a class="btn primary" href="https://tossminiapp.com/s/Plg9fT4q" target="_blank" rel="noopener noreferrer">토스에서 열기</a>
+          <a class="btn ghost test-only" href="./play/spot-diff/">웹 테스트</a>
         </div>
       </div>
 
@@ -242,8 +256,8 @@
           </div>
         </div>
         <div class="acts">
-          <a class="btn primary" href="./play/magic-eye/">🌐 웹에서 바로 하기</a>
-          <a class="btn ghost" href="https://tossminiapp.com/s/DNlf5z4b" target="_blank" rel="noopener noreferrer">토스에서 열기</a>
+          <a class="btn primary" href="https://tossminiapp.com/s/DNlf5z4b" target="_blank" rel="noopener noreferrer">토스에서 열기</a>
+          <a class="btn ghost test-only" href="./play/magic-eye/">웹 테스트</a>
         </div>
       </div>
 
@@ -256,8 +270,28 @@
           </div>
         </div>
         <div class="acts">
-          <a class="btn primary" href="./play/fortune-lotto/">🌐 웹에서 바로 하기</a>
-          <a class="btn ghost" href="https://tossminiapp.com/s/xbk44s4y" target="_blank" rel="noopener noreferrer">토스에서 열기</a>
+          <a class="btn primary" href="https://tossminiapp.com/s/xbk44s4y" target="_blank" rel="noopener noreferrer">토스에서 열기</a>
+          <a class="btn ghost test-only" href="./play/fortune-lotto/">웹 테스트</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2 class="sec-title">웹 전용 게임</h2>
+    <div class="stack">
+
+      <div class="play">
+        <div class="top">
+          <img class="ico" src="icons/card-chess.webp" width="56" height="56" alt="전술 카드 체스 아이콘">
+          <div class="body">
+            <div class="name">전술 카드 체스 <span class="badge">NEW</span></div>
+            <div class="desc">매 턴 스킬 카드 3장으로 뒤집는 8×8 정통 체스 16 vs 16</div>
+          </div>
+        </div>
+        <div class="acts">
+          <a class="btn primary" href="./play/card-chess/">🌐 웹에서 바로 하기</a>
         </div>
       </div>
 
@@ -291,7 +325,7 @@
   </section>
 
   <section class="sec">
-    <h2 class="sec-title">토스에서 열기</h2>
+    <h2 class="sec-title">토스에서 더 보기</h2>
     <div class="stack">
 
       <a class="card" href="https://tossminiapp.com/d/duredeal" target="_blank" rel="noopener noreferrer">
