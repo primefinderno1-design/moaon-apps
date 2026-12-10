@@ -785,7 +785,7 @@
     });
     var tabsHidden = (name === 'play' || name === 'result');
     $('#tabs').hidden = tabsHidden;
-    if (name === 'home') { tab = 'home'; renderHome(); heroPlay(); } else heroPause();
+    if (name === 'home') { tab = 'home'; renderHome(); }
     $('#main').scrollTop = 0;
   }
 
