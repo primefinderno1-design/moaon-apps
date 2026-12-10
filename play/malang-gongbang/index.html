@@ -1611,7 +1611,7 @@ function drawSurfaceLight(M, t){
    ═══════════════════════════════════════════ */
 var waks = [];        /* {x,y,s,bx,by,bz,ca,inv,h,ph,pop} */
 var wakRip = [];      /* 표면 파동 {x,y,z,t0,amp} */
-var wakCombo = 0, wakComboT = 0, wakNextSpawn = 0;
+var wakCombo = 0, wakComboT = 0, wakNextSpawn = 0, wakPops = 0;
 var bounceAmp = 0, bouncePh = 0;
 
 function wakAlive(){
@@ -1658,6 +1658,7 @@ function wakPop(i, chain){
   if(!wa || wa.pop > 0) return false;
   var now = performance.now();
   wa.pop = now;
+  wakPops++;
 
   if(now - wakComboT < 900) wakCombo = Math.min(8, wakCombo + 1);
   else wakCombo = 0;
@@ -4182,6 +4183,7 @@ window.__mg = {
   get glCanvas(){ return GL3D.canvas; },
   get glMs(){ return glMs; },
   get waksAlive(){ return wakAlive(); },
+  get wakPops(){ return wakPops; },
   wakAdd: wakAdd,
   wakPopped: function(){ return waks.filter(function(w){ return w.pop > 0; }).length; },
   get unlocked(){ return unlockedCount(); },
