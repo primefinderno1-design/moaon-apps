@@ -116,12 +116,12 @@ main::-webkit-scrollbar{width:0}
 .hero-eyebrow{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#F2DCA6;text-shadow:0 1px 8px rgba(0,0,0,.55)}
 .hero-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:#E8CC85;box-shadow:0 0 0 3px rgba(232,204,133,.22)}
 .hero-title{
-  font-family:var(--serif);font-size:32px;line-height:1.04;font-weight:700;letter-spacing:.01em;
-  color:#FFF8E7;margin-top:8px;text-shadow:0 3px 18px rgba(0,0,0,.5), 0 1px 0 rgba(0,0,0,.2);
+  font-family:var(--serif);font-size:32px;line-height:1.12;font-weight:700;letter-spacing:.01em;
+  color:#FFF8E7;margin-top:7px;text-shadow:0 3px 18px rgba(0,0,0,.5), 0 1px 0 rgba(0,0,0,.2);
 }
 .hero-sub{font-size:12px;font-weight:600;color:rgba(255,246,226,.82);margin-top:7px;letter-spacing:.01em;text-shadow:0 1px 10px rgba(0,0,0,.5)}
 .hero-mascot{
-  position:absolute;right:4px;bottom:0;z-index:2;width:104px;height:auto;
+  position:absolute;right:2px;bottom:0;z-index:2;width:98px;height:auto;
   filter:drop-shadow(0 14px 16px rgba(12,18,34,.5));
   animation:heroFloat 5.6s ease-in-out infinite;
 }
@@ -362,10 +362,23 @@ main::-webkit-scrollbar{width:0}
 /* 연습 결과 */
 .play-hint{
   display:flex;align-items:center;justify-content:center;gap:9px;
-  margin-top:auto;padding:20px 0 2px;font-size:10.5px;font-weight:700;color:var(--mute-2);letter-spacing:.01em;
+  margin-top:8px;padding:0;font-size:10.5px;font-weight:700;color:#8B7A5C;letter-spacing:.01em;
 }
 .play-hint i{width:26px;height:1px;background:linear-gradient(90deg,rgba(199,154,62,0),#C9A75E);display:block}
 .play-hint i:last-child{background:linear-gradient(90deg,#C9A75E,rgba(199,154,62,0))}
+
+.step-marks{margin-top:auto;display:flex;justify-content:center;gap:19px;padding:22px 0 6px}
+.step-marks i{
+  position:relative;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  font-style:normal;font-size:11.5px;font-weight:800;color:#8B7A5C;
+  background:linear-gradient(180deg,#FFFDF7,#F0E4CB);box-shadow:inset 0 1px 0 #fff, 0 0 0 1px #E3D1AD;
+  transition:background .3s, color .3s, box-shadow .3s;
+}
+.step-marks i::after{content:"";position:absolute;right:-19px;top:50%;width:19px;height:1px;background:#DECBA4}
+.step-marks i:last-child::after{display:none}
+.step-marks i.on{color:#FFF6DE;background:linear-gradient(180deg,#3E527C,#22304F);box-shadow:0 5px 10px -6px rgba(34,48,79,.9)}
+.step-marks i.done{color:#fff;background:linear-gradient(180deg,#5E9C7A,#35705A);box-shadow:0 5px 10px -6px rgba(47,122,90,.9)}
+.step-marks i.miss{color:#fff;background:linear-gradient(180deg,#C0705F,#A24A3B);box-shadow:0 5px 10px -6px rgba(162,74,59,.9)}
 
 .psumm{
   margin-top:8px;padding:20px 18px 18px;border-radius:24px;text-align:center;

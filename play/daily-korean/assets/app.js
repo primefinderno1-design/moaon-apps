@@ -326,7 +326,8 @@
     $('#dailyChip').textContent = done ? '완료' : '3문제';
     $('#dailyChip').classList.toggle('done', done);
     $('#btnStartTxt').textContent = done ? '오늘의 결과 보기' : '오늘의 나드리 시작하기';
-    $('#homeHint').textContent = done ? '새 나드리는 매일 0시에 열려요' : '한 문제 10초, 세 걸음이면 1분이면 돼요';
+    $('#homeHint').hidden = !done;
+    $('#homeHint').textContent = '새 나드리는 매일 0시에 열려요';
   }
 
   /* ── 플레이 ───────────────────────────── */
@@ -377,6 +378,15 @@
 
     var next = $('#btnNext');
     var hint = $('#playHint');
+    var marks = $('#stepMarks');
+    marks.textContent = '';
+    for (var k = 0; k < P.qs.length; k++) {
+      var it = document.createElement('i');
+      if (P.okArr[k] === true) { it.className = 'done'; it.textContent = '✓'; }
+      else if (P.okArr[k] === false) { it.className = 'miss'; it.textContent = '✕'; }
+      else { if (k === P.i) it.className = 'on'; it.textContent = String(k + 1); }
+      marks.appendChild(it);
+    }
     if (P.locked) {
       $('#qExplain').hidden = false;
       $('#qWhy').textContent = cur.why;
@@ -396,6 +406,7 @@
     }
     $('#pSumm').hidden = true;
     $('#playHint').hidden = false;
+    $('#stepMarks').hidden = false;
     $('#qcard').hidden = false;
   }
 
@@ -480,6 +491,7 @@
     $('#qExplain').hidden = true;
     $('#btnNext').hidden = true;
     $('#playHint').hidden = true;
+    $('#stepMarks').hidden = true;
     $('#pSumm').hidden = false;
     $('#pSummScore').textContent = got;
     $('#pSummMsg').textContent = ['한 걸음씩 다시 가 보게.', '거의 다 왔네.', '좋아, 하나만 더!', '세 걸음 모두 짚었네!'][got] || '';
