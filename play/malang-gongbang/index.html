@@ -1843,6 +1843,8 @@ var GL3D = (function(){
     '  float bn = clamp(-N.y * 0.55 + N.z * 0.45, 0.0, 1.0);',
     '  col = mix(col, vec3(1.0, 0.955, 0.90), pow(bn, 2.2) * (0.06 + 0.10 * uGloss));',
     '  float F = 0.035 + 0.965 * pow(1.0 - nv, 4.3);',
+    '  float bot = 1.0 - smoothstep(-0.85, -0.10, N.y);',
+    '  F *= 1.0 - bot * 0.74;',
     '  float upn = clamp(N.y * 0.55 + 0.45, 0.0, 1.0);',
     '  vec3 env = mix(vec3(1.0, 0.945, 0.90), vec3(0.94, 0.975, 1.0), upn);',
     '  col = mix(col, env, F * 0.82);',
@@ -1864,7 +1866,7 @@ var GL3D = (function(){
     '  float cs = (1.0 - smoothstep(-0.34, 0.06, ndl)) * smoothstep(0.50, 0.92, 1.0 - nv);',
     '  col *= 1.0 - cs * 0.26;',
     '  vec3 H2 = normalize(uL + V);',
-    '  col += vec3(1.0) * pow(max(dot(N, H2), 0.0), 12.0) * 0.06 * uGloss;',
+    '  col += vec3(1.0) * pow(max(dot(N, H2), 0.0), 12.0) * 0.03 * uGloss;',
     '  float yN = vP.y / uR;',
     '  float occ = (1.0 - smoothstep(-0.80, -0.18, yN)) * 0.30;',
     '  occ += pow(clamp(-N.y, 0.0, 1.0), 1.4) * 0.36;',
@@ -1949,7 +1951,7 @@ var GL3D = (function(){
     var M = cur;
     var SXv = 1 + .085 * sq;
     var SYv = SQY * (1 - .115 * sq);
-    var FY = -0.82 * (SYv / 0.90);
+    var FY = -0.86 * (SYv / 0.90);
     var press = (M.phys && M.phys.press) || 1;
     var bw = bounceAmp * Math.sin(bouncePh);
     var wob = 1 + 0.004 * Math.sin(now * 0.0013);
@@ -2053,16 +2055,16 @@ var GL3D = (function(){
       }
 
       /* 접지 스쿼시 — 테이블에 닿은 아랫부분이 부드럽게 눌려 퍼진다 */
-      if(y < FY + 0.22){
-        var vq = (y - FY) / 0.055;
+      if(y < FY + 0.16){
+        var vq = (y - FY) / 0.04;
         var sp2;
         if(vq > 14) sp2 = vq;
         else if(vq < -14) sp2 = Math.exp(vq);
         else sp2 = Math.log(1 + Math.exp(vq));
-        var ny2 = FY + sp2 * 0.055;
+        var ny2 = FY + sp2 * 0.04;
         var pen2 = FY - ny2;
         if(pen2 > 0){
-          var gr = 1 + pen2 * 1.55;
+          var gr = 1 + pen2 * 1.0;
           x *= gr; z *= gr;
         }
         y = ny2;
