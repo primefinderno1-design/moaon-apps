@@ -16,6 +16,7 @@
   var w = +(p.get('w') || 360), h = +(p.get('h') || 780);
   var f = document.getElementById('f');
   f.width = w; f.height = h;
+  f.src = './?qa=' + Date.now();
   f.addEventListener('load', function () {
     try {
       var d = f.contentDocument;
