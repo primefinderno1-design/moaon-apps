@@ -124,7 +124,7 @@ main::-webkit-scrollbar{width:0}
 .hero-sub{font-size:12px;font-weight:600;color:rgba(255,246,226,.82);margin-top:7px;letter-spacing:.01em;text-shadow:0 1px 10px rgba(0,0,0,.5)}
 /* 히어로 마스코트 · 살아있는 숨결 */
 .hero-mascot{
-  position:absolute;right:0;bottom:0;z-index:2;width:104px;
+  position:absolute;right:1px;bottom:1px;z-index:2;width:100px;
   display:block;padding:0;margin:0;border:0;background:none;border-radius:22px;
   cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   font:inherit;color:inherit;text-align:left;line-height:0;
@@ -192,10 +192,10 @@ main::-webkit-scrollbar{width:0}
   100%{opacity:0;transform:translate(-28px,-112px) rotate(200deg)}
 }
 .hm-bubble{
-  position:absolute;right:92%;bottom:16px;z-index:3;
-  display:block;width:max-content;max-width:min(172px,78vw);padding:8px 11px;border-radius:12px;
-  font-family:var(--serif);font-size:11.5px;line-height:1.4;font-weight:700;letter-spacing:-.01em;
-  color:#3B3020;text-align:left;white-space:normal;
+  position:absolute;right:94px;bottom:16px;z-index:3;
+  display:block;width:152px;padding:8px 11px;border-radius:12px;pointer-events:none;
+  font-family:var(--serif);font-size:11.5px;line-height:1.45;font-weight:700;letter-spacing:-.01em;
+  color:#3B3020;text-align:left;word-break:keep-all;
   background:linear-gradient(180deg,#FFFCF1,#F7EBD3);border:1px solid #E2CEA2;
   box-shadow:0 10px 20px -12px rgba(8,14,28,.75), inset 0 1px 0 #fff;
   transform-origin:100% 100%;animation:hmBubble .34s cubic-bezier(.2,1.4,.4,1) both;
@@ -697,6 +697,10 @@ main::-webkit-scrollbar{width:0}
   box-shadow:0 14px 26px -16px rgba(0,0,0,.9);animation:rise .2s ease both;
 }
 @keyframes pop{0%{opacity:0;transform:scale(.8)}60%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+
+@media (max-width:360px){
+  .hm-bubble{width:138px;font-size:11px;right:88px}
+}
 
 @media (max-height:700px){
   .hero{height:190px}

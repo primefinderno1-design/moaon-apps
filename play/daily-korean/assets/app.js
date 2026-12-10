@@ -405,7 +405,7 @@
   function coachSay(text, mood) {
     var box = $('.coach');
     $('#coachSay').textContent = text;
-    $('#coachImg').src = mood === 'happy' ? 'assets/mascot-cheer.webp?v=21' : 'assets/mascot-scholar.webp?v=21';
+    $('#coachImg').src = mood === 'happy' ? 'assets/mascot-cheer.webp?v=22' : 'assets/mascot-scholar.webp?v=22';
     box.classList.remove('happy', 'sad');
     if (mood) { void box.offsetWidth; box.classList.add(mood); }
   }
