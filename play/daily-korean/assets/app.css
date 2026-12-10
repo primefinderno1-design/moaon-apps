@@ -148,10 +148,11 @@ main::-webkit-scrollbar{width:0}
   52%{transform:translate3d(0,-4.2px,0) rotate(.25deg)}
   78%{transform:translate3d(0,-1.8px,0) rotate(.65deg)}
 }
-.hm-img{display:block;width:100%;height:auto;filter:drop-shadow(0 12px 15px rgba(10,16,32,.45));transition:opacity .16s linear}
-.hm-cheer{position:absolute;left:0;bottom:0;opacity:0}
+.hm-img{display:block;width:100%;height:auto;transition:opacity .16s linear}
+.hm-scholar{filter:drop-shadow(0 12px 15px rgba(10,16,32,.45))}
+.hm-cheer{position:absolute;left:0;bottom:0;opacity:0;visibility:hidden;transition:opacity .16s linear,visibility 0s linear .16s}
 .hero-mascot.cheer .hm-scholar{opacity:0}
-.hero-mascot.cheer .hm-cheer{opacity:1}
+.hero-mascot.cheer .hm-cheer{opacity:1;visibility:visible;transition:opacity .16s linear}
 .hero-mascot.tap .hm-fig{animation:hmHop .68s cubic-bezier(.22,1.32,.42,1)}
 @keyframes hmHop{
   0%{transform:translateY(0) scale(1,1) rotate(0)}

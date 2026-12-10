@@ -1431,7 +1431,7 @@ function sphereSprite(M){
         /* 가장자리 바깥 여백은 바로 안쪽 색을 그대로 이어 준다 (밝은 테가 생기지 않게) */
         var ir = .982 / rr; u *= ir; v *= ir;
         w = Math.sqrt(1 - .982 * .982);
-        inEdge = (rr - 1) / .14;
+        inEdge = Math.max(0, (rr - 1.02) / .12);
       } else {
         w = Math.sqrt(1 - rr * rr);
       }
@@ -1611,14 +1611,15 @@ function drawGroundShadow(sc, M){
   /* 3) 컬러 투과 그림자 — 말랑이 색이 테이블에 비친다 */
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
-  ctx.translate(cx + R * .26, cy + R * .985);
-  ctx.scale(1, .13);
-  var g3 = ctx.createRadialGradient(0, 0, R * .02, 0, 0, R * .62);
-  g3.addColorStop(0, hexA(M.c[1], .34));
-  g3.addColorStop(.45, hexA(M.c[2], .16));
+  ctx.translate(cx + R * .30, cy + R * 1.02);
+  ctx.scale(1, .17);
+  var g3 = ctx.createRadialGradient(0, 0, R * .04, 0, 0, R * .92);
+  g3.addColorStop(0, hexA(M.c[1], .16));
+  g3.addColorStop(.40, hexA(M.c[2], .10));
+  g3.addColorStop(.75, hexA(M.c[2], .04));
   g3.addColorStop(1, hexA(M.c[2], 0));
   ctx.fillStyle = g3;
-  ctx.beginPath(); ctx.arc(0, 0, R * .62, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, R * .92, 0, 7); ctx.fill();
   ctx.restore();
 
   ctx.restore();
