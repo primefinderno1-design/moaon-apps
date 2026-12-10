@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F2F4F6">
+<title>오늘의 우리말 한 문제</title>
+<meta name="description" content="매일 한 문제, 30초면 끝나는 우리말 맞춤법·띄어쓰기·속담 퀴즈">
+<meta property="og:title" content="오늘의 우리말 한 문제">
+<meta property="og:description" content="매일 한 문제, 30초면 끝나는 우리말 퀴즈">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/app.css?v=1">
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">한</span>
+      <span class="brand-t">오늘의 우리말</span>
+    </div>
+    <span class="today" id="today">–</span>
+  </header>
+
+  <main id="main">
+
+    <!-- 오늘의 문제 -->
+    <section class="view" id="view-home">
+      <div class="stats">
+        <div class="stat"><span class="k">연속</span><span class="v"><b id="statStreak">0</b><i>일</i></span></div>
+        <div class="stat"><span class="k">정답률</span><span class="v"><b id="statAcc">–</b></span></div>
+        <div class="stat"><span class="k">푼 문제</span><span class="v"><b id="statSolved">0</b><i>개</i></span></div>
+      </div>
+
+      <article class="card">
+        <div class="meta">
+          <span class="cat" id="qCat">맞춤법</span>
+          <span class="qno" id="qNo">오늘의 문제</span>
+        </div>
+        <h1 class="q" id="qText"></h1>
+        <div class="opts" id="qOpts" role="group" aria-label="보기"></div>
+        <p class="result" id="qResult" hidden></p>
+      </article>
+
+      <section class="explain" id="qExplain" hidden>
+        <h2>30초 해설</h2>
+        <p id="qWhy"></p>
+        <div class="ex"><span class="lb">예</span><span class="tx" id="qEx"></span></div>
+        <p class="saved" id="qSaved" hidden>오답 노트에 담아 뒀어요</p>
+      </section>
+
+      <div class="cta" id="qCta" hidden>
+        <button class="btn primary" id="btnShare" type="button">결과 공유하기</button>
+        <button class="btn ghost" id="btnPractice" type="button">연습 3문제</button>
+      </div>
+    </section>
+
+    <!-- 연습 -->
+    <section class="view" id="view-practice" hidden>
+      <div class="p-head">
+        <span class="p-title" id="pTitle">연습 3문제</span>
+        <span class="dots" id="pDots" hidden></span>
+      </div>
+
+      <div class="start" id="pStart">
+        <div class="em" aria-hidden="true">✏️</div>
+        <h2>무작위 3문제</h2>
+        <p>오늘 문제와 상관없이 골라 드려요</p>
+        <button class="btn primary" id="btnStart" type="button">시작하기</button>
+      </div>
+
+      <article class="card" id="pCard" hidden>
+        <div class="meta">
+          <span class="cat" id="pCat">맞춤법</span>
+          <span class="qno" id="pNo">1 / 3</span>
+        </div>
+        <h1 class="q" id="pText"></h1>
+        <div class="opts" id="pOpts" role="group" aria-label="보기"></div>
+      </article>
+
+      <section class="explain" id="pExplain" hidden>
+        <h2>30초 해설</h2>
+        <p id="pWhy"></p>
+        <div class="ex"><span class="lb">예</span><span class="tx" id="pEx"></span></div>
+      </section>
+
+      <div class="cta" id="pCta" hidden>
+        <button class="btn primary wide" id="btnNext" type="button">다음 문제</button>
+      </div>
+
+      <div class="summary" id="pSummary" hidden>
+        <div class="em" id="pEm" aria-hidden="true">🎯</div>
+        <p class="sc">3문제 중</p>
+        <p class="big"><span id="pScore">0</span><small>개 정답</small></p>
+        <p class="msg" id="pMsg"></p>
+        <div class="cta">
+          <button class="btn primary" id="btnAgain" type="button">한 번 더</button>
+          <button class="btn ghost" id="btnHome" type="button">홈으로</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 오답 노트 -->
+    <section class="view" id="view-wrong" hidden>
+      <div class="p-head">
+        <span class="p-title">오답 노트</span>
+        <span class="p-sub" id="wCount"></span>
+      </div>
+      <div class="wlist" id="wList"></div>
+      <div class="empty" id="wEmpty">
+        <span class="ico" aria-hidden="true">🗂️</span>
+        <p>틀린 문제가 아직 없어요</p>
+      </div>
+      <button class="mini-btn" id="btnClearWrong" type="button" hidden>오답 노트 비우기</button>
+    </section>
+
+  </main>
+
+  <nav class="tabs" id="tabs" aria-label="메뉴">
+    <button class="tab on" type="button" data-tab="home" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>
+      <span>오늘</span>
+    </button>
+    <button class="tab" type="button" data-tab="practice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.9a2.4 2.4 0 0 1 3.4 3.4L8.4 18.8 4 20l1.2-4.4z"/><path d="M14 6.5l3.5 3.5"/></svg>
+      <span>연습</span>
+    </button>
+    <button class="tab" type="button" data-tab="wrong">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l2.6 5.3 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.3l5.9-.8z"/></svg>
+      <span>오답</span>
+    </button>
+  </nav>
+
+  <div id="adSlot"></div>
+</div>
+
+<div class="sheet-back" id="shareBack" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="grab"></div>
+    <h2 id="shareTitle">오늘의 결과</h2>
+    <div class="share-card">
+      <p class="date" id="shDate"></p>
+      <p class="grid" id="shGrid"></p>
+      <div class="nums">
+        <div><b id="shStreak">0</b><span>연속</span></div>
+        <div><b id="shAcc">–</b><span>정답률</span></div>
+      </div>
+    </div>
+    <div class="cta">
+      <button class="btn primary" id="btnShareNow" type="button">공유하기</button>
+      <button class="btn ghost" id="btnCopy" type="button">복사</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="assets/questions.js?v=1"></script>
+<script src="toss-adapter.js?v=1"></script>
+<script src="assets/app.js?v=1"></script>
+</body>
+</html>

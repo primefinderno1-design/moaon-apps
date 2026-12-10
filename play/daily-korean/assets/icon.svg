@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="오늘의 우리말 한 문제">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#4E96FF"/>
+      <stop offset="1" stop-color="#1E6BE0"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EAF2FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="196" r="150" fill="#FFFFFF" opacity="0.08"/>
+  <g>
+    <path d="M136 168h96c14 0 24 10 24 24v152c0-13-10-23-24-23h-96z" fill="url(#paper)"/>
+    <path d="M376 168h-96c-14 0-24 10-24 24v152c0-13 10-23 24-23h96z" fill="url(#paper)" opacity="0.92"/>
+    <path d="M256 192v152" stroke="#C7DBFB" stroke-width="8" stroke-linecap="round"/>
+    <g stroke="#9DC0F7" stroke-width="12" stroke-linecap="round">
+      <path d="M168 212h56"/><path d="M168 248h56"/><path d="M288 212h56"/><path d="M288 248h40"/>
+    </g>
+    <circle cx="352" cy="352" r="66" fill="#00C471"/>
+    <path d="M320 352l22 22 44-46" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
