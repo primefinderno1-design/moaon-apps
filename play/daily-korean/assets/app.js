@@ -250,7 +250,7 @@
     btn.classList.add('tap', 'cheer');
     clearTimeout(heroHello._pose); clearTimeout(heroHello._bub); clearTimeout(heroHello._tap);
     heroHello._pose = setTimeout(function () { btn.classList.remove('cheer'); }, 1000);
-    heroHello._bub = setTimeout(function () { bub.hidden = true; }, 20000);
+    heroHello._bub = setTimeout(function () { bub.hidden = true; }, 2800);
     heroHello._tap = setTimeout(function () { btn.classList.remove('tap'); }, 740);
     bub.textContent = helloLine();
     bub.hidden = false;
