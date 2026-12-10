@@ -1843,7 +1843,7 @@ soundBtn.addEventListener('click', function(){
 (function(){
   var startY = null, dragY = 0;
   sheet.addEventListener('pointerdown', function(e){
-    if(e.target.closest('.tile')) return;
+    if(e.target.closest('button, a, .tile')) return;
     startY = e.clientY; dragY = 0;
     sheet.style.transition = 'none';
     if(sheet.setPointerCapture){ try{ sheet.setPointerCapture(e.pointerId); }catch(err){} }
