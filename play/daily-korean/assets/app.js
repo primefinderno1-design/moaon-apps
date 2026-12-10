@@ -253,7 +253,8 @@
       var tx = document.createElement('span'); tx.className = 'tx'; tx.textContent = label;
       b.appendChild(mk); b.appendChild(tx);
       if (locked) {
-        var chk = document.createElement('span'); chk.className = 'chk'; chk.setAttribute('aria-hidden', 'true'); chk.textContent = (i === q.a ? '✓' : '✕');
+        var chk = document.createElement('span'); chk.className = 'chk'; chk.setAttribute('aria-hidden', 'true');
+        chk.textContent = i === q.a ? '✓' : (i === picked ? '✕' : '');
         b.appendChild(chk);
         b.classList.add('lock');
         if (i === q.a) b.classList.add('ok');
@@ -356,7 +357,7 @@
   function coachSay(text, mood) {
     var box = $('.coach');
     $('#coachSay').textContent = text;
-    $('#coachImg').src = mood === 'happy' ? 'assets/mascot-cheer.webp' : 'assets/mascot-scholar.webp';
+    $('#coachImg').src = mood === 'happy' ? 'assets/mascot-cheer.webp?v=15' : 'assets/mascot-scholar.webp?v=15';
     box.classList.remove('happy', 'sad');
     if (mood) { void box.offsetWidth; box.classList.add(mood); }
   }
@@ -391,6 +392,7 @@
       $('#qExplain').hidden = false;
       $('#qWhy').textContent = cur.why;
       $('#qEx').textContent = cur.ex;
+      $('#qEx').parentNode.hidden = (cur.ex === cur.opts[cur.a]);
       next.hidden = false;
       hint.querySelector('span').textContent = P.i === P.qs.length - 1
         ? '해설을 읽고 오늘의 결과를 볼까요'
@@ -529,8 +531,8 @@
     0: { t: '첫걸음', c: '첫 걸음부터 다시', s: '다시' }
   };
   function shortQ(q) {
-    var s = String(q).replace(/___/g, '…').replace(/\s+/g, ' ');
-    return s.length > 20 ? s.slice(0, 20) + '…' : s;
+    var s = String(q.q).replace(/___/, q.opts[q.a]).replace(/\s+/g, ' ').trim();
+    return s.length > 22 ? s.slice(0, 22) + '…' : s;
   }
   function renderResult(data, promo) {
     var got = data.ok.filter(Boolean).length;
@@ -547,7 +549,7 @@
       if (!q) return;
       var li = document.createElement('li');
       var c = document.createElement('span'); c.className = 'cr-cat'; c.textContent = q.cat;
-      var t = document.createElement('span'); t.className = 'cr-q'; t.textContent = shortQ(q.q);
+      var t = document.createElement('span'); t.className = 'cr-q'; t.textContent = shortQ(q);
       var m = document.createElement('span'); m.className = 'cr-m ' + (data.ok[i] ? 'ok' : 'no'); m.textContent = data.ok[i] ? '✓' : '✕';
       li.appendChild(c); li.appendChild(t); li.appendChild(m);
       rows.appendChild(li);

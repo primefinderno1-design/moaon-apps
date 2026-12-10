@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon.svg">
-<link rel="preload" as="image" href="assets/hero-study.webp">
-<link rel="stylesheet" href="assets/app.css?v=14">
+<link rel="preload" as="image" href="assets/hero-study.webp?v=15">
+<link rel="stylesheet" href="assets/app.css?v=15">
 </head>
 <body>
 <div class="app" id="app">
@@ -39,7 +39,7 @@
     <section class="view" id="view-home">
       <div class="hero">
         <div class="hero-clip">
-          <img class="hero-img" src="assets/hero-study.webp" alt="" aria-hidden="true">
+          <img class="hero-img" src="assets/hero-study.webp?v=15" alt="" aria-hidden="true">
           <div class="hero-shade"></div>
         </div>
         <div class="hero-in">
@@ -47,7 +47,7 @@
           <h1 class="hero-title">우리말<br>나드리</h1>
           <p class="hero-sub">오늘도 세 걸음, 우리말 곁으로</p>
         </div>
-        <img class="hero-mascot" src="assets/mascot-scholar.webp" alt="먹돌 훈장" width="120" height="230">
+        <img class="hero-mascot" src="assets/mascot-scholar.webp?v=15" alt="먹돌 훈장" width="120" height="230">
       </div>
 
       <div class="rank-card">
@@ -94,7 +94,7 @@
       </div>
 
       <div class="coach">
-        <img id="coachImg" src="assets/mascot-scholar.webp" alt="먹돌 훈장" width="56" height="108">
+        <img id="coachImg" src="assets/mascot-scholar.webp?v=15" alt="먹돌 훈장" width="56" height="108">
         <p class="coach-bubble" id="coachSay">첫 걸음, 가볍게 떼 보게.</p>
       </div>
 
@@ -110,7 +110,7 @@
         </div>
         <h2 class="qtext" id="qText"></h2>
         <div class="opts" id="qOpts" role="group" aria-label="보기"></div>
-        <div class="stamp" id="stamp" hidden><span id="stampTxt">정답</span></div>
+        <div class="stamp" id="stamp" hidden aria-hidden="true"><span id="stampTxt">정답</span></div>
         <div class="fx" id="fx" aria-hidden="true"></div>
       </div>
 
@@ -128,7 +128,7 @@
       <p class="play-hint" id="playHint"><i aria-hidden="true"></i><span>정답을 고르면 해설이 열려요</span><i aria-hidden="true"></i></p>
 
       <div class="psumm" id="pSumm" hidden>
-        <img src="assets/mascot-cheer.webp" alt="" class="psumm-mascot">
+        <img src="assets/mascot-cheer.webp?v=15" alt="" class="psumm-mascot">
         <p class="psumm-cap">연습 나드리</p>
         <p class="psumm-score big" id="pSummScore">3</p>
         <p class="psumm-msg" id="pSummMsg">세 걸음 모두 짚었네!</p>
@@ -142,7 +142,7 @@
       <div class="cert" id="cert">
         <div class="cert-inner">
           <p class="cert-kicker" id="certDate">오늘의 나드리</p>
-          <div class="cert-emblem"><img src="assets/award-scroll.webp" alt="" width="104" height="104"></div>
+          <div class="cert-emblem"><img src="assets/award-scroll.webp?v=15" alt="" width="104" height="104"></div>
           <h2 class="cert-title" id="certTitle">장원급제</h2>
           <p class="cert-caption" id="certCaption">세 걸음 중 세 걸음</p>
           <p class="cert-score"><b id="certScore">3</b><span>/3</span></p>
@@ -157,6 +157,7 @@
         <button class="btn3d plain" id="btnAgain" type="button">한 번 더</button>
         <button class="btn3d plain" id="btnGoRank" type="button">등급 보기</button>
       </div>
+      <p class="cert-note">새 나드리는 매일 0시에 열려요</p>
     </section>
 
     <!-- ── 등급 ───────────────────────────────── -->
@@ -226,8 +227,8 @@
 
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="assets/questions.js?v=14"></script>
-<script src="toss-adapter.js?v=14"></script>
-<script src="assets/app.js?v=14"></script>
+<script src="assets/questions.js?v=15"></script>
+<script src="toss-adapter.js?v=15"></script>
+<script src="assets/app.js?v=15"></script>
 </body>
 </html>
