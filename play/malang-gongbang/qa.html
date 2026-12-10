@@ -8,8 +8,6 @@
   .wrap{position:fixed;left:0;top:0;width:360px;height:780px}
   iframe{width:360px;height:780px;border:0;display:block;background:#fff}
   .lab{position:fixed;left:380px;top:12px;font-size:13px;color:#9cf;white-space:pre;line-height:1.6}
-  .grid{position:fixed;left:0;top:0;display:flex;flex-wrap:wrap;gap:6px;background:#16242b}
-  .grid iframe{width:180px;height:390px;border:0}
 </style>
 </head>
 <body>
@@ -17,52 +15,54 @@
   var P = new URLSearchParams(location.search);
   var mode = P.get('mode') || 'press';
   var mat = P.get('mat');
-  var q;
 
-  {
-    document.body.innerHTML = '<div class="wrap"><iframe id="q" src="./index.html?qa=1"></iframe></div><div class="lab" id="lab"></div>';
-    q = document.getElementById('q');
-    document.getElementById('lab').textContent = 'mode: ' + mode + '\nmat: ' + (mat || 'default');
-
-    function api(){ return q.contentWindow; }
-    function pe(type, x, y, id){
-      var w = api(), app = w.document.getElementById('app');
-      app.dispatchEvent(new w.PointerEvent(type, {
-        pointerId: id || 1, clientX: x, clientY: y, bubbles: true, cancelable: true,
-        pointerType: 'touch', isPrimary: true, buttons: type === 'pointerup' ? 0 : 1, button: 0
-      }));
-    }
-    function run(){
-      var w = api();
-      try{
-        if(mat) w.__mg.select(mat, {silent:true});
-        setTimeout(function(){
-          if(mode === 'press'){ pe('pointerdown', 180, 420, 1); }
-          else if(mode === 'drag'){
-            pe('pointerdown', 150, 400, 1);
-            var i = 0, id = setInterval(function(){
-              i++; pe('pointermove', 150 + i * 17, 400 - i * 8, 1);
-              if(i > 8) clearInterval(id);
-            }, 40);
-          }
-          else if(mode === 'rub'){
-            pe('pointerdown', 180, 420, 1);
-            var j = 0, id2 = setInterval(function(){
-              j++; pe('pointermove', 180 + Math.sin(j * .8) * 95, 430 + Math.cos(j * 1.2) * 55, 1);
-              if(j > 34) clearInterval(id2);
-            }, 45);
-          }
-          else if(mode === 'dex'){ w.document.getElementById('dexBtn').click(); }
-          else if(mode === 'unlock'){ w.__mg.unlockTotal(40); }
-          else if(mode === 'all'){ w.__mg.unlockTotal(900); w.document.getElementById('dexBtn').click(); }
-        }, 250);
-      }catch(e){
-        document.title = 'ERR ' + e.message;
-        document.getElementById('lab').textContent += '\nERR ' + e.message;
-      }
-    }
-    q.addEventListener('load', function(){ setTimeout(run, 900); });
+  if(P.get('reset')){
+    Object.keys(localStorage).forEach(function(k){ if(k.indexOf('mg_') === 0) localStorage.removeItem(k); });
   }
+
+  document.body.innerHTML = '<div class="wrap"><iframe id="q"></iframe></div><div class="lab" id="lab"></div>';
+  var q = document.getElementById('q');
+  q.src = './index.html?qa=1&t=' + Date.now();
+  document.getElementById('lab').textContent = 'mode: ' + mode + '\nmat: ' + (mat || 'default');
+
+  function api(){ return q.contentWindow; }
+  function pe(type, x, y, id){
+    var w = api(), app = w.document.getElementById('app');
+    app.dispatchEvent(new w.PointerEvent(type, {
+      pointerId: id || 1, clientX: x, clientY: y, bubbles: true, cancelable: true,
+      pointerType: 'touch', isPrimary: true, buttons: type === 'pointerup' ? 0 : 1, button: 0
+    }));
+  }
+  function run(){
+    var w = api();
+    try{
+      if(mat) w.__mg.select(mat, {silent:true});
+      setTimeout(function(){
+        if(mode === 'press'){ pe('pointerdown', 180, 420, 1); }
+        else if(mode === 'drag'){
+          pe('pointerdown', 150, 400, 1);
+          var i = 0, id = setInterval(function(){
+            i++; pe('pointermove', 150 + i * 17, 400 - i * 8, 1);
+            if(i > 8) clearInterval(id);
+          }, 40);
+        }
+        else if(mode === 'rub'){
+          pe('pointerdown', 180, 420, 1);
+          var j = 0, id2 = setInterval(function(){
+            j++; pe('pointermove', 180 + Math.sin(j * .8) * 95, 430 + Math.cos(j * 1.2) * 55, 1);
+            if(j > 34) clearInterval(id2);
+          }, 45);
+        }
+        else if(mode === 'dex'){ w.document.getElementById('dexBtn').click(); }
+        else if(mode === 'unlock'){ w.__mg.unlockTotal(40); }
+        else if(mode === 'all'){ w.__mg.unlockTotal(900); w.document.getElementById('dexBtn').click(); }
+      }, 250);
+    }catch(e){
+      document.title = 'ERR ' + e.message;
+      document.getElementById('lab').textContent += '\nERR ' + e.message;
+    }
+  }
+  q.addEventListener('load', function(){ setTimeout(run, 900); });
 </script>
 </body>
 </html>
