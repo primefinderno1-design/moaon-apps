@@ -1645,7 +1645,7 @@ function wakAdd(x, y, s){
     x: x, y: y, s: s, ph: rnd(0, 6.28), pop: -1,
     bx: x, by: -y, bz: z,
     ca: Math.cos(Math.min(1.30, s * 1.5)),
-    h: s * 0.30
+    h: s * 0.42
   };
   wa.inv = 1 / Math.max(.0001, 1 - wa.ca);
   waks.push(wa);
@@ -1733,18 +1733,31 @@ function drawWaks(t){
     ctx.save();
     ctx.translate(pt.x, pt.y);
     ctx.rotate(P.ang); ctx.scale(1, 0.50 + 0.50 * P.sq); ctx.rotate(-P.ang);
-    var g = ctx.createRadialGradient(-rr * .28, -rr * .34, rr * .05, 0, 0, rr * 1.08);
-    g.addColorStop(0, 'rgba(255,255,255,' + (0.10 + 0.07 * br).toFixed(3) + ')');
-    g.addColorStop(.70, 'rgba(255,255,255,0.02)');
+    var g = ctx.createRadialGradient(-rr * .30, -rr * .34, rr * .05, 0, 0, rr * 1.10);
+    g.addColorStop(0, 'rgba(255,255,255,' + (0.12 + 0.08 * br).toFixed(3) + ')');
+    g.addColorStop(.62, 'rgba(255,255,255,0.015)');
     g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(0, 0, rr * 1.08, 0, 7); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,' + (0.26 + 0.14 * br).toFixed(3) + ')';
-    ctx.lineWidth = Math.max(1, rr * .075);
-    ctx.beginPath(); ctx.arc(0, 0, rr * .95, 0, 7); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,.55)';
-    ctx.lineWidth = Math.max(1, rr * .10);
-    ctx.beginPath(); ctx.arc(0, 0, rr * .86, Math.PI * 1.04, Math.PI * 1.52); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, rr * 1.10, 0, 7); ctx.fill();
+    /* 바닥 그림자 — 혹이 불룩한 느낌 */
+    var sg = ctx.createRadialGradient(rr * .10, rr * .16, rr * .10, 0, 0, rr * 1.02);
+    sg.addColorStop(0, 'rgba(10,30,55,0)');
+    sg.addColorStop(.78, 'rgba(10,30,55,0)');
+    sg.addColorStop(1, 'rgba(10,30,55,0.16)');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(0, 0, rr * 1.02, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,' + (0.16 + 0.10 * br).toFixed(3) + ')';
+    ctx.lineWidth = Math.max(1, rr * .05);
+    ctx.beginPath(); ctx.arc(0, 0, rr * .93, 0, 7); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.50)';
+    ctx.lineWidth = Math.max(1, rr * .085);
+    ctx.beginPath(); ctx.arc(0, 0, rr * .84, Math.PI * 1.06, Math.PI * 1.46); ctx.stroke();
+    /* 작은 반짝임 */
+    var hg = ctx.createRadialGradient(-rr * .34, -rr * .40, 0, -rr * .34, -rr * .40, rr * .34);
+    hg.addColorStop(0, 'rgba(255,255,255,.75)');
+    hg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.arc(-rr * .34, -rr * .40, rr * .34, 0, 7); ctx.fill();
     ctx.restore();
   }
 }
@@ -1849,11 +1862,13 @@ var GL3D = (function(){
     '  float sp = pow(hd, 420.0) * 1.15 + pow(hd, 60.0) * 0.10;',
     '  col += vec3(1.0) * sp * (0.5 + 0.55 * uGloss);',
     '  float cs = (1.0 - smoothstep(-0.34, 0.06, ndl)) * smoothstep(0.50, 0.92, 1.0 - nv);',
-    '  col *= 1.0 - cs * 0.34;',
+    '  col *= 1.0 - cs * 0.26;',
+    '  vec3 H2 = normalize(uL + V);',
+    '  col += vec3(1.0) * pow(max(dot(N, H2), 0.0), 12.0) * 0.06 * uGloss;',
     '  float yN = vP.y / uR;',
-    '  float occ = (1.0 - smoothstep(-0.86, -0.22, yN)) * 0.40;',
-    '  occ += pow(clamp(-N.y, 0.0, 1.0), 2.0) * 0.20;',
-    '  col *= 1.0 - occ;',
+    '  float occ = (1.0 - smoothstep(-0.80, -0.18, yN)) * 0.34;',
+    '  occ += pow(clamp(-N.y, 0.0, 1.0), 2.0) * 0.14;',
+    '  col = mix(col, col * 0.62 + uC3 * 0.16, clamp(occ, 0.0, 1.0));',
     '  float dth = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);',
     '  col += (dth - 0.5) / 255.0;',
     '  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);',
@@ -1934,7 +1949,7 @@ var GL3D = (function(){
     var M = cur;
     var SXv = 1 + .085 * sq;
     var SYv = SQY * (1 - .115 * sq);
-    var FY = -0.80 * (SYv / 0.955);
+    var FY = -0.72 * (SYv / 0.955);
     var press = (M.phys && M.phys.press) || 1;
     var bw = bounceAmp * Math.sin(bouncePh);
     var wob = 1 + 0.004 * Math.sin(now * 0.0013);
