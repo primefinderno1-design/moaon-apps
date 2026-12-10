@@ -1953,8 +1953,8 @@ var GL3D = (function(){
 
   function update(Rr, now, sq){
     var M = cur;
-    var SXv = 1 + .085 * sq;
-    var SYv = SQY * (1 - .115 * sq);
+    var SXv = 1 + .045 * sq;
+    var SYv = SQY * (1 - .060 * sq);
     var FY = -0.86 * (SYv / 0.90);
     var press = (M.phys && M.phys.press) || 1;
     var bw = bounceAmp * Math.sin(bouncePh);
@@ -1974,7 +1974,7 @@ var GL3D = (function(){
       if(l2 > 0.995){ ux *= 0.995 / l2; uy *= 0.995 / l2; l2 = 0.995; }
       var uz = Math.sqrt(Math.max(0, 1 - l2 * l2));
       var hold = Math.min(1, (now - p.t0) / 560);
-      var dep = (0.10 + 0.22 * hold) * press * far;
+      var dep = (0.09 + 0.19 * hold) * press * far;
       dep *= 1 + Math.min(1, p.moved / (Rr * 1.1)) * 0.35;
       if(dep > 0.004) setK(ux, uy, uz, dep, 0.58);
     });
