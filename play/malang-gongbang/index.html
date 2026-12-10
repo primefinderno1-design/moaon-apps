@@ -1071,73 +1071,116 @@ function posePoints(t, now){
 /* ── 안쪽 무늬 ── */
 function seed(k){ var v = Math.sin(k * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
 
+/* ── 구면 투영 도우미: 중심에서 가장자리로 갈수록 작아지고 납작해진다 ── */
+function projAt(lx, ly){
+  var r = Math.sqrt(lx * lx + ly * ly);
+  var z = r < .999 ? Math.sqrt(Math.max(0, 1 - r * r)) : 0;
+  return {
+    r: r, z: z,
+    k: .58 + .42 * z,           /* 겉보기 크기 */
+    sq: .26 + .74 * z,          /* 구면 눌림(방사 방향 납작함) */
+    a: .48 + .52 * z,           /* 밝기 */
+    ang: Math.atan2(ly * SQY, lx)
+  };
+}
+
 function drawInside(c, M, t){
-  var type = M.inside.type, n = M.inside.n, k, x, y, r;
+  var type = M.inside.type, n = M.inside.n, k, lx, ly, r, P, sp;
   if(type === 'bubbles'){
     for(k = 0; k < n; k++){
       var s = seed(k + 3);
-      x = cx + Math.sin(t * .32 + k * 2.1) * R * .42 * (.25 + .75 * s);
-      y = cy + R * .10 + Math.cos(t * .26 + k * 1.7) * R * .36 * (.25 + .75 * s);
-      r = R * (.022 + .042 * s);
-      c.beginPath(); c.arc(x, y, r, 0, 7);
-      c.fillStyle = 'rgba(255,255,255,.18)'; c.fill();
-      c.strokeStyle = 'rgba(255,255,255,.30)'; c.lineWidth = Math.max(1, R * .008); c.stroke();
-      c.beginPath(); c.arc(x - r * .32, y - r * .34, r * .26, 0, 7);
-      c.fillStyle = 'rgba(255,255,255,.55)'; c.fill();
+      lx = Math.sin(t * .32 + k * 2.1) * .42 * (.25 + .75 * s);
+      ly = .10 + Math.cos(t * .26 + k * 1.7) * .36 * (.25 + .75 * s);
+      P = projAt(lx, ly); sp = toScreen(lx, ly);
+      r = R * (.022 + .042 * s) * P.k;
+      c.save();
+      c.translate(sp.x, sp.y); c.rotate(P.ang); c.scale(1, P.sq); c.rotate(-P.ang);
+      c.globalAlpha = P.a;
+      c.beginPath(); c.arc(0, 0, r, 0, 7);
+      c.fillStyle = 'rgba(255,255,255,.20)'; c.fill();
+      c.strokeStyle = 'rgba(255,255,255,' + (.26 + .26 * P.z).toFixed(3) + ')';
+      c.lineWidth = Math.max(1, R * .008); c.stroke();
+      c.beginPath(); c.arc(-r * .32, -r * .36, r * .26, 0, 7);
+      c.fillStyle = 'rgba(255,255,255,.6)'; c.fill();
+      c.restore();
     }
   } else if(type === 'pearls' || type === 'pearls2'){
     var pc = type === 'pearls' ? 'rgba(58,32,16,.82)' : 'rgba(78,30,110,.78)';
     var ph = type === 'pearls' ? 'rgba(160,110,70,.55)' : 'rgba(190,140,225,.5)';
     for(k = 0; k < n; k++){
       var s2 = seed(k + 11);
-      x = cx + Math.sin(t * .3 + k * 2.4) * R * .42 * (.3 + .7 * s2);
-      y = cy + R * .18 + Math.cos(t * .24 + k * 1.3) * R * .3 * (.3 + .7 * s2);
-      r = R * (.075 + .035 * s2);
-      c.beginPath(); c.arc(x, y, r, 0, 7);
-      c.fillStyle = pc; c.fill();
-      c.beginPath(); c.arc(x - r * .28, y - r * .32, r * .3, 0, 7);
+      lx = Math.sin(t * .3 + k * 2.4) * .42 * (.3 + .7 * s2);
+      ly = .18 + Math.cos(t * .24 + k * 1.3) * .3 * (.3 + .7 * s2);
+      P = projAt(lx, ly); sp = toScreen(lx, ly);
+      r = R * (.075 + .035 * s2) * P.k;
+      c.save();
+      c.translate(sp.x, sp.y); c.rotate(P.ang); c.scale(1, P.sq); c.rotate(-P.ang);
+      c.globalAlpha = .55 + .45 * P.z;
+      /* 구슬 자체도 구면 음영 */
+      var pg0 = c.createRadialGradient(-r * .34, -r * .38, r * .08, 0, 0, r * 1.12);
+      pg0.addColorStop(0, ph);
+      pg0.addColorStop(.55, pc);
+      pg0.addColorStop(1, 'rgba(20,8,2,.9)');
+      c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = pg0; c.fill();
+      c.beginPath(); c.arc(-r * .3, -r * .34, r * .26, 0, 7);
       c.fillStyle = ph; c.fill();
+      c.restore();
     }
   } else if(type === 'stars'){
     for(k = 0; k < n; k++){
       var s3 = seed(k + 5);
-      x = cx + Math.sin(t * .22 + k * 1.9) * R * .58 * (.2 + .8 * s3);
-      y = cy + Math.cos(t * .19 + k * 2.7) * R * .55 * (.2 + .8 * s3);
+      lx = Math.sin(t * .22 + k * 1.9) * .58 * (.2 + .8 * s3);
+      ly = Math.cos(t * .19 + k * 2.7) * .55 * (.2 + .8 * s3);
+      P = projAt(lx, ly); sp = toScreen(lx, ly);
       var tw = .35 + .65 * (0.5 + 0.5 * Math.sin(t * 2.2 + k));
-      r = R * (.008 + .016 * s3) * (0.7 + tw);
-      c.beginPath(); c.arc(x, y, r, 0, 7);
+      r = R * (.008 + .016 * s3) * (0.7 + tw) * P.k;
+      c.save();
+      c.translate(sp.x, sp.y); c.rotate(P.ang); c.scale(1, P.sq); c.rotate(-P.ang);
+      c.globalAlpha = P.a;
+      c.beginPath(); c.arc(0, 0, r, 0, 7);
       c.fillStyle = 'rgba(255,255,255,' + (.35 + .55 * tw) + ')'; c.fill();
       if(s3 > .72){
-        c.beginPath(); c.arc(x, y, r * 2.6, 0, 7);
+        c.beginPath(); c.arc(0, 0, r * 2.6, 0, 7);
         c.fillStyle = 'rgba(200,180,255,' + (.16 * tw) + ')'; c.fill();
       }
+      c.restore();
     }
   } else if(type === 'facets'){
     for(k = 0; k < n; k++){
       var s4 = seed(k + 21);
-      x = cx + (seed(k + 31) - .5) * R * 1.1;
-      y = cy + (seed(k + 41) - .5) * R * 1.1;
-      var w2 = R * (.16 + .16 * s4), h2 = R * (.22 + .2 * seed(k + 51));
+      lx = (seed(k + 31) - .5) * 1.6;
+      ly = (seed(k + 41) - .5) * 1.6;
+      P = projAt(lx, ly); sp = toScreen(lx, ly);
+      var w2 = R * (.16 + .16 * s4) * P.k, h2 = R * (.22 + .2 * seed(k + 51)) * P.k;
+      c.save();
+      c.translate(sp.x, sp.y); c.rotate(P.ang); c.scale(1, P.sq); c.rotate(-P.ang);
+      c.globalAlpha = P.a;
       c.beginPath();
-      c.moveTo(x, y - h2 * .5);
-      c.lineTo(x + w2 * .55, y);
-      c.lineTo(x - w2 * .2, y + h2 * .55);
+      c.moveTo(0, -h2 * .5);
+      c.lineTo(w2 * .55, 0);
+      c.lineTo(-w2 * .2, h2 * .55);
       c.closePath();
       c.fillStyle = 'rgba(255,255,255,' + (.10 + .16 * s4) + ')';
       c.fill();
+      c.restore();
     }
   } else if(type === 'puff'){
     for(k = 0; k < n; k++){
       var s5 = seed(k + 61);
-      x = cx + Math.sin(t * .2 + k * 2.6) * R * .38 * (.3 + .7 * s5);
-      y = cy + Math.cos(t * .17 + k * 1.1) * R * .36 * (.3 + .7 * s5);
-      r = R * (.16 + .14 * s5);
-      var pg = c.createRadialGradient(x, y, 0, x, y, r);
+      lx = Math.sin(t * .2 + k * 2.6) * .38 * (.3 + .7 * s5);
+      ly = Math.cos(t * .17 + k * 1.1) * .36 * (.3 + .7 * s5);
+      P = projAt(lx, ly); sp = toScreen(lx, ly);
+      r = R * (.16 + .14 * s5) * P.k;
+      c.save();
+      c.translate(sp.x, sp.y); c.rotate(P.ang); c.scale(1, P.sq); c.rotate(-P.ang);
+      c.globalAlpha = P.a;
+      var pg = c.createRadialGradient(0, 0, 0, 0, 0, r);
       pg.addColorStop(0, 'rgba(255,255,255,' + (.34 + .1 * s5) + ')');
       pg.addColorStop(.6, 'rgba(255,255,255,.16)');
       pg.addColorStop(1, 'rgba(255,255,255,0)');
       c.fillStyle = pg;
-      c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+      c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
+      c.restore();
     }
   } else if(type === 'syrup'){
     c.save();
@@ -1162,14 +1205,19 @@ function drawInside(c, M, t){
     c.fillRect(cx - R * 1.2, cy - R * 1.2, R * 2.4, R * 2.4);
   } else {
     var col = type === 'powder' ? 'rgba(255,255,255,.55)'
-            : type === 'dust' ? 'rgba(90,58,40,.16)'
+            : type === 'dust' ? 'rgba(70,44,30,.20)'
             : type === 'speck2' ? 'rgba(255,255,255,.42)'
             : 'rgba(255,255,255,.38)';
     for(k = 0; k < n; k++){
-      x = cx + (seed(k + 71) - .5) * R * 1.5;
-      y = cy + (seed(k + 81) - .5) * R * 1.4;
-      r = R * (.012 + .02 * seed(k + 91));
-      c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = col; c.fill();
+      lx = (seed(k + 71) - .5) * 2.0;
+      ly = (seed(k + 81) - .5) * 1.9;
+      P = projAt(lx, ly); sp = toScreen(lx, ly);
+      r = R * (.012 + .02 * seed(k + 91)) * P.k;
+      c.save();
+      c.translate(sp.x, sp.y); c.rotate(P.ang); c.scale(1, P.sq); c.rotate(-P.ang);
+      c.globalAlpha = P.a;
+      c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = col; c.fill();
+      c.restore();
     }
   }
 }
@@ -1298,12 +1346,184 @@ function specular(c, x, y, rx, ry, alpha, rot){
   c.restore();
 }
 
-/* 공방 매트 */
+/* ── 로컬 좌표(−1..1) 도형 → 눌림까지 따라가는 화면 경로 ── */
+function localPolyPath(pts){
+  ctx.beginPath();
+  for(var i = 0; i < pts.length; i++){
+    var s = toScreen(pts[i][0], pts[i][1]);
+    if(i) ctx.lineTo(s.x, s.y); else ctx.moveTo(s.x, s.y);
+  }
+  ctx.closePath();
+}
+function arcRing(a0, a1, rIn, rOut, n){
+  var pts = [], i, a;
+  for(i = 0; i <= n; i++){ a = a0 + (a1 - a0) * i / n; pts.push([Math.cos(a) * rIn, Math.sin(a) * rIn]); }
+  for(i = n; i >= 0; i--){ a = a0 + (a1 - a0) * i / n; pts.push([Math.cos(a) * rOut, Math.sin(a) * rOut]); }
+  return pts;
+}
+function rrPts(cxL, cyL, w, h, rad, rot){
+  var pts = [], i, a, c;
+  var x0 = -w / 2, y0 = -h / 2, x1 = w / 2, y1 = h / 2;
+  rad = Math.min(rad, w / 2, h / 2);
+  var cr = Math.cos(rot), sr = Math.sin(rot);
+  function push(px, py){ pts.push([cxL + px * cr - py * sr, cyL + px * sr + py * cr]); }
+  var cs = [
+    [x1 - rad, y0 + rad, -Math.PI / 2, 0],
+    [x1 - rad, y1 - rad, 0, Math.PI / 2],
+    [x0 + rad, y1 - rad, Math.PI / 2, Math.PI],
+    [x0 + rad, y0 + rad, Math.PI, Math.PI * 1.5]
+  ];
+  for(c = 0; c < 4; c++){
+    for(i = 0; i <= 6; i++){
+      a = cs[c][2] + (cs[c][3] - cs[c][2]) * i / 6;
+      push(cs[c][0] + Math.cos(a) * rad, cs[c][1] + Math.sin(a) * rad);
+    }
+  }
+  return pts;
+}
+function softPolyBlur(pts, blur){ /* 경계를 부드럽게: 같은 경로를 여러 번 살짝 번지게 */ }
+
+/* ═══════════════════════════════════════════
+   구면 셰이딩 스프라이트 (재료별 1회 계산)
+   · 서브서피스 확산 + 프레넬 + 창문 반사 + 바닥 바운스
+   ═══════════════════════════════════════════ */
+function rgbOf(h){
+  var n = parseInt(h.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+/* 부드러운 사각 창 (0..1) */
+function sstep(e0, e1, x){
+  var t = (x - e0) / (e1 - e0);
+  t = t < 0 ? 0 : (t > 1 ? 1 : t);
+  return t * t * (3 - 2 * t);
+}
+function softBox(x, a, b, f){
+  return sstep(a - f, a + f, x) * (1 - sstep(b - f, b + f, x));
+}
+var SPHERE = {};
+function sphereSprite(M){
+  if(SPHERE[M.id]) return SPHERE[M.id];
+  var S = 256, half = S / 2;
+  var cnv = mkC(S), g = cnv.getContext('2d');
+  var img = g.createImageData(S, S), d = img.data;
+  var c0 = rgbOf(M.c[0]), c1 = rgbOf(M.c[1]), c2 = rgbOf(M.c[2]), c3 = rgbOf(M.c[3]);
+  var gl = M.gloss;
+
+  /* 주광원: 좌상단 */
+  var Lx = -.44, Ly = -.52, Lz = .73, Ln = Math.sqrt(Lx * Lx + Ly * Ly + Lz * Lz);
+  Lx /= Ln; Ly /= Ln; Lz /= Ln;
+
+  /* 젤리 속 깊은 색 */
+  var dpR = c3[0] * .62 + c2[0] * .38, dpG = c3[1] * .62 + c2[1] * .38, dpB = c3[2] * .62 + c2[2] * .38;
+  dpR *= 1.02; dpG *= 1.02; dpB *= 1.04;
+
+  var PI = Math.PI;
+
+  for(var y = 0; y < S; y++){
+    var v = (y + .5 - half) / half;
+    for(var x = 0; x < S; x++){
+      var u = (x + .5 - half) / half;
+      var i = (y * S + x) * 4;
+      var rr = Math.sqrt(u * u + v * v);
+      if(rr > 1.14){ d[i + 3] = 0; continue; }
+      var w, inEdge = 0;
+      if(rr > 1){
+        var ir = 1 / rr; u *= ir; v *= ir; w = 0;
+        inEdge = (rr - 1) / .14;
+      } else {
+        w = Math.sqrt(1 - rr * rr);
+      }
+      var ndl = u * Lx + v * Ly + w * Lz;
+
+      /* 서브서피스 랩 확산 (젤리라 경계가 부드럽다) */
+      var diff = (ndl + .12) / 1.12;
+      if(diff < 0) diff = 0; else if(diff > 1) diff = 1;
+      var lit = Math.pow(diff, 1.95);
+
+      var R, G, B, k, kk;
+      if(lit < .45){
+        k = lit / .45; k = k * k * (3 - 2 * k);
+        R = dpR + (c2[0] - dpR) * k; G = dpG + (c2[1] - dpG) * k; B = dpB + (c2[2] - dpB) * k;
+      } else if(lit < .80){
+        k = (lit - .45) / .35; kk = k * k * (3 - 2 * k);
+        R = c2[0] + (c1[0] - c2[0]) * kk; G = c2[1] + (c1[1] - c2[1]) * kk; B = c2[2] + (c1[2] - c2[2]) * kk;
+      } else {
+        k = (lit - .80) / .20;
+        R = c1[0] + (c0[0] - c1[0]) * k; G = c1[1] + (c0[1] - c1[1]) * k; B = c1[2] + (c0[2] - c1[2]) * k;
+      }
+      /* 은은한 실내 주변광 */
+      R += (c1[0] - R) * .05; G += (c1[1] - G) * .05; B += (c1[2] - B) * .05;
+
+      /* 명암 경계의 속빛 (반투명 젤리 특유의 터미네이터 발광) */
+      var tg = (ndl - .04) / .30;
+      tg = Math.exp(-tg * tg) * .16;
+      R += (c1[0] - R) * tg; G += (c1[1] - G) * tg; B += (c1[2] - B) * tg;
+
+      /* 테이블에서 되비치는 아래쪽 바운스 라이트 */
+      var bn = (-v * .70 + w * .34 - .06);
+      if(bn > 0){
+        var bAmp = Math.pow(bn, 1.7) * (.18 + .20 * gl) * (.35 + .65 * w);
+        R += (255 - R) * bAmp * .70;
+        G += (250 - G) * bAmp * .76;
+        B += (236 - B) * bAmp * .86;
+      }
+
+      /* 반사 벡터 (시선 = 화면 정면) */
+      var rx = 2 * w * u, ry = 2 * w * v, rz = 2 * w * w - 1;
+
+      /* 창문 반사: 반사 벡터를 화면 평면에 투영해 창틀 모양을 얻는다 */
+      var win = 0, win2 = 0;
+      if(rz > .04){
+        var px = rx / rz, py = ry / rz;
+        win  = softBox(px, -1.80, -0.55, .07) * softBox(py, -1.95, -0.05, .09);
+        win2 = softBox(px, -0.34, -0.06, .05) * softBox(py, -1.80, -0.18, .07);
+      }
+      /* 아주 작은 반짝임 */
+      var hot = Math.pow(Math.max(0, rz * .70 - rx * .46 - ry * .42), 90);
+
+      /* 프레넬 림: 가장자리에서 환경이 비친다 (아래는 테이블빛, 위는 창문빛) */
+      var F = .04 + .96 * Math.pow(1 - w, 4.6);
+      var upT = (-v) * .5 + .5;
+      var envR = 236 + 19 * upT, envG = 244 + 11 * upT, envB = 250 + 5 * upT;
+      var rim = F * .85;
+      R = R * (1 - rim) + envR * rim;
+      G = G * (1 - rim) + envG * rim;
+      B = B * (1 - rim) + envB * rim;
+
+      /* 창문 반사광 */
+      var wsum = (win * .82 + win2 * .34) * gl;
+      if(wsum > 0){
+        R += (255 - R) * Math.min(1, wsum);
+        G += (255 - G) * Math.min(1, wsum);
+        B += (255 - B) * Math.min(1, wsum * 1.0);
+      }
+      /* 점 광택 */
+      if(hot > .002){
+        var hs = hot * .70 * gl;
+        R += (255 - R) * hs; G += (255 - G) * hs; B += (255 - B) * hs;
+      }
+
+      /* 스스로 가려지는 바닥 그늘 */
+      var occl = Math.pow(Math.max(0, v), 3.2) * .34 * (0.4 + 0.6 * w);
+      R *= 1 - occl; G *= 1 - occl; B *= 1 - occl;
+
+      d[i] = R < 0 ? 0 : (R > 255 ? 255 : R);
+      d[i + 1] = G < 0 ? 0 : (G > 255 ? 255 : G);
+      d[i + 2] = B < 0 ? 0 : (B > 255 ? 255 : B);
+      d[i + 3] = inEdge ? Math.round(255 * (1 - inEdge)) : 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  SPHERE[M.id] = cnv;
+  return cnv;
+}
+
+/* 공방 매트 (말랑이가 놓인 작업대) */
 function drawMat(){
-  var mr = R * 1.52;
+  var mr = R * 1.62;
   ctx.save();
-  ctx.translate(cx, cy + R * 0.34);
-  ctx.scale(1, .40);
+  ctx.translate(cx, cy + R * 0.42);
+  ctx.scale(1, .42);
   var g = ctx.createRadialGradient(0, 0, mr * .18, 0, 0, mr);
   g.addColorStop(0, 'rgba(255,252,246,.50)');
   g.addColorStop(.80, 'rgba(255,248,238,.40)');
@@ -1318,20 +1538,102 @@ function drawMat(){
   ctx.restore();
 }
 
+/* ── 구면 밴드: 곡면을 따라 휘는 사각 띠 (φ: 방위, θ: 중심에서의 각) ── */
+function sphPt(phi, th){
+  return [Math.sin(th) * Math.cos(phi), Math.sin(th) * Math.sin(phi)];
+}
+function sphereBand(phi0, phi1, th0, th1, nP, nT){
+  var pts = [], i, t;
+  nP = nP || 14; nT = nT || 6;
+  for(i = 0; i <= nP; i++){ t = phi0 + (phi1 - phi0) * i / nP; pts.push(sphPt(t, th0)); }
+  for(i = 0; i <= nT; i++){ t = th0 + (th1 - th0) * i / nT; pts.push(sphPt(phi1, t)); }
+  for(i = nP; i >= 0; i--){ t = phi0 + (phi1 - phi0) * i / nP; pts.push(sphPt(t, th1)); }
+  for(i = nT; i >= 0; i--){ t = th0 + (th1 - th0) * i / nT; pts.push(sphPt(phi0, t)); }
+  return pts;
+}
+/* 띠의 양 끝이 자연스럽게 사라지도록 하는 그라디언트 */
+function bandGrad(phi0, phi1, a, rMid){
+  var p0 = sphPt(phi0, rMid || 1), p1 = sphPt(phi1, rMid || 1);
+  var g = ctx.createLinearGradient(cx + p0[0] * R, cy + p0[1] * R, cx + p1[0] * R, cy + p1[1] * R);
+  g.addColorStop(0, 'rgba(255,255,255,0)');
+  g.addColorStop(.30, 'rgba(255,255,255,' + a + ')');
+  g.addColorStop(.70, 'rgba(255,255,255,' + a + ')');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  return g;
+}
+
+/* ── 바닥 그림자: 넓은 낙하 그림자 + 진한 접촉 코어 + 컬러 투과(caustic) ── */
+function drawGroundShadow(sc, M){
+  var a = sc * sc;
+  ctx.save();
+  ctx.globalAlpha = a;
+
+  /* 1) 넓게 퍼지는 부드러운 그림자 (아래·오른쪽으로 살짝 밀림) */
+  ctx.save();
+  ctx.translate(cx + R * .10, cy + R * .985);
+  ctx.scale(1, .30);
+  var g1 = ctx.createRadialGradient(0, 0, R * .10, 0, 0, R * 1.30);
+  g1.addColorStop(0, 'rgba(70,38,16,.34)');
+  g1.addColorStop(.38, 'rgba(74,42,18,.22)');
+  g1.addColorStop(.66, 'rgba(78,46,20,.10)');
+  g1.addColorStop(.86, 'rgba(82,50,24,.03)');
+  g1.addColorStop(1, 'rgba(84,52,26,0)');
+  ctx.fillStyle = g1;
+  ctx.beginPath(); ctx.arc(0, 0, R * 1.30, 0, 7); ctx.fill();
+  ctx.restore();
+
+  /* 2) 접촉 코어 그림자 — 말랑이가 테이블에 닿은 자리 (진하고 좁게) */
+  ctx.save();
+  ctx.translate(cx + R * .03, cy + R * .945);
+  ctx.scale(1, .135);
+  var g2 = ctx.createRadialGradient(0, 0, R * .03, 0, 0, R * .96);
+  g2.addColorStop(0, 'rgba(28,12,3,.66)');
+  g2.addColorStop(.34, 'rgba(34,16,6,.52)');
+  g2.addColorStop(.62, 'rgba(42,22,9,.26)');
+  g2.addColorStop(1, 'rgba(50,28,13,0)');
+  ctx.fillStyle = g2;
+  ctx.beginPath(); ctx.arc(0, 0, R * .96, 0, 7); ctx.fill();
+  ctx.restore();
+
+  /* 3) 컬러 투과 그림자 — 말랑이 색이 테이블에 비친다 */
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  ctx.translate(cx + R * .26, cy + R * .985);
+  ctx.scale(1, .13);
+  var g3 = ctx.createRadialGradient(0, 0, R * .02, 0, 0, R * .62);
+  g3.addColorStop(0, hexA(M.c[1], .34));
+  g3.addColorStop(.45, hexA(M.c[2], .16));
+  g3.addColorStop(1, hexA(M.c[2], 0));
+  ctx.fillStyle = g3;
+  ctx.beginPath(); ctx.arc(0, 0, R * .62, 0, 7); ctx.fill();
+  ctx.restore();
+
+  ctx.restore();
+}
+
+/* ── 표면 반사: 스프라이트의 창문 반사 위에 작은 점광만 얹는다 ── */
+function drawSurfaceLight(M, t){
+  var gl = M.gloss;
+  ctx.save();
+  specular(ctx, cx - R * .43, cy - R * .40, R * .070, R * .048, .95 * gl, -.55);
+  specular(ctx, cx - R * .37, cy - R * .485, R * .026, R * .018, .75 * gl, -.4);
+  ctx.restore();
+}
+
 function drawBody(t, now){
   var M = cur;
   if(!GRADS) buildGrads();
   var sc = spawnScale(now);
 
-  var lp = ctx.createRadialGradient(cx, cy - R * .85, R * .08, cx, cy - R * .85, R * 2.5);
-  lp.addColorStop(0, 'rgba(255,255,255,.30)');
-  lp.addColorStop(.55, 'rgba(255,255,255,.07)');
+  var lp = ctx.createRadialGradient(cx, cy - R * .85, R * .08, cx, cy - R * .85, R * 1.95);
+  lp.addColorStop(0, 'rgba(255,255,255,.17)');
+  lp.addColorStop(.55, 'rgba(255,255,255,.045)');
   lp.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = lp;
   ctx.fillRect(cx - R * 3, cy - R * 3, R * 6, R * 6);
 
   ctx.save();
-  ctx.globalAlpha = sc * (.55 + .1 * Math.sin(t * .7));
+  ctx.globalAlpha = sc * (.30 + .06 * Math.sin(t * .7));
   ctx.fillStyle = GRADS.glow;
   ctx.fillRect(cx - R * 2.4, cy - R * 2.4, R * 4.8, R * 4.8);
   ctx.restore();
@@ -1348,87 +1650,52 @@ function drawBody(t, now){
     ctx.fillRect(cx - R * 2.2, cy - R * 2.2, R * 4.4, R * 4.4);
   }
 
-  /* 바닥 그림자 */
-  ctx.save();
-  ctx.globalAlpha = sc * sc;
-  ctx.translate(cx, cy + R * .92);
-  ctx.scale(1.22, .24);
-  ctx.beginPath(); ctx.arc(0, 0, R * .98, 0, 7);
-  ctx.fillStyle = GRADS.shadow; ctx.fill();
-  ctx.restore();
-  ctx.save();
-  ctx.globalAlpha = sc * sc * .6;
-  ctx.translate(cx, cy + R * .94);
-  ctx.scale(1.02, .14);
-  var sh2 = ctx.createRadialGradient(0, 0, R * .1, 0, 0, R * .96);
-  sh2.addColorStop(0, 'rgba(44,22,8,.55)');
-  sh2.addColorStop(.6, 'rgba(44,22,8,.30)');
-  sh2.addColorStop(1, 'rgba(44,22,8,0)');
-  ctx.fillStyle = sh2;
-  ctx.beginPath(); ctx.arc(0, 0, R * .96, 0, 7); ctx.fill();
-  ctx.restore();
+  /* ── 바닥 접촉 그림자 ── */
+  drawGroundShadow(sc, M);
 
+  /* ── 본체 ── */
   buildPath(ctx);
   ctx.save();
   ctx.clip();
 
-  ctx.fillStyle = GRADS.body;
+  /* 1) 바탕색 + 구면 셰이딩 */
+  ctx.fillStyle = M.c[2];
   ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
 
-  drawInside(ctx, M, t);
+  var sp = sphereSprite(M);
+  var brx = R * (1 + .085 * squash), bry = R * SQY * (1 - .115 * squash);
+  ctx.drawImage(sp, cx - brx, cy - bry, brx * 2, bry * 2);
 
-  /* 펄 · 오로라 */
+  /* 2) 속 재료 */
+  drawInside(ctx, M, t);
   if(pearlLv > .015) drawAurora(t);
   drawTrails(t);
   drawPearls(t);
 
-  ctx.fillStyle = GRADS.bottom;
-  ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
-
-  buildPath(ctx);
-  ctx.strokeStyle = GRADS.rim;
-  ctx.lineWidth = R * .075;
-  ctx.stroke();
-
-  var tl = ctx.createLinearGradient(cx, cy - R * .95, cx, cy + R * .25);
-  tl.addColorStop(0, 'rgba(255,255,255,' + (.22 * M.gloss) + ')');
-  tl.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = tl;
-  ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 2.5);
-
-  specular(ctx, cx - R * .22, cy - R * .37, R * .25, R * .095, .40 * M.gloss, -.5);
-  specular(ctx, cx - R * .27, cy - R * .41, R * .135, R * .038, .98 * M.gloss, -.48);
-  specular(ctx, cx - R * .46, cy - R * .12, R * .040, R * .024, .65 * M.gloss, -.4);
-
-  ctx.fillStyle = GRADS.under;
-  ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
-  ctx.fillStyle = GRADS.edge;
-  ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
-
-  var bl = ctx.createRadialGradient(cx, cy + R * .74, R * .02, cx, cy + R * .74, R * .70);
-  bl.addColorStop(0, 'rgba(255,255,255,' + (.24 * M.gloss + .04) + ')');
-  bl.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = bl;
-  ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
-
-  /* 찌른 자국 · 기포 */
-  drawDents(t);
+  /* 3) 속 기포도 구면 음영 안에 놓이게 한다 */
   drawBubbles();
 
-  /* 토핑 */
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = .55;
+  ctx.drawImage(sp, cx - brx, cy - bry, brx * 2, bry * 2);
+  ctx.restore();
+
+  /* 4) 표면 반사 */
+  drawSurfaceLight(M, t);
+
+  /* 5) 토핑 · 찌른 자국 */
   drawTops(t);
+  drawDents(t);
 
   ctx.restore();
 
   drawGarnish(ctx, M, t);
 
+  /* 테두리 */
   buildPath(ctx);
-  ctx.strokeStyle = hexA(M.c[3], .14);
-  ctx.lineWidth = Math.max(2, R * .024);
-  ctx.stroke();
-  buildPath(ctx);
-  ctx.strokeStyle = GRADS.rim;
-  ctx.lineWidth = Math.max(1.6, R * .024);
+  ctx.strokeStyle = hexA(M.c[3], .20);
+  ctx.lineWidth = Math.max(2, R * .026);
   ctx.stroke();
 
   /* 손끝 접촉 그림자 */
@@ -1438,15 +1705,16 @@ function drawBody(t, now){
   pointers.forEach(function(p){
     var d = Math.sqrt((p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy));
     if(d > R * 1.5) return;
-    var rg = ctx.createRadialGradient(p.x, p.y + R * .05, 0, p.x, p.y + R * .05, R * .34);
-    rg.addColorStop(0, 'rgba(8,40,60,.17)');
-    rg.addColorStop(.6, 'rgba(8,40,60,.07)');
+    var rg = ctx.createRadialGradient(p.x + R * .03, p.y + R * .07, 0, p.x + R * .03, p.y + R * .07, R * .38);
+    rg.addColorStop(0, 'rgba(8,40,60,.20)');
+    rg.addColorStop(.55, 'rgba(8,40,60,.08)');
     rg.addColorStop(1, 'rgba(8,40,60,0)');
     ctx.fillStyle = rg;
-    ctx.beginPath(); ctx.arc(p.x, p.y + R * .05, R * .34, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x + R * .03, p.y + R * .07, R * .38, 0, 7); ctx.fill();
   });
   ctx.restore();
 }
+
 /* ═══════════════════════════════════════════
    8. 도구별 표면 요소 (찌른 자국 · 토핑 · 펄)
    ═══════════════════════════════════════════ */
@@ -1529,6 +1797,50 @@ function drawTrails(t){
   }
 }
 
+/* 움푹 패인 자리 — 빛 받는 쪽(아래·오른쪽)은 밝고, 가려진 쪽(위·왼쪽)은 어둡다 */
+function dentShade(pt, sc, alive, c3, seedPhase){
+  /* 1) 들어간 안쪽 그늘 (빛 반대쪽으로 치우침) */
+  ctx.save();
+  ctx.globalAlpha = alive;
+  var g = ctx.createRadialGradient(pt.x - sc * .22, pt.y - sc * .26, sc * .02, pt.x - sc * .04, pt.y - sc * .04, sc * 1.30);
+  g.addColorStop(0, 'rgba(8,18,42,.46)');
+  g.addColorStop(.34, 'rgba(10,22,46,.32)');
+  g.addColorStop(.62, hexA(c3, .26));
+  g.addColorStop(.84, hexA(c3, .10));
+  g.addColorStop(1, hexA(c3, 0));
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(pt.x - sc * .04, pt.y - sc * .04, sc * 1.30, 0, 7); ctx.fill();
+
+  /* 2) 안쪽 아래벽에 맺히는 반사광 */
+  var lg = ctx.createLinearGradient(pt.x - sc * .5, pt.y - sc * .5, pt.x + sc * .55, pt.y + sc * .55);
+  lg.addColorStop(0, 'rgba(255,255,255,0)');
+  lg.addColorStop(.50, 'rgba(255,255,255,.22)');
+  lg.addColorStop(1, 'rgba(255,255,255,.80)');
+  ctx.globalAlpha = alive * .9;
+  ctx.strokeStyle = lg;
+  ctx.lineWidth = Math.max(1.2, sc * .095);
+  ctx.beginPath(); ctx.arc(pt.x, pt.y, sc * .92, Math.PI * .08, Math.PI * .74); ctx.stroke();
+
+  /* 3) 눌린 테두리의 바깥 빛 (빛 받는 쪽 rim) */
+  ctx.globalAlpha = alive * .55;
+  var lg2 = ctx.createLinearGradient(pt.x - sc, pt.y - sc, pt.x + sc, pt.y + sc);
+  lg2.addColorStop(0, 'rgba(255,255,255,.85)');
+  lg2.addColorStop(.5, 'rgba(255,255,255,.25)');
+  lg2.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.strokeStyle = lg2;
+  ctx.lineWidth = Math.max(1, sc * .055);
+  ctx.beginPath(); ctx.arc(pt.x, pt.y, sc * 1.14, Math.PI * 1.06, Math.PI * 1.86); ctx.stroke();
+
+  /* 4) 하이라이트가 휘어 들어간 자국 (반사가 끊겨 보이는 선) */
+  ctx.globalAlpha = alive * .30;
+  ctx.strokeStyle = 'rgba(255,255,255,.8)';
+  ctx.lineWidth = Math.max(1, sc * .045);
+  ctx.beginPath();
+  ctx.arc(pt.x, pt.y, sc * .58, Math.PI * 1.12, Math.PI * 1.66);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawDents(t){
   var now = performance.now();
   for(var i = pokes.length - 1; i >= 0; i--){
@@ -1542,34 +1854,7 @@ function drawDents(t){
     var pt = toScreen(p.x, p.y);
     var sc = p.s * R * (0.82 + fillE * .45);
 
-    /* 움푹 패인 그늘 */
-    ctx.save();
-    ctx.globalAlpha = alive;
-    var c3 = cur.c[3];
-    var g = ctx.createRadialGradient(pt.x, pt.y - sc * .04, sc * .03, pt.x, pt.y, sc * 1.16);
-    g.addColorStop(0, 'rgba(14,22,48,.48)');
-    g.addColorStop(.38, 'rgba(16,24,52,.42)');
-    g.addColorStop(.62, hexA(c3, .40));
-    g.addColorStop(.82, hexA(c3, .16));
-    g.addColorStop(.94, hexA(c3, .04));
-    g.addColorStop(1, hexA(c3, 0));
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(pt.x, pt.y, sc * 1.16, 0, 7); ctx.fill();
-    ctx.globalAlpha = .45 * alive;
-    ctx.beginPath(); ctx.ellipse(pt.x + sc * .05, pt.y + sc * .08, sc * .5, sc * .38, 0, 0, 7);
-    ctx.fillStyle = hexA(c3, .55); ctx.fill();
-    ctx.restore();
-
-    /* 오목한 테두리 빛 */
-    ctx.save();
-    ctx.globalAlpha = .95 * alive;
-    ctx.strokeStyle = 'rgba(255,255,255,.98)';
-    ctx.lineWidth = Math.max(1.4, R * .019);
-    ctx.beginPath(); ctx.arc(pt.x, pt.y, sc * 1.0, Math.PI * .14, Math.PI * .96); ctx.stroke();
-    ctx.globalAlpha = .32 * alive;
-    ctx.lineWidth = Math.max(1, R * .011);
-    ctx.beginPath(); ctx.arc(pt.x, pt.y, sc * 1.26, Math.PI * .10, Math.PI * .90); ctx.stroke();
-    ctx.restore();
+    dentShade(pt, sc, alive, cur.c[3], i);
 
     if(p.heart && alive > .05){
       ctx.save();
@@ -1585,6 +1870,21 @@ function drawDents(t){
       ctx.restore();
     }
   }
+
+  /* 손가락으로 누르고 있는 동안 — 표면이 실제로 움푹 들어간다 */
+  pointers.forEach(function(p){
+    if(p.tool !== 'touch') return;
+    var hold = (now - p.t0) / 1000;
+    if(hold < .08) return;
+    var k = Math.min(1, (hold - .08) / .5);
+    var e = k * k * (3 - 2 * k);
+    var l = toLocal(p.x, p.y);
+    var d = Math.sqrt(l.x * l.x + l.y * l.y);
+    if(d > 1.05) return;
+    var edge = 1 - Math.min(1, Math.max(0, (d - .55) / .5)) * .45;
+    var sc = R * (0.20 + 0.16 * cur.phys.press) * (.55 + .45 * e) * edge;
+    dentShade({ x: p.x, y: p.y }, sc, .30 + .55 * e, cur.c[3], 0);
+  });
 }
 
 function drawBubbles(){
@@ -1592,14 +1892,27 @@ function drawBubbles(){
   for(var i = bubbles.length - 1; i >= 0; i--){
     var b = bubbles[i];
     if(b.life <= 0){ bubbles.splice(i, 1); continue; }
+    var bl = Math.min(1, b.life);
     var pt = toScreen(b.x + Math.sin(b.wob) * .02, b.y);
     ctx.save();
-    ctx.globalAlpha = Math.min(1, b.life) * .82;
-    ctx.beginPath(); ctx.arc(pt.x, pt.y, b.r, 0, 7);
-    ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.1; ctx.stroke();
-    ctx.beginPath(); ctx.arc(pt.x - b.r * .3, pt.y - b.r * .32, b.r * .3, 0, 7);
-    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fill();
+    ctx.globalAlpha = bl * .90;
+    /* 유리 기포: 어두운 쪽 테두리 + 밝은 쪽 테두리 + 작은 반사 */
+    var bg2 = ctx.createRadialGradient(pt.x - b.r * .34, pt.y - b.r * .36, b.r * .05, pt.x, pt.y, b.r * 1.06);
+    bg2.addColorStop(0, 'rgba(255,255,255,.55)');
+    bg2.addColorStop(.55, 'rgba(255,255,255,.16)');
+    bg2.addColorStop(1, 'rgba(255,255,255,.30)');
+    ctx.fillStyle = bg2;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, b.r, 0, 7); ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255,255,255,.35)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, b.r * .96, Math.PI * .95, Math.PI * 1.95); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, b.r * .96, Math.PI * .10, Math.PI * .78); ctx.stroke();
+
+    ctx.beginPath(); ctx.arc(pt.x - b.r * .34, pt.y - b.r * .36, b.r * .26, 0, 7);
+    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill();
     ctx.restore();
   }
 }
@@ -1617,9 +1930,14 @@ function drawTops(t){
       var q = age / .34;
       pop = 1.55 - .55 * q + Math.sin(q * Math.PI) * .18;
     }
-    var s = tp.s * k * pop;
+    /* 구면 투영: 가장자리로 갈수록 작아지고 방사 방향으로 납작해진다 */
+    var PT = projAt(tp.x, tp.y);
+    var s = tp.s * k * pop * PT.k;
     ctx.save();
     ctx.translate(pt.x, pt.y);
+    ctx.rotate(PT.ang);
+    ctx.scale(1, PT.sq);
+    ctx.rotate(-PT.ang);
     ctx.rotate(tp.r);
 
     /* 바닥 그림자 (박힌 느낌) */
