@@ -1046,8 +1046,8 @@ function projAt(lx, ly){
   var z = r < .999 ? Math.sqrt(Math.max(0, 1 - r * r)) : 0;
   return {
     r: r, z: z,
-    k: .58 + .42 * z,           /* 겉보기 크기 */
-    sq: .26 + .74 * z,          /* 구면 눌림(방사 방향 납작함) */
+    k: .62 + .38 * z,           /* 겉보기 크기 */
+    sq: .44 + .56 * z,          /* 구면 눌림(방사 방향 납작함) */
     a: .48 + .52 * z,           /* 밝기 */
     ang: Math.atan2(ly * SQY, lx)
   };
