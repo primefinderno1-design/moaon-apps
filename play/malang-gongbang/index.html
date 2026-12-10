@@ -856,8 +856,14 @@ function drawGarnish(c, M, t){
   var s = R * .24;
   var type = M.garnish;
   c.save();
-  c.translate(x, y - s * .15);
+  c.translate(x, y + s * .10);
   c.rotate(Math.sin(t * .8) * .05);
+  /* 장식이 표면에 닿는 그림자 */
+  var dsh = c.createRadialGradient(0, s * .45, 0, 0, s * .45, s * .9);
+  dsh.addColorStop(0, 'rgba(6,40,60,.18)');
+  dsh.addColorStop(1, 'rgba(6,40,60,0)');
+  c.fillStyle = dsh;
+  c.beginPath(); c.ellipse(0, s * .45, s * .85, s * .4, 0, 0, 7); c.fill();
           if(type === 'dew'){
       var g = c.createRadialGradient(-s*.2, -s*.3, s*.05, 0, 0, s*.9);
       g.addColorStop(0, 'rgba(255,255,255,.98)'); g.addColorStop(1, 'rgba(190,240,255,.62)');
@@ -1023,11 +1029,11 @@ function drawBody(t, now){
   ctx.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 2.5);
 
   /* 넓고 부드러운 광택 */
-  specular(ctx, cx - R * .24, cy - R * .40, R * .26, R * .10, .40 * M.gloss, -.5);
+  specular(ctx, cx - R * .22, cy - R * .37, R * .25, R * .095, .40 * M.gloss, -.5);
 
   /* 또렷한 스펙큘러 */
-  specular(ctx, cx - R * .31, cy - R * .45, R * .135, R * .040, .98 * M.gloss, -.48);
-  specular(ctx, cx - R * .48, cy - R * .12, R * .042, R * .026, .65 * M.gloss, -.4);
+  specular(ctx, cx - R * .27, cy - R * .41, R * .135, R * .038, .98 * M.gloss, -.48);
+  specular(ctx, cx - R * .46, cy - R * .12, R * .040, R * .024, .65 * M.gloss, -.4);
 
   /* 가장자리 어둡게 · 바닥 그늘 */
   ctx.fillStyle = GRADS.under;
