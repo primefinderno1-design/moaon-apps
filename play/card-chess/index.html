@@ -93,8 +93,8 @@
   #mascot.tap img{animation:hop .42s ease}
   @keyframes hop{0%{transform:scale(1)}35%{transform:scale(1.06) rotate(-2deg)}60%{transform:scale(.97) rotate(1.5deg)}100%{transform:scale(1)}}
   .logo{position:absolute;left:-16px;right:-16px;top:-4px;text-align:center;pointer-events:none;padding:8px 16px 16px}
-  .logo::before{content:'';position:absolute;left:0;right:0;top:-40px;height:190px;z-index:-1;
-    background:radial-gradient(70% 100% at 50% 30%, rgba(8,6,16,.72) 0%, rgba(8,6,16,.34) 55%, rgba(8,6,16,0) 100%)}
+  /* 타이틀 뒤 어둡기 — 모양이 사각형으로 보여 꺼 둔다(타이틀은 자체 그림자로 충분) */
+  .logo::before{content:'';position:absolute;left:0;right:0;top:-40px;height:190px;z-index:-1;display:none}
   .logo .kicker{font-family:var(--round);font-size:11px;letter-spacing:.34em;color:#FFD772;opacity:.92;
     text-shadow:0 2px 6px rgba(0,0,0,.8)}
   .logo h1{margin:2px 0 0;font-family:var(--round);font-weight:400;font-size:34px;line-height:1.02;letter-spacing:-.02em;
@@ -371,6 +371,38 @@
   .vignette.on{animation:vig .55s ease}
   @keyframes vig{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
   .shelftip{font-size:10px;color:#9D91B4;text-align:center;margin-top:6px}
+
+  /* ── 데스크톱(PC) ─────────────────────────────────────────
+     모바일 화면비 그대로를 화면 가운데 '모바일 프레임'으로 고정한다.
+     · 폭이 넓어도 상단 바·체스판·카드가 늘어나지 않는다
+     · 창 높이가 낮은 노트북에서도 잘리지 않게 프레임 높이를 뷰포트에 맞춘다 */
+  @media (min-width:640px){
+    html{background:#05040B}
+    body{display:flex;align-items:center;justify-content:center;padding-bottom:0}
+    #app{
+      width:min(462px,100vw);
+      height:min(100dvh,820px);
+      border-radius:26px;overflow:hidden;
+      border:1.5px solid rgba(247,201,72,.34);
+      box-shadow:0 0 0 1px rgba(0,0,0,.8), 0 0 0 7px rgba(14,11,26,.9), 0 0 0 8.5px rgba(247,201,72,.16),
+                 0 26px 60px rgba(0,0,0,.78), 0 0 90px rgba(255,190,80,.10)}
+    /* 프레임 바깥은 배경을 죽여 게임 화면에 시선이 가게 */
+    #bg::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;
+      background:radial-gradient(58% 62% at 50% 50%, rgba(4,3,10,0) 0%, rgba(4,3,10,.42) 56%, rgba(4,3,10,.88) 100%)}
+    /* 시트·토스트도 프레임 안에 붙인다 */
+    .scrim,#toast,#adSlot{position:absolute}
+    /* 카드 글자를 PC에서도 읽히게 살짝 키운다(높이는 그대로 → 판 안 잘림) */
+    .card .ci{width:54px;height:54px}
+    .card .cn{font-size:12px}
+    .card .cd{font-size:9.7px;line-height:1.25}
+    .card .cost{font-size:9px}
+  }
+  @media (min-width:640px) and (max-height:660px){
+    /* 아주 낮은 창: 카드 높이를 줄여 체스판 자리를 확보 */
+    .card,.reroll{height:106px}
+    .card .ci{width:44px;height:44px}
+    .board-wrap::before,.board-wrap::after{font-size:8.5px}
+  }
 </style>
 </head>
 <body>
