@@ -12,9 +12,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon.svg">
-<link rel="preload" as="image" href="assets/hero-frame.webp?v=28">
+<link rel="preload" as="image" href="assets/hero-loop.webp?v=29" fetchpriority="high">
 <link rel="preload" as="image" href="assets/mascot-scholar.webp?v=22">
-<link rel="stylesheet" href="assets/app.css?v=28">
+<link rel="stylesheet" href="assets/app.css?v=29">
 </head>
 <body>
 <div class="app" id="app">
@@ -40,9 +40,7 @@
     <section class="view" id="view-home">
       <div class="hero">
         <div class="hero-clip">
-          <video class="hero-video" id="heroVideo" src="assets/hero-loop.mp4?v=28"
-                 poster="assets/hero-frame.webp?v=28" autoplay loop muted playsinline preload="auto"
-                 disablepictureinpicture aria-hidden="true"></video>
+          <img class="hero-media" src="assets/hero-loop.webp?v=29" alt="" aria-hidden="true" decoding="async">
           <div class="hero-shade"></div>
         </div>
         <div class="hero-in">
@@ -243,6 +241,6 @@
 
 <script src="assets/questions.js?v=22"></script>
 <script src="toss-adapter.js?v=22"></script>
-<script src="assets/app.js?v=28"></script>
+<script src="assets/app.js?v=29"></script>
 </body>
 </html>

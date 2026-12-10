@@ -5,11 +5,12 @@
 - 라이브: https://primefinderno1-design.github.io/moaon-apps/play/daily-korean/
 - 허브에는 `?test=1`에서만 노출 (`https://primefinderno1-design.github.io/moaon-apps/?test=1`)
 
-## 무엇이 바뀌었나 (2026-12-11 히어로 영상)
+## 무엇이 바뀌었나 (2026-12-11 히어로 애니메이션 · Animated WebP)
 
-- 정적인 WebP를 CSS로 흔들던 종이인형식 배너를 걷어내고, 한옥 서재에 선 먹돌 훈장이 눈을 깜빡이고 미소 짓고 붓을 흔들며 고개를 끄덕이는 **AI 애니메이션 루프 영상**(`hero-loop.mp4`)으로 교체했다.
-- `<video autoplay loop muted playsinline poster>` — iOS/Android 자동재생, 시작·끝 크로스페이드로 이음새 없이 반복. `prefers-reduced-motion`이면 자동재생하지 않고 포스터만 보여 준다.
-- 캐릭터를 누르면 말풍선·효과음·반짝임·파문은 그대로 동작하고, 홈 화면을 벗어나면 영상을 멈춰 배터리를 아낀다.
+- 정적인 WebP를 CSS로 흔들던 종이인형식 배너를 걷어내고, 한옥 서재에 선 먹돌 훈장이 눈을 깜빡이고 미소 짓고 붓을 흔들며 고개를 끄덕이는 **AI 애니메이션 루프**를 넣었다.
+- `<video autoplay loop muted playsinline>`는 안드로이드 인앱 웹뷰·모바일 브라우저·절전 모드·`prefers-reduced-motion`에서 자동재생이 막혀 정지 화면만 보이는 일이 있었다. 자동재생 정책을 타지 않는 **`<img>` + Animated WebP**(`hero-loop.webp`, 720×405·55프레임·12fps·4.6초·무한 루프·약 1.4MB)로 바꿔 열자마자 어디서든 움직인다.
+- 영상 재생/일시정지 JS와 포스터를 걷어내 코드와 배터리 부담을 줄였다.
+- 캐릭터를 누르면 말풍선·효과음·반짝임·파문은 그대로 동작한다.
 
 ## 무엇이 바뀌었나 (2026-12-10 전면 리뉴얼)
 
@@ -28,9 +29,8 @@
 | `assets/app.css` | 한지·금박 UI, 3D 버튼, 도장·꽃가루·진행 바 모션 |
 | `assets/app.js` | 데일리 3문제, 점수·등급, 효과음(WebAudio), 공유, 오답 노트 |
 | `assets/questions.js` | 문제 120개 (2지선다 78 + 4지선다 42) |
-| `assets/hero-loop.mp4` | 상단 히어로 루프 영상 (AI 애니메이션, 1024×576·4.6초·무음·약 0.37MB) |
-| `assets/hero-frame.webp` | 히어로 영상 포스터(첫 프레임) · 영상 로딩 전 대체 이미지 |
-| `assets/hero-study.webp` | 히어로 원화(한옥 서재) · 영상 제작용 원본 |
+| `assets/hero-loop.webp` | 상단 히어로 루프 이미지 (Animated WebP, AI 애니메이션 720×405·55프레임·12fps·4.6초·무한 루프·약 1.4MB) |
+| `assets/hero-study.webp` | 히어로 원화(한옥 서재) · 애니메이션 제작용 원본 |
 | `assets/mascot-scholar.webp` · `mascot-cheer.webp` | 먹돌 훈장 마스코트 (기본·환호), 투명 배경 |
 | `assets/award-scroll.webp` | 장원급제 족자 엠블럼 |
 | `assets/serif-bold.woff2` · `serif-reg.woff2` | 제목용 명조(Gowun Batang, OFL) 서브셋 |
