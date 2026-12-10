@@ -1053,7 +1053,10 @@ function drawBody(t, now){
   ctx.lineWidth = Math.max(1.2, R * .014);
   ctx.stroke();
 
-  /* 손끝 접촉 그림자 */
+  /* 손끝 접촉 그림자 (말랑이 위에만) */
+  ctx.save();
+  buildPath(ctx);
+  ctx.clip();
   pointers.forEach(function(p){
     var d = Math.sqrt((p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy));
     if(d > R * 1.5) return;
@@ -1064,6 +1067,7 @@ function drawBody(t, now){
     ctx.fillStyle = rg;
     ctx.beginPath(); ctx.arc(p.x, p.y + R * .05, R * .34, 0, 7); ctx.fill();
   });
+  ctx.restore();
 }
 
 /* ── 장식 입자 ── */
