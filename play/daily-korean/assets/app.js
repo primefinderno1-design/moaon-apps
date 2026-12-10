@@ -192,8 +192,8 @@
     void el.offsetWidth;
     el.classList.add('on');
     clearTimeout(stamp._a); clearTimeout(stamp._b);
-    stamp._a = setTimeout(function () { el.classList.add('out'); }, 640);
-    stamp._b = setTimeout(function () { el.hidden = true; el.classList.remove('on', 'out'); }, 1080);
+    stamp._a = setTimeout(function () { el.classList.add('out'); }, 1050);
+    stamp._b = setTimeout(function () { el.hidden = true; el.classList.remove('on', 'out'); }, 1700);
   }
   function petals() {
     var fx = $('#fx'); fx.innerHTML = '';
@@ -395,7 +395,7 @@
       $('#qEx').parentNode.hidden = (cur.ex === cur.opts[cur.a]);
       next.hidden = false;
       hint.querySelector('span').textContent = P.i === P.qs.length - 1
-        ? '해설을 읽고 오늘의 결과를 볼까요'
+        ? (P.mode === 'practice' ? '해설을 읽고 연습을 마칠까요' : '해설을 읽고 오늘의 결과를 볼까요')
         : '해설을 읽고 다음 걸음으로';
       next.querySelector('span').textContent =
         P.i === P.qs.length - 1 ? (P.mode === 'practice' ? '연습 마치기' : '결과 보기') : '다음 걸음';
@@ -729,7 +729,7 @@
     });
     var tabsHidden = (name === 'play' || name === 'result');
     $('#tabs').hidden = tabsHidden;
-    if (name === 'home') tab = 'home';
+    if (name === 'home') { tab = 'home'; renderHome(); }
     $('#main').scrollTop = 0;
   }
 

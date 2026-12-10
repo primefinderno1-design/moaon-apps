@@ -45,7 +45,7 @@ h1,h2,h3,p,ol,ul{margin:0}
   position:relative;display:flex;flex-direction:column;
   width:100%;max-width:430px;height:100dvh;margin:0 auto;overflow:hidden;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%238E6B22' stroke-opacity='.055' stroke-width='1'%3E%3Cpath d='M0 0h56v56H0z'/%3E%3Cpath d='M28 0v56M0 28h56'/%3E%3Ccircle cx='28' cy='28' r='7'/%3E%3C/g%3E%3C/svg%3E") 0 0/56px 56px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%238E6B22' stroke-opacity='.05' stroke-width='1'%3E%3Cpath d='M0 0h64v64H0z'/%3E%3Cpath d='M32 0v64M0 32h64'/%3E%3C/g%3E%3C/svg%3E") 0 0/64px 64px,
     radial-gradient(120% 46% at 50% -8%, #FFFDF7 0%, rgba(255,253,247,0) 62%),
     linear-gradient(180deg,#F9F2E3 0%,#F4EAD5 48%,#EFE2C8 100%);
 }
@@ -110,7 +110,7 @@ main::-webkit-scrollbar{width:0}
 .hero-shade{
   position:absolute;inset:0;
   background:
-    linear-gradient(102deg,rgba(12,18,34,.72) 0%,rgba(12,18,34,.42) 42%,rgba(12,18,34,.05) 68%,rgba(12,18,34,0) 82%),
+    linear-gradient(102deg,rgba(12,18,34,.62) 0%,rgba(12,18,34,.3) 44%,rgba(12,18,34,.04) 70%,rgba(12,18,34,0) 84%),
     linear-gradient(180deg,rgba(18,24,42,.3) 0%,rgba(18,24,42,0) 30%,rgba(16,23,42,.5) 72%,rgba(14,20,38,.94) 100%),
     radial-gradient(120% 80% at 100% 100%,rgba(194,155,69,.4),transparent 62%);
 }
@@ -269,7 +269,7 @@ main::-webkit-scrollbar{width:0}
 }
 .blank{display:inline-block;min-width:2.4em;margin:0 3px;border-bottom:2.5px solid #C9A75E;vertical-align:-.06em}
 .blank.on{
-  min-width:0;margin:0;border-bottom-color:transparent;color:#8E3A2C;padding:0 3px;
+  min-width:0;margin:0;border-bottom-color:transparent;color:#8E3A2C;padding:0 2px;
   background:linear-gradient(180deg,transparent 60%,#F8DCC4 60%);border-radius:3px;
 }
 
@@ -303,7 +303,7 @@ main::-webkit-scrollbar{width:0}
 }
 .opt.no .mk{background:linear-gradient(180deg,#BE6353,#A24A3B);color:#fff}
 .opt.no .chk{opacity:1;color:#A24A3B}
-.opt.dim{opacity:.45}
+.opt.dim{opacity:.5}
 
 /* 낙관 도장 */
 .stamp{
@@ -390,7 +390,9 @@ main::-webkit-scrollbar{width:0}
 }
 .psumm-mascot{width:104px;height:auto;margin:-6px auto 0;display:block;filter:drop-shadow(0 10px 14px rgba(30,42,74,.24))}
 .psumm-cap{font-size:11px;font-weight:800;letter-spacing:.06em;color:#8A6B2E;margin-top:4px}
-.psumm-score{font-family:var(--serif);font-size:44px;font-weight:700;color:#8E3A2C;line-height:1.1}
+.psumm-score{display:flex;align-items:baseline;justify-content:center;gap:2px;margin-top:2px}
+.psumm-score b{font-family:var(--serif);font-size:44px;font-weight:700;color:#8E3A2C;line-height:1.05}
+.psumm-score span{font-size:16px;font-weight:800;color:var(--mute-2)}
 .psumm-msg{font-size:13px;font-weight:700;color:var(--ink-3);margin-top:2px}
 .psumm .btn3d{margin-top:12px}
 
@@ -501,7 +503,7 @@ main::-webkit-scrollbar{width:0}
   font-family:var(--serif);font-size:20px;color:#B9A986;border:1.5px dashed #D8C7A6;
 }
 .empty p{font-size:12.5px;font-weight:700;color:var(--mute)}
-.mini-btn{align-self:center;margin:16px 0 4px;padding:8px 13px;border-radius:10px;font-size:11.5px;font-weight:800;color:var(--mute);background:#EFE3C9;border:1px solid #E2D2B1}
+.mini-btn{align-self:center;margin:auto 0 6px;padding:8px 13px;border-radius:10px;font-size:11.5px;font-weight:800;color:var(--mute);background:#EFE3C9;border:1px solid #E2D2B1}
 
 /* ── 탭 ──────────────────────────────── */
 .tabs{
