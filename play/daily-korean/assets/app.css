@@ -68,7 +68,7 @@ main{
   overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:2px calc(20px + var(--sr)) 18px calc(20px + var(--sl));
 }
-.view{display:flex;flex-direction:column}
+.view{display:flex;flex-direction:column;min-height:100%}
 [hidden]{display:none!important}
 
 /* 통계 */
@@ -113,7 +113,7 @@ main{
 .opt{
   position:relative;
   display:flex;align-items:center;justify-content:center;
-  min-height:58px;padding:12px 44px;
+  min-height:58px;padding:12px 52px;
   background:#F7F9FA;border:1.5px solid transparent;border-radius:16px;
   font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.35;
   word-break:keep-all;
@@ -301,4 +301,10 @@ main{
   z-index:60;padding:11px 18px;border-radius:14px;
   background:rgba(25,31,40,.92);color:#fff;font-size:14px;font-weight:700;
   white-space:nowrap;animation:up .18s ease both;
+}
+
+/* 오늘 화면 하단 안내 */
+.hint{
+  margin-top:auto;padding:20px 0 2px;
+  text-align:center;font-size:13.5px;font-weight:600;color:var(--ter);
 }

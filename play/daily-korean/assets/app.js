@@ -158,7 +158,7 @@
         res.textContent = '정답이에요!';
       } else {
         res.className = 'result bad';
-        res.textContent = '아쉬워요 · 정답은 ‘' + q.opts[q.a] + '’';
+        res.textContent = '아쉬워요';
       }
       $('#qExplain').hidden = false;
       $('#qWhy').textContent = q.why;
