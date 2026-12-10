@@ -1766,7 +1766,7 @@ function drawWaks(t){
 var GL3D = (function(){
   var cvs = document.createElement('canvas');
   var gl = null, prog = null, ok = false, err = '';
-  var SU = 96, SV = 64, W1 = SU + 1;
+  var SU = 112, SV = 72, W1 = SU + 1;
   var NV = W1 * (SV + 1);
   var DIR = new Float32Array(NV * 3);
   var POS = new Float32Array(NV * 3);
@@ -2086,10 +2086,22 @@ var GL3D = (function(){
         c3 = (v + W1) * 3; a3 = (v - W1) * 3;
         bx = pos[c3] - pos[a3]; by = pos[c3 + 1] - pos[a3 + 1]; bz = pos[c3 + 2] - pos[a3 + 2];
         nx = ay * bz - az * by; ny = az * bx - ax * bz; nz = ax * by - ay * bx;
-        l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
-        nrm[v * 3] = nx / l * nSign;
-        nrm[v * 3 + 1] = ny / l * nSign;
-        nrm[v * 3 + 2] = nz / l * nSign;
+        var la = Math.sqrt(ax * ax + ay * ay + az * az);
+        var lb = Math.sqrt(bx * bx + by * by + bz * bz);
+        l = Math.sqrt(nx * nx + ny * ny + nz * nz);
+        var p3 = v * 3;
+        if(l < 1e-9 || l < la * lb * 0.06){
+          /* 평평한 혹 꼭대기처럼 법선이 무너지는 자리는 중심 방향으로 대신한다 */
+          nx = pos[p3]; ny = pos[p3 + 1]; nz = pos[p3 + 2];
+          l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+          nrm[p3] = nx / l;
+          nrm[p3 + 1] = ny / l;
+          nrm[p3 + 2] = nz / l;
+          continue;
+        }
+        nrm[p3] = nx / l * nSign;
+        nrm[p3 + 1] = ny / l * nSign;
+        nrm[p3 + 2] = nz / l * nSign;
       }
       nrm[(j * W1 + SU) * 3] = nrm[(j * W1) * 3];
       nrm[(j * W1 + SU) * 3 + 1] = nrm[(j * W1) * 3 + 1];
