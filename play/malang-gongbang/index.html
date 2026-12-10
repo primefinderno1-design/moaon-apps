@@ -865,14 +865,18 @@ function drawGarnish(c, M, t){
   c.fillStyle = dsh;
   c.beginPath(); c.ellipse(0, s * .45, s * .85, s * .4, 0, 0, 7); c.fill();
           if(type === 'dew'){
-      var g = c.createRadialGradient(-s*.2, -s*.3, s*.05, 0, 0, s*.9);
-      g.addColorStop(0, 'rgba(255,255,255,.98)'); g.addColorStop(1, 'rgba(190,240,255,.62)');
+      /* 표면에 맺힌 물방울 */
+      var g = c.createRadialGradient(-s*.22, -s*.26, s*.04, 0, s*.05, s*.72);
+      g.addColorStop(0, 'rgba(255,255,255,.98)');
+      g.addColorStop(.55, 'rgba(226,248,255,.75)');
+      g.addColorStop(1, 'rgba(150,225,255,.45)');
       c.beginPath();
-      c.moveTo(0, -s * .95);
-      c.bezierCurveTo(s * .72, -s * .2, s * .6, s * .62, 0, s * .62);
-      c.bezierCurveTo(-s * .6, s * .62, -s * .72, -s * .2, 0, -s * .95);
+      c.ellipse(0, 0, s * .52, s * .40, 0, 0, 7);
       c.fillStyle = g; c.fill();
-      c.beginPath(); c.arc(-s * .18, -s * .05, s * .16, 0, 7);
+      c.beginPath();
+      c.ellipse(0, s * .03, s * .52, s * .40, 0, 0, 7);
+      c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = s * .05; c.stroke();
+      c.beginPath(); c.arc(-s * .16, -s * .12, s * .12, 0, 7);
       c.fillStyle = 'rgba(255,255,255,.95)'; c.fill();
     } else if(type === 'leaf'){
       c.rotate(-.35);
