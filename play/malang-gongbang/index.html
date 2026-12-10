@@ -1983,7 +1983,7 @@ var GL3D = (function(){
       var pk = pokes[i];
       var age = now - pk.t0;
       if(age > 3200) continue;
-      var fall = 1 - age / 3200;
+      var fall = age < 900 ? 1 : 1 - (age - 900) / 2300;
       var px2 = pk.x, py2 = -pk.y;
       var l3 = Math.sqrt(px2 * px2 + py2 * py2);
       if(l3 > 0.975){ px2 *= 0.975 / l3; py2 *= 0.975 / l3; l3 = 0.975; }
