@@ -460,7 +460,6 @@
       copyText(text).then(function (ok) { toast(ok ? '복사했어요' : '복사하지 못했어요'); });
     }
   });
-  $('#btnCloseShare').addEventListener('click', closeShare);
   $('#shareBack').addEventListener('click', function (e) {
     if (e.target === $('#shareBack')) closeShare();
   });
