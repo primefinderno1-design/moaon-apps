@@ -591,7 +591,14 @@
     var T = TITLES[got];
     $('#shDate').textContent = dateShort(TODAY) + ' · 우리말 나드리';
     $('#shTitle').textContent = T.t;
-    $('#shSeals').textContent = r.ok.map(function (v) { return v ? '🟢' : '🔴'; }).join(' ');
+    var seals = $('#shSeals');
+    seals.textContent = '';
+    r.ok.forEach(function (v) {
+      var i = document.createElement('i');
+      i.className = v ? 'ok' : 'no';
+      i.textContent = v ? '✓' : '✕';
+      seals.appendChild(i);
+    });
     $('#shMeta').textContent = tierOf(S.pts).n + ' · ' + S.pts + '점';
     $('#shareBack').hidden = false;
   }
