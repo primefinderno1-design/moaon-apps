@@ -4141,6 +4141,7 @@ window.__mg = {
   get audio(){ return ac ? ac.state : 'none'; },
   get gl(){ return GL3D.ok; },
   get glErr(){ return GL3D.err; },
+  get glCanvas(){ return GL3D.canvas; },
   get waksAlive(){ return wakAlive(); },
   wakAdd: wakAdd,
   wakPopped: function(){ return waks.filter(function(w){ return w.pop > 0; }).length; },
