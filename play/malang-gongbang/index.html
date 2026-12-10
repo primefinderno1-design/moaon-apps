@@ -566,8 +566,19 @@ function diffuse(D){
 }
 
 var SQY = 0.955;
-function restX(i){ return cx + UX[i] * R * SHAPE[i]; }
-function restY(i){ return cy + UY[i] * R * SHAPE[i] * SQY; }
+var squash = 0;
+function restX(i){ return cx + UX[i] * R * SHAPE[i] * (1 + .055 * squash); }
+function restY(i){ return cy + UY[i] * R * SHAPE[i] * SQY * (1 - .075 * squash); }
+
+function updateSquash(dt){
+  var target = 0, now = performance.now();
+  pointers.forEach(function(p){
+    var hold = Math.min(1, (now - p.t0) / 460);
+    if(hold > target) target = hold;
+  });
+  var k = 1 - Math.exp(-dt * 9);
+  squash += (target - squash) * k;
+}
 
 function applyGrabs(h){
   var maxD = R * cur.phys.maxPull;
@@ -575,7 +586,14 @@ function applyGrabs(h){
   pointers.forEach(function(p){
     var ang = Math.atan2(p.y - cy, p.x - cx);
     var hold = (now - p.t0) / 1000;
-    var dent = R * cur.phys.press * (0.09 + 0.30 * Math.min(1, hold / 0.55));
+    var distC = Math.sqrt((p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy));
+    /* 가장자리를 만질수록 국소 변형, 가운데를 누르면 전체가 납작해진다 */
+    var prox = (distC - R * .45) / (R * .55);
+    prox = prox < 0 ? 0 : (prox > 1 ? 1 : prox);
+    /* 끌어당기면 가운데에서 시작해도 표면이 따라온다 */
+    var dragBoost = Math.min(1, p.moved / (R * .75)) * .9;
+    if(dragBoost > prox) prox = dragBoost;
+    var dent = R * cur.phys.press * (0.10 + 0.32 * Math.min(1, hold / 0.55)) * prox;
     var strength = 0.58;
     for(var i = 0; i < N; i++){
       var dA = ang - ANG[i];
@@ -584,7 +602,7 @@ function applyGrabs(h){
       if(ad > 1.65) continue;
       var w = Math.exp(-(ad * ad));
       var rx = restX(i), ry = restY(i);
-      var ox = p.x - rx, oy = p.y - ry;
+      var ox = (p.x - rx) * prox, oy = (p.y - ry) * prox;
       var m = Math.sqrt(ox * ox + oy * oy);
       if(m > maxD){ ox = ox * maxD / m; oy = oy * maxD / m; }
       /* 안쪽으로는 표면이 중심을 넘지 않게 제한 */
@@ -604,6 +622,7 @@ function applyGrabs(h){
 
 function stepPhysics(dt){
   var ph = cur.phys;
+  updateSquash(dt);
   var subs = ph.stiff >= 140 ? 2 : 1;
   var h = dt / subs;
   for(var s = 0; s < subs; s++){
@@ -701,8 +720,8 @@ function posePoints(t, now){
   var sc = spawnScale(now);
   for(var i = 0; i < N; i++){
     var rr = R * SHAPE[i] * sc + Math.sin(t * 1.35 + i * 0.21) * R * 0.007;
-    PTS[i].x = cx + UX[i] * rr + DX[i];
-    PTS[i].y = cy + UY[i] * rr * SQY + DY[i];
+    PTS[i].x = cx + UX[i] * rr * (1 + .055 * squash) + DX[i];
+    PTS[i].y = cy + UY[i] * rr * SQY * (1 - .075 * squash) + DY[i];
   }
 }
 
