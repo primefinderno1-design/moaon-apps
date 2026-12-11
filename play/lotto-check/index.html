@@ -803,9 +803,9 @@ function renderStrip(){
   const r645 = ROUNDS[ROUNDS.length-1].r + 1;
   const r720 = PENSION[0].r + 1;
   $('#nx645').textContent = '제'+r645+'회 · '+dateShort(d6.getFullYear()+'-'+pad2(d6.getMonth()+1)+'-'+pad2(d6.getDate()))+' (토)';
-  $('#nx645t').textContent = countdown(d6) + ' · 구매 마감 20:00';
+  $('#nx645t').textContent = countdown(d6) + ' · 판매 마감 20:00';
   $('#nx720').textContent = '제'+r720+'회 · '+dateShort(d7.getFullYear()+'-'+pad2(d7.getMonth()+1)+'-'+pad2(d7.getDate()))+' (목)';
-  $('#nx720t').textContent = countdown(d7) + ' · 구매 마감 19:00';
+  $('#nx720t').textContent = countdown(d7) + ' · 판매 마감 19:00';
 }
 
 /* ══════ 로또 회차 렌더 ══════ */
@@ -836,7 +836,7 @@ function renderRound(){
     const p = r.prize[i], w = r.win[i];
     return '<div class="pr">'+
       '<span class="r'+(i===0?' p1':'')+'">'+nm+'</span>'+
-      '<span class="amtv">'+wonShort(p)+'<small>· 세후 '+wonShort(netOf(p))+'</small></span>'+
+      '<span class="amtv">'+wonShort(p)+'<small> · 세후 '+wonShort(netOf(p))+'</small></span>'+
       '<span class="cnt">'+nf(w)+'명</span>'+
     '</div>';
   }).join('');
