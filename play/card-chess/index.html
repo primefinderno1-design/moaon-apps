@@ -1596,6 +1596,7 @@
   var T_NAME = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
   var K_NAME = { k: '왕', q: '여왕', r: '차(룩)', b: '상(비숍)', n: '마(나이트)', p: '병(폰)' };
   var K_MARK = { k: '왕', q: '여', r: '차', b: '상', n: '마', p: '병' };
+  var ART_V = '?v=5';       // 기물 그림 캐시 갱신용 버전
   var PIECE_SCALE = 1.04;   // 말을 칸에 꽉 차게 (그림 자체 여백이 있어 이웃과 붙지 않음)
   var MARK_SIZE = 0.35;     // 뱃지 지름 = 말 크기 × 이 값
   var PIECE_LABEL = { k: '킹', q: '퀸', r: '룩', b: '비숍', n: '나이트', p: '폰' };
@@ -1951,7 +1952,7 @@
     var d = document.createElement('div');
     d.className = 'pc ' + (p.c === 'w' ? 'p' : 'e');
     d.dataset.id = p.id;
-    d.innerHTML = '<div class="base"></div><img class="idle" src="assets/' + (p.c === 'w' ? 'p_' : 'e_') + T_NAME[p.t] + '.webp" alt="' +
+    d.innerHTML = '<div class="base"></div><img class="idle" src="assets/' + (p.c === 'w' ? 'p_' : 'e_') + T_NAME[p.t] + '.webp' + ART_V + '" alt="' +
       (p.c === 'w' ? '아군 ' : '적군 ') + K_NAME[p.t] + '">' +
       '<b class="rank">' + K_MARK[p.t] + '</b>' +
       '<div class="warn"></div><div class="shd"></div><div class="frz"></div>';
@@ -1984,7 +1985,7 @@
       }
       // 승급 등으로 말 종류가 바뀌면 그림·뱃지 글자를 함께 갱신
       var im = pe.querySelector('img');
-      var src = 'assets/' + (p.c === 'w' ? 'p_' : 'e_') + T_NAME[p.t] + '.webp';
+      var src = 'assets/' + (p.c === 'w' ? 'p_' : 'e_') + T_NAME[p.t] + '.webp' + ART_V;
       if (im.getAttribute('src') !== src) im.src = src;
       im.alt = (p.c === 'w' ? '아군 ' : '적군 ') + K_NAME[p.t];
       var rk = pe.querySelector('.rank');
