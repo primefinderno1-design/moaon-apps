@@ -32,11 +32,17 @@
 - **보상형 2곳**: ① 힌트(오답 보기 2개 제거) ② 연습 하트 소진 시 부활.
   둘 다 `[AD] 광고 보고 …` / `그냥 풀기`·`여기서 마치기` 안내 시트를 거칩니다.
 - 광고가 준비되지 않았거나 일반 브라우저에서는 안내 시트 없이 그대로 진행됩니다.
-- 광고 그룹 ID는 `toss-adapter.js` 상단 두 상수에 넣습니다(현재 비어 있음 → 광고 비활성).
+- 광고 그룹 ID는 `toss-adapter.js` 상단 두 상수에 넣습니다(2026-12-11 콘솔 발급 완료).
   ```js
-  var AD_FULLSCREEN_ID = '';   // 결과 직전 전면
-  var AD_REWARD_ID     = '';   // 힌트·부활 보상형
+  var AD_FULLSCREEN_ID = 'ait.v2.live.36919448c1764ff4';   // 하루5문제_결과전면
+  var AD_REWARD_ID     = 'ait.v2.live.2da24a2d3c984785';   // 하루5문제_힌트부활(보상 '힌트' 1개)
   ```
+
+## 토스 앱인토스 등록 정보 (2026-12-11)
+
+- 앱 이름 `하루 5문제 상식 퀴즈` / appName **`daily-quiz5`** (서이유통 70099, 비게임 · 엔터테인먼트 > 퀴즈·두뇌 > 퀴즈)
+- 첫 버전 **`20261211-1`** (SDK 4.0.0-beta.0 AITBUNDL, deploymentId `01a2649a-65d1-7173-a35e-aec7cf744d2f`) — 2026-12-11 19:23 검토 요청, `검토 중`
+- 빌드: `apps-in-toss/daily-quiz` 에서 `./sync-dist.sh && node_modules/.bin/ait build` → `daily-quiz5.ait`
 
 ## 화면
 
