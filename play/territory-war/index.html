@@ -1886,7 +1886,7 @@
       if (!slb) continue;
       var dx = tlb.x - slb.x, dy = tlb.y - slb.y;
       var len = Math.max(1, Math.hypot(dx, dy));
-      var dur = Math.max(0.45, len / 320);
+      var dur = Math.max(0.55, len / 245);
       var bow = Math.min(36, len * 0.18) * (s.idx % 2 ? 1 : -1);
       G.sim.squads.push({
         owner: 1, target: target, count: amount, t: 0, dur: dur,
@@ -2016,7 +2016,7 @@
     var bow = Math.min(36, len * 0.18);
     G.sim.squads.push({
       owner: owner, target: best, count: amount, t: 0,
-      dur: Math.max(0.5, len / 320),
+      dur: Math.max(0.55, len / 245),
       x0: slb.x, y0: slb.y, x1: tlb.x, y1: tlb.y,
       cx: (slb.x + tlb.x) / 2 - dy / len * bow,
       cy: (slb.y + tlb.y) / 2 + dx / len * bow,
