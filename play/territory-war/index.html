@@ -1453,7 +1453,7 @@
       // 병력 보충(+) — 내 땅으로 병력이 들어올 때 숫자 위에 잠깐 띄운다
       if (t.gain > 0 && t.gainN > 0) {
         var gfs = Math.max(11.5, fs * 0.6);
-        var gy = ty - size * 1.62 - (1 - t.gain) * 12;   // 엠블럼 위에 떠오르게
+        var gy = ty - size * 1.98 - (1 - t.gain) * 12;   // 엠블럼 위에 떠오르게
         ctx.save();
         ctx.globalAlpha = Math.min(1, t.gain * 2.6);
         ctx.font = '900 ' + gfs.toFixed(1) + 'px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif';
