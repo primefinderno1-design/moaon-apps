@@ -6,7 +6,7 @@
 (function () {
   if (typeof window === 'undefined' || !window.__appsInTossConstants) return;
 
-  var AD_FULLSCREEN_ID = '';    // 캐릭터공방_스페셜해금/고화질카드 (리워드) — 콘솔 발급값을 넣는다
+  var AD_FULLSCREEN_ID = 'ait.v2.live.c3ad871362a94532';    // 캐릭터공방_스페셜해금/고화질카드 (리워드) — 콘솔 발급값
 
   var sdk = null;
   try { sdk = require('@apps-in-toss/web-framework'); } catch (e) { return; }
