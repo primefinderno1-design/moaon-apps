@@ -2150,13 +2150,13 @@ var GL3D = (function(){
     '  float hole = m.g;',
     '  float lip = m.b;',
     '  if(hole > 0.55) discard;',
-    '  vec3 col = uW1;',
-    '  col = mix(col, uW0, smoothstep(0.34, 0.96, lit));',
-    '  col = mix(col, uW2, (1.0 - smoothstep(0.00, 0.40, lit)) * 0.85);',
-    '  float under = 1.0 - smoothstep(-0.90, 0.10, N.y);',
-    '  col = mix(col, uIn, under * 0.30 + pow(1.0 - nv, 2.0) * 0.16);',
-    '  float gn = hash21(floor(vUv * vec2(760.0, 380.0)));',
-    '  col *= 0.972 + 0.056 * gn;',
+    '  float core = pow(nv, 0.85);',
+    '  vec3 col = mix(uW1, uIn, 0.26 + 0.34 * core);',
+    '  col = mix(col, uW0, smoothstep(0.42, 1.00, lit) * 0.55);',
+    '  col = mix(col, uW2, (1.0 - smoothstep(0.00, 0.34, lit)) * 0.58);',
+    '  col += uIn * pow(core, 3.0) * 0.16;',
+    '  float gn = hash21(floor(vUv * vec2(700.0, 350.0)));',
+    '  col *= 0.980 + 0.040 * gn;',
     '  float c = smoothstep(0.04, 0.70, crk);',
     '  col = mix(col, col * 0.26 + uW2 * 0.06, c * 0.94);',
     '  col += vec3(1.0, 0.975, 0.94) * lip * (0.22 + 0.46 * max(ndl, 0.0));',
@@ -2190,10 +2190,10 @@ var GL3D = (function(){
     if(wcolCache[M.id]) return wcolCache[M.id];
     var c0 = hex3(M.c[0]), c1 = hex3(M.c[1]), c2 = hex3(M.c[2]);
     var v = [
-      mixv([1.0, 0.985, 0.955], c0, 0.04),
-      mixv([0.955, 0.925, 0.862], c1, 0.16),
-      mixv([0.640, 0.578, 0.492], c2, 0.14),
-      c1
+      mixv([1.0, 0.985, 0.955], c0, 0.05),
+      mixv([0.985, 0.965, 0.930], c1, 0.10),
+      mixv([0.560, 0.505, 0.430], c2, 0.16),
+      mixv(c1, [1.0, 1.0, 1.0], 0.10)
     ];
     wcolCache[M.id] = v;
     return v;
