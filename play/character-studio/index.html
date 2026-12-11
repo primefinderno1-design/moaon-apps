@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFF7EC">
+<meta name="description" content="클레이 피규어처럼 통통한 3D 캐릭터를 골라 입히고, 살아 움직이는 포즈로 놀고, 고화질 카드로 저장하는 캐릭터 꾸미기 공방.">
+<meta property="og:title" content="3D 캐릭터 꾸미기 공방">
+<meta property="og:description" content="헤어·눈·옷·소품·배경 79가지로 나만의 클레이 피규어 만들기">
+<meta property="og:type" content="website">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>3D 캐릭터 꾸미기 공방</title>
+<link rel="icon" href="assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preload" as="image" href="assets/hero-bg.webp" fetchpriority="high">
+<link rel="stylesheet" href="assets/app.css?v=1">
+</head>
+<body>
+
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand">
+      <b>캐릭터 공방</b>
+      <i>CLAY FIGURE ATELIER</i>
+    </div>
+    <div class="top-sp"></div>
+    <button class="iconbtn" id="btnSound" type="button" aria-label="효과음 켜짐" aria-pressed="true">🔊</button>
+    <button class="iconbtn" id="btnCol" type="button" aria-label="내 보관함">🎁</button>
+  </header>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage">
+      <div class="fig" id="fig"></div>
+      <div class="fx" id="fx" aria-hidden="true"></div>
+      <div class="bubble" id="bubble"></div>
+      <div class="poses">
+        <button class="pose" data-pose="wave" type="button">👋 인사</button>
+        <button class="pose" data-pose="jump" type="button">🦘 점프</button>
+        <button class="pose" data-pose="heart" type="button">💗 하트</button>
+        <button class="pose" data-pose="dance" type="button">💃 춤</button>
+        <button class="pose dice" id="btnRandom" type="button">🎲 뽑기</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="picker" aria-label="파츠 고르기">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="grid" id="grid"></div>
+    <div class="colors" id="colors" hidden></div>
+  </section>
+
+  <div class="cta">
+    <button class="btn-main" id="btnSave" type="button">📸 저장하기</button>
+    <button class="btn-sub" id="btnOpenCol" type="button">내 컬렉션</button>
+  </div>
+</div>
+
+<!-- ── 저장 시트 ── -->
+<div class="back" id="backSave"></div>
+<div class="sheet" id="sheetSave" role="dialog" aria-label="저장하기">
+  <div class="grab"></div>
+  <button class="x" type="button" data-close="save">✕</button>
+  <h3>저장하기</h3>
+  <p class="sub" id="saveSub">내 피규어를 사진으로 남겨요.</p>
+  <div class="prevcard" id="savePrev"></div>
+  <div class="optlist">
+    <button class="opt" id="optDown" type="button">
+      <span class="ic">⬇️</span>
+      <span class="tx"><b>이미지로 저장</b><span>1080×1350 · 무료 · 사진첩에 저장돼요</span></span>
+      <span class="go">›</span>
+    </button>
+    <button class="opt gold" id="optHq" type="button">
+      <span class="ic">✨</span>
+      <span class="tx"><b><span class="ad">AD</span>고화질 프로필 카드</b><span>2160×2700 · 광고 1편을 보면 열려요</span></span>
+      <span class="go">›</span>
+    </button>
+    <button class="opt" id="optKeep" type="button">
+      <span class="ic">🎁</span>
+      <span class="tx"><b>보관함에 담기</b><span>나중에 다시 꺼내 입혀요</span></span>
+      <span class="go">›</span>
+    </button>
+    <button class="opt" id="optShare" type="button">
+      <span class="ic">📤</span>
+      <span class="tx"><b>친구에게 공유</b><span>이미지와 함께 링크를 보내요</span></span>
+      <span class="go">›</span>
+    </button>
+  </div>
+</div>
+
+<!-- ── 광고 사전 안내 ── -->
+<div class="back" id="backAd"></div>
+<div class="sheet" id="sheetAd" role="dialog" aria-label="광고 안내">
+  <div class="grab"></div>
+  <button class="x" type="button" data-close="ad">✕</button>
+  <h3 id="adTitle">고화질 프로필 카드</h3>
+  <p class="sub" id="adDesc">잠시 후 광고 1편(약 15초)이 재생돼요. 광고를 끝까지 보면 열려요.</p>
+  <div class="notice" id="adNote">광고를 끝까지 봐야 열려요. 광고가 뜨지 않으면 잠시 뒤 다시 시도해 주세요.</div>
+  <div class="optlist" style="margin-top:12px">
+    <button class="opt gold" id="adGo" type="button">
+      <span class="ic">▶️</span>
+      <span class="tx"><b><span class="ad">AD</span><span id="adGoLabel">광고 보고 열기</span></b><span id="adGoSub">약 15초 · 한 번 보면 계속 써요</span></span>
+    </button>
+    <button class="opt" id="adNo" type="button">
+      <span class="ic">🕒</span>
+      <span class="tx"><b>다음에 할게요</b><span>지금은 무료 기능만 쓸게요</span></span>
+    </button>
+  </div>
+</div>
+
+<!-- ── 보관함 ── -->
+<div class="back" id="backCol"></div>
+<div class="sheet" id="sheetCol" role="dialog" aria-label="내 보관함">
+  <div class="grab"></div>
+  <button class="x" type="button" data-close="col">✕</button>
+  <h3>내 컬렉션</h3>
+  <p class="sub">담아 둔 피규어를 눌러 다시 꺼내요.</p>
+  <div class="colgrid" id="colGrid"></div>
+  <div class="empty" id="colEmpty">아직 담은 피규어가 없어요.<br>저장하기 → 보관함에 담기로 모아 보세요.</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas id="cardCanvas"></canvas>
+
+<script src="toss-adapter.js"></script>
+<script src="assets/char.js?v=1"></script>
+<script src="assets/studio.js?v=1"></script>
+</body>
+</html>
