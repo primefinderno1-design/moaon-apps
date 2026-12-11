@@ -2187,7 +2187,7 @@ var GL3D = (function(){
     '  col = mix(col, col * 0.52 + uW2 * 0.22, clamp(occ, 0.0, 1.0));',
     '  float dith = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);',
     '  col += (dith - 0.5) / 255.0;',
-    '  float a = uAlpha * (0.745 + 0.235 * F);',
+    '  float a = uAlpha * (0.860 + 0.115 * F);',
     '  a *= 1.0 - smoothstep(0.40, 0.56, hole) * 0.55;',
     '  gl_FragColor = vec4(clamp(col, 0.0, 1.0) * a, a);',
     '}'
