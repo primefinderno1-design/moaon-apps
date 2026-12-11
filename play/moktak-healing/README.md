@@ -55,10 +55,25 @@
 ```
 play/moktak-healing/
   index.html          앱 전체 (CSS + WebGL 셰이더 + JS)
+  toss-adapter.js     토스 SDK 4.0.0-beta.0 번들 어댑터(make-adapter.py가 생성)
+  make-adapter.py     daily-quiz 어댑터 → 목탁용(리워드 1개) 변환 스크립트
   assets/bg-hall.webp 촛불 보케 배경 (어두운 법당)
   assets/bg-temple.webp 108 만개 배경 (새벽 산사)
   assets/icon.webp    허브 아이콘
 ```
+
+## 토스(앱인토스) 등록 — 2026-12-11
+
+| 항목 | 값 |
+| --- | --- |
+| 앱 | **묵언목탁염주힐링** / appName **`moktak-healing-kr`** (서이유통 70099, 비게임) |
+| 카테고리 | 건강 > 마음 건강 > 명상·심리 케어 |
+| 버전 | `20261211-1` (SDK 4.0.0-beta.0, AITBUNDL, deploymentId `01a264c1-4100-7e60-af02-566cdd9054aa`) — 검토 중 |
+| 광고 | 리워드 **`ait.v2.live.bf90d2f8569549b8`** (`목탁염주_마음처방전`, 보상 "마음 처방전" 1개). 하단 배너·전면 없음 |
+| 빌드 | `apps-in-toss/moktak-healing` → `./sync-dist.sh && ./node_modules/.bin/ait build` |
+
+- 어댑터는 `GoogleAdMob.loadAppsInTossAdMob` / `showAppsInTossAdMob` 로 리워드를 열고 `userEarnedReward` 수신 시에만 `{ isRewarded: true }` 를 앱에 돌려준다. 리워드는 `108 완료 → 마음 처방전`, `목탁 스킨 → 황금/흑단 해금` 두 곳.
+- 검증(`apps-in-toss/verify-moktak-1211.py`): 하단 배너 요소·`--ad-h` 0, 가로 넘침 0, 일반 브라우저에서는 브리지 없음, 브리지 스텁에서 `[AD]` 배지 → 안내 시트 → `showRewardAd` 호출 → 처방전 열림.
 
 ## 확인한 것 (2026-12-11)
 
