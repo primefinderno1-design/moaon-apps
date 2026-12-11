@@ -161,15 +161,17 @@
     background:linear-gradient(180deg,#4A381F 0%,#2A1F10 55%,#171009 100%);
     border:2px solid #D6AE58;
     box-shadow:0 14px 34px rgba(0,0,0,.75), 0 0 0 1px rgba(0,0,0,.6) inset, inset 0 0 26px rgba(0,0,0,.75), 0 0 30px rgba(247,201,72,.16)}
-  #board{position:relative;border-radius:12px;overflow:hidden;background:#141A2B;
+  #board{position:relative;border-radius:12px;overflow:hidden;background:#3A3020;
     box-shadow:inset 0 0 0 1px rgba(247,201,72,.3), inset 0 0 22px rgba(0,0,0,.55)}
   #board::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
-    background:radial-gradient(70% 55% at 50% 42%, rgba(120,150,255,.12) 0%, rgba(0,0,0,0) 70%)}
+    background:radial-gradient(72% 58% at 50% 42%, rgba(255,226,164,.20) 0%, rgba(255,226,164,0) 72%)}
   .cells{position:absolute;inset:0;z-index:1}
+  /* 밝은 상아색 / 짙은 원목 — 두 진영 색(파랑·크림슨)이 모두 또렷하게 뜨는 중성 바탕 */
   .cell{position:absolute;border-radius:3px;
-    background:linear-gradient(160deg,#4B587C 0%,#333E5E 100%);
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.035), inset 0 -3px 8px rgba(0,0,0,.35)}
-  .cell.alt{background:linear-gradient(160deg,#232B44 0%,#161C2E 100%)}
+    background:linear-gradient(160deg,#E4D8BC 0%,#C6B694 100%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.30), inset 0 -4px 10px rgba(96,74,42,.22), inset 0 3px 7px rgba(255,255,255,.22)}
+  .cell.alt{background:linear-gradient(160deg,#8B7B60 0%,#5F5340 100%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.10), inset 0 -4px 10px rgba(0,0,0,.28)}
   .cell .dot,.cell .ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity .12s}
   .cell .dot{width:26%;height:26%;border-radius:50%;background:radial-gradient(circle,#D6FFE6,#4EF08A 55%,#12A24A);
     box-shadow:0 0 12px rgba(78,240,138,.85);animation:pulseDot 1.25s ease-in-out infinite}
@@ -193,11 +195,18 @@
     box-shadow:0 0 14px 2px rgba(60,140,255,.22)}
   .pc.e .base{background:radial-gradient(ellipse at 50% 55%, rgba(255,70,80,.42) 0%, rgba(200,30,50,.16) 52%, rgba(0,0,0,0) 74%);
     box-shadow:0 0 14px 2px rgba(255,60,70,.2)}
-  .pc img{position:relative;width:100%;height:100%;object-fit:contain;
-    filter:drop-shadow(0 5px 6px rgba(0,0,0,.55))}
-  .pc.p img{filter:drop-shadow(0 5px 6px rgba(0,0,0,.55)) drop-shadow(0 0 6px rgba(90,150,255,.25))}
-  .pc.e img{filter:drop-shadow(0 5px 6px rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(255,60,70,.22))}
+  .pc img{position:relative;width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;
+    filter:drop-shadow(0 4px 5px rgba(0,0,0,.45))}
+  /* 실루엣이 판에 묻히지 않게 진영별 발광을 확실히 */
+  .pc.p img{filter:drop-shadow(0 4px 5px rgba(20,10,0,.55)) drop-shadow(0 0 4px rgba(255,255,255,.55)) drop-shadow(0 0 9px rgba(70,140,255,.55))}
+  .pc.e img{filter:drop-shadow(0 4px 5px rgba(20,0,4,.6)) drop-shadow(0 0 4px rgba(255,190,210,.4)) drop-shadow(0 0 9px rgba(230,40,90,.6))}
   .pc.sel img{filter:drop-shadow(0 6px 8px rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(255,215,94,.95))}
+  /* 대기 모션 — 살아 숨 쉬는 미세한 상하 호흡(말마다 위상이 달라 판이 살아 움직인다) */
+  .pc .idle{animation:pieceIdle 3.4s ease-in-out infinite}
+  @keyframes pieceIdle{
+    0%,100%{transform:translateY(0) scale(1,1)}
+    46%{transform:translateY(-1.4%) scale(.997,1.013)}
+    72%{transform:translateY(.2%) scale(1.004,.995)}}
   .pc.sel{transform-origin:50% 80%}
   /* 말 종류 표시 — 캐릭터 얼굴·몸통을 가리지 않게 칸 우측 상단 모서리에 작은 원형 뱃지로 */
   .pc .rank{position:absolute;right:0;top:0;width:var(--bs,15px);height:var(--bs,15px);z-index:6;
@@ -221,6 +230,16 @@
   .pc.frozen .frz{opacity:1}
   .pc.frozen img{filter:drop-shadow(0 0 8px rgba(120,230,255,.9)) brightness(.9) saturate(.7)}
   .pc.bump{animation:bump .18s ease}
+  /* 착지 반동 */
+  .pc.landing .idle{animation:landSquash .26s cubic-bezier(.2,.9,.3,1.4)}
+  @keyframes landSquash{0%{transform:scale(1.10,.86)}55%{transform:scale(.96,1.05)}100%{transform:scale(1,1)}}
+  /* 피격 — 밀려나며 회전 */
+  .pc.hit img{animation:hitFlash .18s steps(2) 2}
+  @keyframes hitFlash{50%{filter:brightness(2.1) saturate(1.6)}}
+  .ghost{position:absolute;left:0;top:0;pointer-events:none;z-index:1;
+    opacity:.5;animation:ghostFade .26s ease-out forwards}
+  .ghost img{width:100%;height:100%;object-fit:contain}
+  @keyframes ghostFade{to{opacity:0}}
   @keyframes bump{50%{filter:brightness(1.9)}}
   .pc.dying{transition:transform .26s ease, opacity .26s ease;opacity:0;z-index:5}
   .pc.spawn{animation:spawnIn .34s cubic-bezier(.2,1.5,.4,1)}
@@ -1599,8 +1618,8 @@
   function soundPref() { try { return localStorage.getItem('cc_sound') !== '0'; } catch (e) { return true; } }
   function vibPref() { try { return localStorage.getItem('cc_vib') !== '0'; } catch (e) { return true; } }
   function setPref(k, v) { try { localStorage.setItem(k, v ? '1' : '0'); } catch (e) {} }
-  // 말 글자 뱃지(왕·여·차·마·상·병) 표시 여부 — 기본 ON
-  function labelPref() { try { return localStorage.getItem('cc_label') !== '0'; } catch (e) { return true; } }
+  // 말 글자 뱃지(왕·여·차·마·상·병) 표시 여부 — 기본 OFF(실루엣만으로 구분)
+  function labelPref() { try { return localStorage.getItem('cc_label') === '1'; } catch (e) { return false; } }
   function syncLabelUI() {
     var on = labelPref();
     if (el.btnLabel) {
@@ -1719,25 +1738,21 @@
     // 조각 위치 갱신
     for (var id in pieceEls) {
       var pe = pieceEls[id];
-      if (pe && pe._sq != null && G.board[pe._sq] && String(G.board[pe._sq].id) === id) place(pe, pe._sq, true);
+      if (pe && !pe._anim && pe._sq != null && G.board[pe._sq] && String(G.board[pe._sq].id) === id) place(pe, pe._sq, true);
     }
     FX.resize();
   }
 
   function place(pe, sq, instant) {
-    var c = sq % E.COLS, r = Math.floor(sq / E.COLS);
+    if (pe._anim) return;
     var sz = pieceSize();
-    var off = Math.round((cellSize - sz) / 2);
-    // 칸보다 큰 말이 보드 밖으로 잘리지 않게 가장자리에서만 안쪽으로 당김
-    var px = c * cellSize + off, py = r * cellSize + off;
-    px = Math.min(Math.max(0, px), Math.max(0, E.COLS * cellSize - sz));
-    py = Math.min(Math.max(0, py), Math.max(0, E.ROWS * cellSize - sz));
+    var pt = posOf(sq);
     pe.style.width = pe.style.height = sz + 'px';
     pe.style.setProperty('--bs', (Math.round(sz * MARK_SIZE * 10) / 10) + 'px');
-    pe.style.transform = 'translate(' + px + 'px,' + py + 'px)';
+    pe.style.transform = 'translate(' + pt.x + 'px,' + pt.y + 'px)';
     pe._sq = sq;
-    pe.style.setProperty('--x', px + 'px');
-    pe.style.setProperty('--y', py + 'px');
+    pe.style.setProperty('--x', pt.x + 'px');
+    pe.style.setProperty('--y', pt.y + 'px');
     if (instant) { pe.style.transition = 'none'; void pe.offsetWidth; pe.style.transition = ''; }
   }
 
@@ -1745,14 +1760,207 @@
     return Math.max(10, Math.round(cellSize * PIECE_SCALE));
   }
 
+  /* 칸 → 픽셀 위치 (place()와 이동 연출이 같은 좌표계를 쓰도록) */
+  function posOf(sq) {
+    var c = sq % E.COLS, r = Math.floor(sq / E.COLS), sz = pieceSize();
+    var off = Math.round((cellSize - sz) / 2);
+    var px = c * cellSize + off, py = r * cellSize + off;
+    px = Math.min(Math.max(0, px), Math.max(0, E.COLS * cellSize - sz));
+    py = Math.min(Math.max(0, py), Math.max(0, E.ROWS * cellSize - sz));
+    return { x: px, y: py };
+  }
+
+  /* 이동 경로 — 나이트는 ㄱ자 두 다리, 나머지는 지나가는 칸을 그대로 밟는다 */
+  function pathOf(type, from, to) {
+    var fr = Math.floor(from / E.COLS), fc = from % E.COLS;
+    var tr = Math.floor(to / E.COLS), tc = to % E.COLS;
+    var path = [from], r = fr, c = fc;
+    if (type === 'n') {
+      if (Math.abs(tc - fc) > Math.abs(tr - fr)) {
+        c = tc; path.push(r * E.COLS + c);
+        r = tr; path.push(r * E.COLS + c);
+      } else {
+        r = tr; path.push(r * E.COLS + c);
+        c = tc; path.push(r * E.COLS + c);
+      }
+      return path;
+    }
+    var steps = Math.max(Math.abs(tr - fr), Math.abs(tc - fc));
+    if (steps < 1) return [from, to];
+    var sr = tr === fr ? 0 : (tr > fr ? 1 : -1);
+    var sc = tc === fc ? 0 : (tc > fc ? 1 : -1);
+    for (var i = 1; i <= steps; i++) path.push((fr + sr * i) * E.COLS + (fc + sc * i));
+    return path;
+  }
+
+  /* 보드에서 자리를 옮긴 말들(캐슬링 룩 등 포함) */
+  function displaced() {
+    var out = [], id, pe, s;
+    for (id in pieceEls) {
+      pe = pieceEls[id];
+      if (!pe || pe._sq == null) continue;
+      for (s = 0; s < E.N; s++) if (G.board[s] && String(G.board[s].id) === id) break;
+      if (s < E.N && s !== pe._sq) out.push({ pe: pe, from: pe._sq, to: s, t: G.board[s].t });
+    }
+    return out;
+  }
+
+  function setT(pe, x, y, rot, sx, sy) {
+    pe.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + rot + 'deg) scale(' + sx + ',' + sy + ')';
+  }
+
+  function ghostAt(pe, x, y, sz) {
+    var im = pe.querySelector('img');
+    if (!im) return;
+    var g = document.createElement('div');
+    g.className = 'ghost';
+    g.style.width = g.style.height = sz + 'px';
+    g.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    g.innerHTML = '<img src="' + im.getAttribute('src') + '" alt="">';
+    el.pcs.appendChild(g);
+    setTimeout(function () { if (g.parentNode) g.remove(); }, 300);
+  }
+
+  function dust(x, y, color) {
+    FX.burst(x, y, color || '#FFF3C8', 9, 1.5);
+    FX.ring(x, y, color || '#FFE9A8', cellSize * 0.55);
+  }
+
+  /* 피격 연출 — 밀려나며 회전하고 사라진다 */
+  function knockback(vEl, vSq, fromPos, color) {
+    if (!vEl) return;
+    var vp = posOf(vSq);
+    var cx = vp.x + cellSize / 2, cy = vp.y + cellSize / 2;
+    var dir = (cx >= fromPos.x + cellSize / 2) ? 1 : -1;
+    FX.slash(fromPos.x + cellSize / 2, fromPos.y + cellSize * 0.45, cx, cy, '#FFF6D8');
+    FX.play('capture');
+    FX.burst(cx, cy, color || '#FFD75E', 26, 5.2);
+    FX.burst(cx, cy, '#FFFFFF', 10, 2.6);
+    FX.ring(cx, cy, '#FFF3C0', cellSize * 1.5);
+    shake(9);
+    var pe2 = vEl.parentNode === el.pcs ? vEl : null;
+    if (!pe2) return;
+    vEl.classList.add('hit');
+    vEl.style.transition = 'transform .44s cubic-bezier(.2,.72,.3,1), opacity .44s ease-out';
+    vEl.style.transform = 'translate(' + (vp.x + dir * cellSize * 0.55) + 'px,' + (vp.y - cellSize * 0.08) + 'px) rotate(' + (dir * 34) + 'deg) scale(.72)';
+    vEl.style.opacity = '0';
+    setTimeout(function () { if (vEl.parentNode) vEl.remove(); }, 560);
+  }
+
+  /* 경로를 따라 뛰어오르는 대시 이동 */
+  function playMoves(list, main, vEl, vSq, done) {
+    var i, j;
+    if (!list.length) { sync(); if (done) done(); return; }
+    for (i = 0; i < list.length; i++) {
+      var m = list[i];
+      m.pe._anim = true;
+      m.pe.style.transition = 'none';     // CSS 트랜지션이 rAF 프레임을 늦추지 않게
+      m.pe.style.transformOrigin = '50% 88%';
+      m.path = pathOf(m.t, m.from, m.to);
+      m.pts = m.path.map(posOf);
+      m.sz = pieceSize();
+      m.crouch = 85;
+      m.legs = [];
+      var acc = 0;
+      for (j = 0; j < m.pts.length - 1; j++) {
+        var a = m.pts[j], b = m.pts[j + 1];
+        var d = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)) || cellSize;
+        var dur = 84 + Math.min(150, d * 0.82);
+        m.legs.push({ a: a, b: b, dur: dur, start: acc, dist: d, ghosted: false });
+        acc += dur;
+      }
+      m.total = acc;
+      m.done = false;
+    }
+    var t0 = performance.now();
+    var hopMax = cellSize * 0.32;
+
+    function renderMove(m, t) {
+      var ct = t - m.crouch;
+      if (ct < 0) {                       // 웅크리기(도약 전동작)
+        var k = Math.max(0, 1 + ct / m.crouch);
+        setT(m.pe, m.pts[0].x, m.pts[0].y, 0, 1 + 0.06 * k, 1 - 0.09 * k);
+        return false;
+      }
+      for (var j = 0; j < m.legs.length; j++) {
+        var L = m.legs[j];
+        var lastLeg = j === m.legs.length - 1;
+        if (ct <= L.start + L.dur || lastLeg) {
+          var u = Math.min(1, Math.max(0, (ct - L.start) / L.dur));
+          var e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+          var x = L.a.x + (L.b.x - L.a.x) * e;
+          var y = L.a.y + (L.b.y - L.a.y) * e;
+          var arc = Math.sin(Math.PI * u);
+          var hop = Math.min(hopMax, L.dist * 0.40);
+          y -= hop * arc;
+          var lean = ((L.b.x - L.a.x) / Math.max(1, L.dist)) * 5;
+          setT(m.pe, x, y, lean, 1 - 0.045 * arc, 1 + 0.095 * arc);
+          if (!L.ghosted && u > 0.12 && L.dist > cellSize * 1.15) {
+            L.ghosted = true;
+            ghostAt(m.pe, L.a.x, L.a.y, m.sz);
+          }
+          return u >= 1 && lastLeg;
+        }
+      }
+      return true;
+    }
+
+    function frame(now) {
+      var t = now - t0, allDone = true, i;
+      for (i = 0; i < list.length; i++) {
+        var m = list[i];
+        if (m.done) continue;
+        if (renderMove(m, t)) {
+          m.done = true;
+          m.pe._anim = false;
+          place(m.pe, m.to, true);          // 도착 칸에 정확히 스냅
+          m.pe.style.transformOrigin = '';
+        } else {
+          allDone = false;
+        }
+      }
+      if (!allDone) { requestAnimationFrame(frame); return; }
+      finish();
+    }
+
+    function finish() {
+      var pt;
+      for (var i = 0; i < list.length; i++) {
+        pt = sqCenter(list[i].to);
+        var pcx = pt.x, pcy = pt.y + cellSize * 0.32;
+        if (main && list[i] === main) {
+          if (vEl) knockback(vEl, vSq, posOf(main.to), main.pe.className.indexOf(' p') > -1 ? '#FFD75E' : '#FF6B6B');
+          else dust(pcx, pcy, '#FFE9A8');
+        } else {
+          dust(pcx, pcy, '#FFE9A8');
+        }
+        // 착지 반동
+        (function (pe) {
+          pe.classList.add('landing');
+          setTimeout(function () { pe.classList.remove('landing'); }, 300);
+        })(list[i].pe);
+      }
+      sync();
+      if (done) setTimeout(done, vEl ? 180 : 60);
+    }
+
+    requestAnimationFrame(frame);
+  }
+
   function pieceEl(p) {
     var d = document.createElement('div');
     d.className = 'pc ' + (p.c === 'w' ? 'p' : 'e');
     d.dataset.id = p.id;
-    d.innerHTML = '<div class="base"></div><img src="assets/' + (p.c === 'w' ? 'p_' : 'e_') + T_NAME[p.t] + '.webp" alt="' +
+    d.innerHTML = '<div class="base"></div><img class="idle" src="assets/' + (p.c === 'w' ? 'p_' : 'e_') + T_NAME[p.t] + '.webp" alt="' +
       (p.c === 'w' ? '아군 ' : '적군 ') + K_NAME[p.t] + '">' +
       '<b class="rank">' + K_MARK[p.t] + '</b>' +
       '<div class="warn"></div><div class="shd"></div><div class="frz"></div>';
+    // 말마다 호흡 위상을 달리해 한꺼번에 들썩이지 않게
+    var idleIm = d.querySelector('img');
+    if (idleIm) {
+      idleIm.style.animationDelay = (-Math.random() * 3.4).toFixed(2) + 's';
+      idleIm.style.animationDuration = (3.1 + Math.random() * 0.9).toFixed(2) + 's';
+    }
     el.pcs.appendChild(d);
     pieceEls[p.id] = d;
     return d;
@@ -1771,8 +1979,8 @@
         pe.classList.add('spawn');
         setTimeout(function (x) { return function () { x.classList.remove('spawn'); }; }(pe), 380);
       } else {
-        if (pe._sq !== s) place(pe, s, noAnim);
-        else pe.style.width = pe.style.height = pieceSize() + 'px';
+        if (pe._sq !== s && !pe._anim) place(pe, s, noAnim);
+        else if (!pe._anim) pe.style.width = pe.style.height = pieceSize() + 'px';
       }
       // 승급 등으로 말 종류가 바뀌면 그림·뱃지 글자를 함께 갱신
       var im = pe.querySelector('img');
@@ -2004,42 +2212,55 @@
   function doMove(from, to) {
     var mover = G.board[from];
     var victim = G.board[to];
+    var moverT = mover.t;
+    var pe = pieceEls[mover.id];
     G.busy = true; G.sel = null;
     var res = E.applyMove(G.board, { from: from, to: to });
+    // 앙파상이면 잡힌 폰은 도착칸이 아니라 옆칸에서 사라진다
+    var taken = res.taken;
+    var vSq = to;
+    if (!victim && taken) vSq = to + (mover.c === 'w' ? E.COLS : -E.COLS);
+    var vEl = taken ? pieceEls[taken.id] : null;
+    if (vEl) delete pieceEls[taken.id];
     G.lastMove = { from: from, to: to };
     G.moves--;
     FX.play('move');
-    sync();
-    logMsg('아군 <b>' + PIECE_LABEL[mover.t] + '</b>' + (victim ? '이 적 <b>' + PIECE_LABEL[victim.t] + '</b>을(를) 처치!' : ' 이동'));
     var pt = sqCenter(to);
-    FX.ring(pt.x, pt.y, mover.c === 'w' ? '#7DB4FF' : '#FF8A8A', cellSize * .7);
+    logMsg('아군 <b>' + PIECE_LABEL[moverT] + '</b>' + (taken ? '이 적 <b>' + PIECE_LABEL[taken.t] + '</b>을(를) 처치!' : ' 이동'));
 
-    if (victim) {
-      setTimeout(function () {
-        FX.play('capture'); shake(8);
-        FX.burst(pt.x, pt.y, mover.c === 'w' ? '#FFD75E' : '#FF6B6B', 22, 4.2);
-        FX.ring(pt.x, pt.y, '#FFF3C0', cellSize * 1.4);
-        popup('+' + (E.VAL[victim.t] || 1).toFixed(1).replace('.0', ''), '#FFE066', 22);
-        if (mover.c === 'w') {
-          G.kills++;
-          var c = Math.round((E.VAL[victim.t] || 1) * 3);
-          store.coins += c; save(); updateHUD();
-        } else {
-          G.lost++;
-        }
-      }, 130);
+    var list = displaced(), main = null;
+    for (var i = 0; i < list.length; i++) if (list[i].pe === pe) main = list[i];
+    if (!main) {
+      // 이동한 말의 DOM을 못 찾는 경우(이론상 없음) — 기존 방식으로 폴백
+      if (vEl) knockback(vEl, vSq, posOf(to), '#FFD75E');
+      sync();
+      setTimeout(function () { afterMoveResolve(res, taken, to, pt); }, 260);
+      return;
     }
+
+    playMoves(list, main, vEl, vSq, function () {
+      if (taken) {
+        popup('+' + (E.VAL[taken.t] || 1).toFixed(1).replace('.0', ''), '#FFE066', 22);
+        G.kills++;
+        var c = Math.round((E.VAL[taken.t] || 1) * 3);
+        store.coins += c; save(); updateHUD();
+      }
+      afterMoveResolve(res, taken, to, sqCenter(to));
+    });
+  }
+
+  // 이동 연출이 끝난 뒤 — 승급·승패 판정·턴 넘김
+  function afterMoveResolve(res, taken, to, pt) {
     if (res.promo) {
       setTimeout(function () {
         FX.play('promo'); popup('승급! 퀸', '#FFC93C', 26);
         FX.burst(pt.x, pt.y, '#FFD75E', 26, 4.6);
-      }, 200);
+      }, 60);
     }
-
     setTimeout(function () {
-      if (victim && victim.t === 'k') { endGame(mover.c === 'w' ? 'win' : 'lose', 'king'); return; }
+      if (taken && taken.t === 'k') { endGame('win', 'king'); return; }
       afterPlayerAction();
-    }, victim ? 330 : 240);
+    }, res.promo ? 260 : 40);
   }
 
   function afterPlayerAction() {
@@ -2239,30 +2460,33 @@
       var mv = AI.pickMove(G.board, stageCfg());
       if (!mv) { endGame('win', 'mate'); return; }
       var mover = G.board[mv.from], victim = G.board[mv.to];
+      var moverT = mover.t;
+      var pe = pieceEls[mover.id];
       var res = E.applyMove(G.board, mv);
+      var taken = res.taken;
+      var vSq = mv.to;
+      if (!victim && taken) vSq = mv.to + (mover.c === 'w' ? E.COLS : -E.COLS);
+      var vEl = taken ? pieceEls[taken.id] : null;
+      if (vEl) delete pieceEls[taken.id];
       G.lastMove = { from: mv.from, to: mv.to };
       FX.play('move');
-      sync();
-      logMsg('적 <b>' + PIECE_LABEL[mover.t] + '</b>' + (victim ? '이 아군 <b>' + PIECE_LABEL[victim.t] + '</b>을(를) 처치' : '이 움직인다'));
-      var pt = sqCenter(mv.to);
-      FX.ring(pt.x, pt.y, '#FF9B9B', cellSize * .7);
-      if (victim) {
-        setTimeout(function () {
-          FX.play('capture'); shake(9);
-          FX.burst(pt.x, pt.y, '#FF5B62', 22, 4.2);
-          popup('-' + (E.VAL[victim.t] || 1).toFixed(1).replace('.0', ''), '#FF7A7A', 22);
-          G.lost++;
-        }, 130);
-      }
+      logMsg('적 <b>' + PIECE_LABEL[moverT] + '</b>' + (taken ? '이 아군 <b>' + PIECE_LABEL[taken.t] + '</b>을(를) 처치' : '이 움직인다'));
       // 적 빙결 해제
       for (var i = 0; i < E.N; i++) if (G.board[i] && G.board[i].c === 'b' && G.board[i].fr > 0) G.board[i].fr = 0;
 
-      setTimeout(function () {
-        if (victim && victim.t === 'k') { endGame('lose', 'king'); return; }
-        if (G.over) return;
-        if (kingGone('w')) { endGame('lose', 'king'); return; }
-        startPlayerTurn();
-      }, victim ? 330 : 250);
+      var list = displaced(), main = null;
+      for (var k = 0; k < list.length; k++) if (list[k].pe === pe) main = list[k];
+      var after = function () {
+        if (taken) { popup('-' + (E.VAL[taken.t] || 1).toFixed(1).replace('.0', ''), '#FF7A7A', 22); G.lost++; }
+        setTimeout(function () {
+          if (taken && taken.t === 'k') { endGame('lose', 'king'); return; }
+          if (G.over) return;
+          if (kingGone('w')) { endGame('lose', 'king'); return; }
+          startPlayerTurn();
+        }, 120);
+      };
+      if (!main) { sync(); setTimeout(after, 260); return; }
+      playMoves(list, main, vEl, vSq, after);
     }, 420 + Math.random() * 260);
   }
 
