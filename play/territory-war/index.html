@@ -1867,20 +1867,23 @@
       shown++;
       var dx = tx - x0, dy = ty - y0;
       var len = Math.max(1, Math.hypot(dx, dy));
+      // 화살은 병력 숫자 위가 아니라 배지 바깥에서 시작한다
+      var r0 = lb2 ? Math.max(15, lb2.size * 1.02) : 15;
+      var sx0 = x0 + dx / len * r0, sy0 = y0 + dy / len * r0;
       var endX = tx, endY = ty;
       if (tgt) { endX = tx - dx / len * (tR * 0.86); endY = ty - dy / len * (tR * 0.86); }
-      var mx = (x0 + endX) / 2, my = (y0 + endY) / 2;
+      var mx = (sx0 + endX) / 2, my = (sy0 + endY) / 2;
       var bow = Math.min(30, len * 0.13) * (shown % 2 ? 1 : -1);
       var cx = mx - dy / len * bow * 2, cy = my + dx / len * bow * 2;
 
       // 굵은 발광 → 중간 광 → 흐르는 코어 라인
-      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, endX, endY);
+      ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.quadraticCurveTo(cx, cy, endX, endY);
       ctx.strokeStyle = 'rgba(' + tone + ',.15)'; ctx.lineWidth = 26; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, endX, endY);
+      ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.quadraticCurveTo(cx, cy, endX, endY);
       ctx.strokeStyle = 'rgba(' + tone + ',.32)'; ctx.lineWidth = 11; ctx.stroke();
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, endX, endY);
+      ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.quadraticCurveTo(cx, cy, endX, endY);
       ctx.strokeStyle = mainC; ctx.lineWidth = 4.4;
       ctx.setLineDash([17, 10]); ctx.lineDashOffset = -time * 150;
       ctx.stroke();
