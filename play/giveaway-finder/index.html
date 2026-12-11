@@ -38,7 +38,6 @@
     --mint:#22B394;
     --mint-soft:#E3F7F1;
     --navy:#15405F;
-    --ad-h:0px;
     --round:'Ssuround','Pretendard','-apple-system','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
     --body:'Pretendard','Pretendard Variable','-apple-system','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
   }
@@ -58,9 +57,8 @@
       radial-gradient(340px 220px at 88% -30px, rgba(143,224,248,.55), transparent 70%),
       radial-gradient(300px 200px at -10% 180px, rgba(255,214,164,.45), transparent 70%),
       var(--cream);
-    padding-bottom:calc(28px + var(--ad-h) + env(safe-area-inset-bottom));
+    padding-bottom:calc(30px + env(safe-area-inset-bottom));
   }
-  body.has-ad{--ad-h:104px}
   a{-webkit-tap-highlight-color:transparent}
   button{font-family:inherit;-webkit-tap-highlight-color:transparent}
   .num{font-family:var(--round);font-variant-numeric:tabular-nums}
@@ -316,12 +314,14 @@
   .sec-head img{width:21px;height:21px;object-fit:contain;flex:0 0 auto}
   .sec-head h2{
     margin:0;
+    min-width:0;
     font-family:var(--round);
     font-weight:400;
-    font-size:18px;
+    font-size:17.5px;
     letter-spacing:-.02em;
     color:var(--ink);
     line-height:1.2;
+    white-space:nowrap;
   }
   .sec-head .hint{
     margin-left:auto;
@@ -731,20 +731,66 @@
     text-align:center;
   }
 
-  /* ══ 인앱 광고(배너) ═══════════════════ */
-  /* 토스 앱 안에서 광고가 실제로 붙었을 때만 켜진다(main.js).
-     일반 브라우저 미리보기에서는 display:none 이라 빈 칸이 보이지 않는다. */
-  .ad-slot{
-    display:none;
-    position:fixed;
-    left:0;right:0;bottom:0;
-    width:100%;
-    height:104px;
-    z-index:60;
-    background:#FFFDF8;
-    border-top:1px solid #F0E2CE;
+  /* ══ 재방문 유도 칩 ═══════════════════════ */
+  .revisit{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:4px 7px;
+    margin:10px 2px 0;
+    padding:8px 12px 9px;
+    border-radius:14px;
+    background:linear-gradient(180deg,#FFFFFF,#FFF8EE);
+    border:1px solid #F6E3CB;
+    box-shadow:0 2px 0 rgba(240,220,193,.7);
+    font-size:11px;
+    font-weight:700;
+    color:#7B6A5A;
+    letter-spacing:-.02em;
+    line-height:1.25;
   }
-  .ad-slot.on{display:block}
+  .revisit img{width:15px;height:15px;object-fit:contain;flex:0 0 auto}
+  .revisit .now{word-break:keep-all}
+  .revisit .now b{
+    font-family:var(--round);
+    font-weight:400;
+    font-size:12.5px;
+    color:var(--coral-deep);
+    margin-right:2px;
+  }
+  .revisit .sep{width:1px;height:10px;background:#EBD9C2;flex:0 0 auto}
+  .revisit .keep{color:#9A8A79;word-break:keep-all}
+
+  /* ══ 광고 배지 · 광고로 열리는 버튼 표시 ═══ */
+  .ad-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 auto;
+    margin-left:5px;
+    padding:0 4px;
+    height:14px;
+    border-radius:4px;
+    background:rgba(255,255,255,.26);
+    border:1px solid rgba(255,255,255,.6);
+    font-family:var(--body);
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:.03em;
+    line-height:1;
+    color:inherit;
+  }
+  .ad-badge.dark{
+    background:#FFF1E6;
+    border-color:#F4D8C0;
+    color:#B4693F;
+  }
+  /* 칩 안의 AD 배지 — 광고가 끼는 이동 지점임을 미리 알린다 */
+  .chip .ad-badge{margin-left:2px;height:13px;padding:0 3px;font-size:8.5px;border-radius:3px}
+  .chip[aria-pressed="true"] .ad-badge{background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.62);color:#fff}
+  @media (max-width:352px){
+    .sec-head h2{font-size:16.5px}
+  }
 
   @media (min-width:430px){
     h1{font-size:36px}
@@ -763,7 +809,7 @@
     .go{font-size:14px}
   }
 </style>
-  <script type="module" crossorigin src="assets/index-D4cLeSNg.js"></script>
+  <script type="module" crossorigin src="/assets/index-B1Df78Fq.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -805,11 +851,19 @@
     </div>
   </header>
 
+  <!-- ══ 재방문 유도 칩 ══ -->
+  <div class="revisit" role="note" aria-label="매일 08시 새 경품 업데이트 안내">
+    <img src="assets/ico_bell.webp" alt="">
+    <span class="now"><b>매일 08시</b> 새 경품 업데이트</span>
+    <span class="sep"></span>
+    <span class="keep">홈 화면에 추가하고 놓치지 마세요</span>
+  </div>
+
   <!-- ══ 거르개 ══ -->
   <nav class="filters" aria-label="목록 거르기">
     <button class="chip" type="button" data-filter="all" aria-pressed="true">전체 <b id="chipOpen">22</b></button>
     <button class="chip" type="button" data-filter="soon" aria-pressed="false">
-      <img src="assets/ico_flame.webp" alt="">마감임박
+      <img src="assets/ico_flame.webp" alt="">마감임박 <b id="chipSoon">0</b><span class="ad-badge dark">AD</span>
     </button>
     <button class="chip" type="button" data-filter="done" aria-pressed="false">내 응모 <b id="chipDone">0</b></button>
     <button class="chip" type="button" data-filter="awards" aria-pressed="false">
@@ -878,11 +932,8 @@
     </div>
   </section>
 
-  <p class="fine">공공기관 공고 기준 · 매일 아침 자동 업데이트</p>
+  <p class="fine">공공기관 공고 기준 · 매일 08시 자동 업데이트</p>
 </div>
-
-<!-- 인앱 광고(배너) 자리 — 안쪽은 비워 두어야 SDK가 광고를 붙일 수 있어요 -->
-<div id="adSlot" class="ad-slot"></div>
 
 </body>
 </html>
