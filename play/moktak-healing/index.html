@@ -105,15 +105,15 @@
 
   .quote{
     position:absolute;z-index:5;left:0;right:0;top:4px;margin:0;
-    text-align:center;font-size:12.5px;line-height:1.5;letter-spacing:.085em;
+    text-align:center;font-size:12px;line-height:1.45;letter-spacing:.06em;
     color:#DCCBAA;text-shadow:0 2px 12px rgba(0,0,0,.95);
-    padding:0 30px;background:none;border:0;font-family:inherit;
+    padding:0 26px;background:none;border:0;font-family:inherit;
     opacity:.9;transition:opacity .45s ease;cursor:pointer;width:100%;
   }
   .quote:active{opacity:.6}
   .quote .moodtag{
-    display:inline-block;margin-right:5px;padding:1px 6px;border-radius:6px;
-    font-size:9.5px;letter-spacing:.02em;color:#E9C583;
+    display:inline-block;margin-right:4px;padding:1px 5px;border-radius:6px;
+    font-size:9px;letter-spacing:.01em;color:#E9C583;
     border:1px solid rgba(231,190,114,.3);vertical-align:1px;
   }
   .hint{
@@ -1929,7 +1929,7 @@ void main(){
   /* ============================================================
      11. 루프
      ============================================================ */
-  var last = performance.now(), samples = [], lastAdjust = 0;
+  var last = performance.now(), samples = [], lastAdjust = 0, frameNo = 0;
 
   function tick(ts) {
     var dt = Math.min((ts - last) / 1000, 0.05);
@@ -1941,7 +1941,9 @@ void main(){
     if (Scene.lift < 0.004) Scene.lift = 0;
     if (AUTO.on && Scene.mode === 1) Scene.spin += dt * 0.5;
 
-    Scene.draw(ts / 1000);
+    var busy = Scene.press > 0.002 || Scene.lift > 0.002 || Scene.bloom > 0.01 || AUTO.on || TIMER.on || pointerDown;
+    frameNo++;
+    if (busy || (frameNo % 3) === 0) Scene.draw(ts / 1000);
     FX.draw(dt, S.count);
 
     if (TIMER.on) {
