@@ -689,18 +689,6 @@
 (function(){
 'use strict';
 
-/* 미리보기 검증용: 주소에 ?adtest=1 을 붙이면 토스 광고 환경을 흉내 낸다.
-   (토스 밖에서만 쓰는 확인용이며, 실제 광고는 토스 안에서만 나온다) */
-if(/[?&]adtest=1/.test(location.search)){
-  try{
-    document.body.classList.add('in-toss');
-    window.MalangGongbang = window.MalangGongbang || {};
-    window.MalangGongbang.adReady = function(){ return true; };
-    window.MalangGongbang.haptic = function(){};
-    window.MalangGongbang.showRewardAd = function(cb){ setTimeout(function(){ cb(true); }, 900); };
-  }catch(e){}
-}
-
 /* ═══════════════════════════════════════════
    0. 저장 · 날짜
    ═══════════════════════════════════════════ */
