@@ -1860,6 +1860,9 @@
       var lb2 = world.labels[s.idx];
       var x0 = lb2 ? lb2.x : world.sx(s.label[0]);
       var y0 = lb2 ? lb2.y : world.sy(s.label[1]);
+      // 출발지 링은 병력 숫자가 아니라 그 위 엠블럼 배지를 감싼다(숫자를 가리지 않게)
+      var bcy = lb2 ? lb2.y - lb2.size * 0.76 : y0 - 10;
+      var br0 = lb2 ? Math.max(14, lb2.size * 0.6) : 15;
       total += Math.max(0, Math.floor(s.troops - (s.out || 0)));
       shown++;
       var dx = tx - x0, dy = ty - y0;
@@ -1900,17 +1903,17 @@
 
       // 출발지 링 + 체인 번호
       var pr = 1 + Math.sin(time * 6 + i * 1.4) * 0.1;
-      var rr = 15 * pr;
+      var rr = br0 * pr;
       ctx.save();
       ctx.strokeStyle = 'rgba(120,190,255,.4)';
       ctx.lineWidth = 7 * pr;
-      ctx.beginPath(); ctx.arc(x0, y0, rr + 1, 0, 6.3); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x0, bcy, rr + 1, 0, 6.3); ctx.stroke();
       ctx.strokeStyle = 'rgba(205,236,255,.96)';
       ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.arc(x0, y0, rr, 0, 6.3); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x0, bcy, rr, 0, 6.3); ctx.stroke();
       ctx.restore();
       if (aim.sources.length > 1) {
-        var bxx = x0 + rr * 0.8, byy = y0 - rr * 0.8;
+        var bxx = x0 + rr * 0.8, byy = bcy - rr * 0.8;
         ctx.save();
         ctx.beginPath(); ctx.arc(bxx, byy, 9.5, 0, 6.3);
         ctx.fillStyle = 'rgba(8,22,38,.92)'; ctx.fill();
