@@ -1825,6 +1825,10 @@ function waxGrow(x, y, now){
              clamp(uv.v + rnd(-.022, .022), .01, .99),
              .65 + wax.stage * .24, now);
     wax.dirty = true;
+    if(wax.stage === 3 || wax.stage === 5){
+      waxChip(clamp(uv.u + rnd(-.05, .05), .03, .97),
+              clamp(uv.v + rnd(-.04, .04), .03, .97), rnd(.012, .022), now);
+    }
     sndWaxCrack(wax.stage);
     if(navigator.vibrate){ try{ navigator.vibrate(wax.stage % 2 ? 8 : 5); }catch(e){} }
   }
@@ -1957,12 +1961,12 @@ function waxSpawnShards(x, y){
     var out = Math.atan2((py - cy) / R, (px - cx) / R) + rnd(-.45, .45);
     var sp = rnd(55, 235);
     waxShards.push({
-      x: px, y: py,
+      x: px, y: py, y0: py,
       vx: Math.cos(out) * sp + rnd(-30, 30),
-      vy: Math.sin(out) * sp * .5 - rnd(120, 330),
+      vy: Math.sin(out) * sp * .5 - rnd(140, 360),
       g: rnd(1250, 1750),
       r: rnd(-3, 3), vr: rnd(-7, 7),
-      s: rnd(4.5, 12.5) * (1.12 - .34 * (rr / R)),
+      s: rnd(6, 16) * (1.16 - .34 * (rr / R)),
       poly: shardPoly(),
       life: 1, rest: 0,
       tone: Math.random()
@@ -1973,9 +1977,10 @@ function waxSpawnShards(x, y){
 
 function drawWaxShards(dt){
   if(!waxShards.length) return;
-  var floorY = cy + R * .92;
   for(var i = waxShards.length - 1; i >= 0; i--){
     var s = waxShards[i];
+    /* 마루는 화면 아래로 갈수록 가까이 — 파편마다 떨어지는 높이가 다르다 */
+    var floorY = cy + R * .88 + Math.max(-.4, Math.min(.5, (s.y0 - cy) / R)) * R * .30;
     s.vy += s.g * dt;
     s.x += s.vx * dt;
     s.y += s.vy * dt;
@@ -2151,7 +2156,7 @@ var GL3D = (function(){
     '  float lip = m.b;',
     '  if(hole > 0.55) discard;',
     '  float core = pow(nv, 0.85);',
-    '  vec3 col = mix(uW1, uIn, 0.26 + 0.34 * core);',
+    '  vec3 col = mix(uW1, uIn, 0.30 + 0.36 * core);',
     '  col = mix(col, uW0, smoothstep(0.42, 1.00, lit) * 0.55);',
     '  col = mix(col, uW2, (1.0 - smoothstep(0.00, 0.34, lit)) * 0.58);',
     '  col += uIn * pow(core, 3.0) * 0.16;',
