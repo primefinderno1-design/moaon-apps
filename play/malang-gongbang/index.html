@@ -1767,7 +1767,7 @@ function waxPaint(now){
       for(var j = 1; j < n; j++){
         var A = pts[j - 1], B = pts[j];
         var ax = A[0] * WAXW, ay = A[1] * WAXH, bx = B[0] * WAXW, by = B[1] * WAXH;
-        waxSeg(ax, ay, bx, by, (A[2] + B[2]) * 2.2, 'rgba(255,0,0,.26)');
+        waxSeg(ax, ay, bx, by, (A[2] + B[2]) * 1.9, 'rgba(255,0,0,.24)');
         /* 2) 어두운 심 (R) */
         waxSeg(ax, ay, bx, by, (A[2] + B[2]) * .5, 'rgba(255,0,0,1)');
         /* 3) 빛을 받는 벌어진 입술 (B) — 왼쪽 위로 살짝 */
@@ -1799,7 +1799,7 @@ function waxPaint(now){
     waxX.fill();
     /* 깨진 가장자리 — 하얀 턱 */
     waxX.strokeStyle = 'rgba(0,0,255,.9)';
-    waxX.lineWidth = 3.0 * WAXS;
+    waxX.lineWidth = 2.4 * WAXS;
     waxX.stroke();
   }
 }
@@ -2164,8 +2164,8 @@ var GL3D = (function(){
     '  float gn = hash21(floor(vUv * vec2(700.0, 350.0)));',
     '  col *= 0.980 + 0.040 * gn;',
     '  float c = smoothstep(0.04, 0.70, crk);',
-    '  col = mix(col, col * 0.26 + uW2 * 0.06, c * 0.94);',
-    '  col += vec3(1.0, 0.975, 0.94) * lip * (0.22 + 0.46 * max(ndl, 0.0));',
+    '  col = mix(col, col * 0.22 + uW2 * 0.05, c * 0.96);',
+    '  col += vec3(1.0, 0.975, 0.94) * lip * (0.14 + 0.34 * max(ndl, 0.0));',
     '  vec3 Rf = reflect(-V, N);',
     '  if(Rf.z > 0.04){',
     '    vec2 q = Rf.xy / Rf.z;',
