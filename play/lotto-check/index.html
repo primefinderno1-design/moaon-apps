@@ -140,9 +140,9 @@
   .prize .pr:last-child{border-bottom:0}
   .prize .r{font-size:12px;font-weight:800;color:#EBD9AE}
   .prize .r.p1{color:#FFD97A}
-  .prize .amtv{font-size:14px;font-weight:800;letter-spacing:-.01em}
+  .prize .amtv{font-size:14px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
   .prize .cnt{font-size:11px;color:var(--dim);text-align:right}
-  .prize .amtv small{font-weight:600;color:var(--dim);font-size:10.5px;margin-left:4px}
+  .prize .amtv small{font-weight:600;color:#8A99B4;font-size:10.5px;margin-left:7px;white-space:nowrap}
 
   .statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px}
   .stat{background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:13px;padding:8px 6px;text-align:center}
@@ -836,7 +836,7 @@ function renderRound(){
     const p = r.prize[i], w = r.win[i];
     return '<div class="pr">'+
       '<span class="r'+(i===0?' p1':'')+'">'+nm+'</span>'+
-      '<span class="amtv">'+wonShort(p)+'<small>세후 '+wonShort(netOf(p))+'</small></span>'+
+      '<span class="amtv">'+wonShort(p)+'<small>· 세후 '+wonShort(netOf(p))+'</small></span>'+
       '<span class="cnt">'+nf(w)+'명</span>'+
     '</div>';
   }).join('');
