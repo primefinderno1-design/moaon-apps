@@ -254,7 +254,9 @@
     $('#todayLabel').textContent = labelOf(TODAY);
     var streak = S.streak.count || 0;
     var hs = $('#heroStreak');
-    hs.innerHTML = '<span class="flame">🔥</span><b>' + streak + '</b>일째';
+    hs.innerHTML = streak
+      ? '<span class="flame">🔥</span><b>' + streak + '</b>일째'
+      : '<span class="flame">🔥</span>오늘 시작';
 
     var day = S.days[TODAY];
     var done = day && day.done;
@@ -955,6 +957,10 @@
       '\n🔥 ' + (S.streak.count || 0) + '일째 두뇌 깨우는 중\n' + UI.shareURL;
 
     if (isDaily) save();
+    if (isDaily && score >= 4) {
+      var ar2 = $('#app').getBoundingClientRect();
+      setTimeout(function () { burst(ar2.width / 2, 320); }, 420);
+    }
   }
 
   /* ── 광고 게이트 ──────────────────────────────────────── */
