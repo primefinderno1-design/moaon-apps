@@ -54,7 +54,7 @@
   .hero-in{padding:calc(env(safe-area-inset-top,0px) + 20px) 20px 22px}
   .brand{display:flex;align-items:center;gap:7px;font-size:11.5px;letter-spacing:.22em;font-weight:700;color:#E9D9AE}
   .brand .dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(180deg,var(--gold-2),var(--gold-3));box-shadow:0 0 12px rgba(242,193,92,.85)}
-  .hero h1{margin:14px 0 0;font-size:27px;line-height:1.24;letter-spacing:-.02em;font-weight:800;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+  .hero h1{margin:14px 0 0;font-size:28px;line-height:1.22;letter-spacing:-.02em;font-weight:800;text-shadow:0 2px 18px rgba(0,0,0,.55)}
   .hero h1 em{font-style:normal;background:linear-gradient(100deg,#FFE9B4 0%,#F2C15C 42%,#D79E33 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
   .hero .sub{margin:9px 0 0;font-size:13px;color:#D6DDEC;text-shadow:0 1px 10px rgba(0,0,0,.6)}
   .chips{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
@@ -96,7 +96,7 @@
   .ball::after{content:"";position:absolute;left:16%;top:9%;width:44%;height:30%;border-radius:50%;
     background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,0));filter:blur(.4px)}
   .ball.s{width:36px;height:36px;font-size:14px}
-  .ball.m{width:42px;height:42px;font-size:16px}
+  .ball.m{width:40px;height:40px;font-size:15.5px}
   .ball.xl{width:52px;height:52px;font-size:19px}
   .ball.n1{--c1:#FFE477;--c2:#F2C019;--c3:#B88600}
   .ball.n2{--c1:#8FD0FF;--c2:#2E8FE0;--c3:#0C5CA0}
@@ -108,7 +108,7 @@
   .ball.miss{opacity:.42;filter:saturate(.35)}
   .ball.bonus{background:radial-gradient(circle at 34% 26%, #FFF 0%, #C8B5FF 30%, #7C5CE0 82%, #4B2FA0 100%);color:#22114a}
 
-  .ballrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ballrow{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
   .ballrow.center{justify-content:center}
   .plus{font-size:15px;color:#8FA0BC;font-weight:700;padding:0 1px}
 
@@ -236,7 +236,7 @@
 
   /* ── LUCKY ──────────────────────────────── */
   .lucky-art{position:relative;border-radius:20px;overflow:hidden;margin-bottom:14px}
-  .lucky-art img{width:100%;height:172px;object-fit:cover;object-position:50% 42%}
+  .lucky-art img{width:100%;height:186px;object-fit:cover;object-position:50% 34%}
   .lucky-art .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,22,.05),rgba(7,11,22,.82) 88%)}
   .lucky-art .cap{position:absolute;left:14px;right:14px;bottom:11px}
   .lucky-art .cap b{display:block;font-size:15px;font-weight:800}
@@ -296,7 +296,7 @@
     opacity:0;transition:.22s ease;max-width:86vw;text-align:center}
   .toast.on{opacity:1;transform:translate(-50%,0)}
 
-  footer{margin:22px 16px 0;font-size:10.5px;line-height:1.65;color:#5E6D88}
+  footer{margin:22px 16px 0;font-size:11px;line-height:1.7;color:#63718C}
   footer b{color:#7E8DA8;font-weight:700}
   footer p{margin:0 0 7px}
 </style>
@@ -474,11 +474,11 @@
       <div class="h" style="margin-bottom:8px"><h2>제외할 번호</h2><span class="hint">선택 사항 · 1~45</span></div>
       <div class="pickgrid" id="exGrid"></div>
 
-      <div class="row-btns" style="margin-top:14px">
+      <button class="btn gold big wide" id="gen5Btn" style="margin-top:14px">5세트 한 번에 뽑기</button>
+      <div class="row-btns" style="margin-top:8px">
         <button class="btn ghost sm" id="exClear">제외 초기화</button>
-        <button class="btn gold sm" id="genBtn">1세트 뽑기</button>
+        <button class="btn ghost sm" id="genBtn">1세트 뽑기</button>
       </div>
-      <button class="btn primary wide" id="gen5Btn" style="margin-top:8px">5세트 한 번에 뽑기</button>
 
       <div id="luckyOut"></div>
 
@@ -1097,7 +1097,7 @@ function renderFreq(){
       '<div style="flex:1"><div style="font-size:10.5px;color:#8FA0BC;font-weight:700;margin-bottom:6px">적게 나온 번호</div>'+
         '<div class="ballrow" style="gap:4px">'+cold.map(o=>ballHTML(o.n,'s')).join('')+'</div></div>'+
     '</div>'+
-    '<div style="max-height:150px;overflow:auto;padding-right:2px">'+bars+'</div>';
+    '<div style="max-height:150px;overflow-y:auto;overflow-x:hidden;padding-right:2px">'+bars+'</div>';
 }
 
 /* ══════ 연금복권 ══════ */
@@ -1343,7 +1343,7 @@ $('#taxInput').addEventListener('input', function(){
 function renderRankCalc(){
   const r = curRound();
   const items = [
-    {k:'로또 1등', v:r.prize[0], s:'제'+r.r+'회'},
+    {k:'로또 1등', v:r.prize[0], s:wonShort(r.prize[0])},
     {k:'로또 2등', v:r.prize[1], s:wonShort(r.prize[1])},
     {k:'로또 3등', v:r.prize[2], s:wonShort(r.prize[2])},
     {k:'로또 4등', v:50000, s:'비과세'},
