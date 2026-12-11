@@ -561,7 +561,7 @@ function addToCollection() {
   save(KEY.col, COL);
   drawCol();
   SFX.save(); buzz(14);
-  toast(saveName + '을(를) 보관함에 담았어요');
+  toast('보관함에 담았어요');
 }
 
 function drawCol() {
@@ -580,7 +580,7 @@ function drawCol() {
       persist(); paint(true); drawGrid();
       closeSheet('col');
       SFX.pop(); buzz(10);
-      toast(it.name + '을(를) 불러왔어요');
+      toast(it.name + ' 코디를 불러왔어요');
     });
     var del = d.querySelector('.del');
     del.addEventListener('click', function (e) {
@@ -653,7 +653,7 @@ function init() {
   }
 
   /* 첫 인사 */
-  setTimeout(function () { say('톡 눌러 봐! 나 인사할게', 2600); fx('✨', 4); }, 700);
+  setTimeout(function () { say('톡 눌러 봐! 나 인사할게', 2600); }, 700);
 
   if (NAT && NAT.preloadAd) try { NAT.preloadAd(); } catch (e) {}
 }

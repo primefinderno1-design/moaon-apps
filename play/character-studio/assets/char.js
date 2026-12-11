@@ -70,6 +70,18 @@ function ctx() {
       cache[key] = 'url(#' + id + ')';
       return cache[key];
     },
+    soft: function (col, op, o) {
+      o = o || {};
+      var key = 'sf' + col + op + (o.cx || '') + (o.cy || '');
+      if (cache[key]) return cache[key];
+      var id = pre + 'f' + (n++);
+      defs.push('<radialGradient id="' + id + '" cx="' + (o.cx == null ? 50 : o.cx) + '%" cy="' + (o.cy == null ? 50 : o.cy) + '%" r="' + (o.r == null ? 50 : o.r) + '%">' +
+        '<stop offset="0" stop-color="' + col + '" stop-opacity="' + op + '"/>' +
+        '<stop offset="62%" stop-color="' + col + '" stop-opacity="' + (op * 0.5) + '"/>' +
+        '<stop offset="100%" stop-color="' + col + '" stop-opacity="0"/></radialGradient>');
+      cache[key] = 'url(#' + id + ')';
+      return cache[key];
+    },
     id: function (k) { return pre + (k || 'i') + (n++); }
   };
 }
@@ -86,11 +98,11 @@ function st(d, col, w, more) {
 }
 /* 클레이 광택: 위쪽 하이라이트 타원 */
 function gloss(cx, cy, rx, ry, C, op, rot) {
-  return el('ellipse', { cx: cx, cy: cy, rx: rx, ry: ry, fill: '#ffffff', opacity: op || 0.42, filter: C.blur(5), transform: rot ? 'rotate(' + rot + ' ' + cx + ' ' + cy + ')' : '' });
+  return el('ellipse', { cx: cx, cy: cy, rx: rx, ry: ry, fill: C.soft('#ffffff', op == null ? 0.42 : op), transform: rot ? 'rotate(' + rot + ' ' + cx + ' ' + cy + ')' : '' });
 }
 /* 접촉 음영: 아래쪽 어두운 타원 */
 function ao(cx, cy, rx, ry, C, col, op) {
-  return el('ellipse', { cx: cx, cy: cy, rx: rx, ry: ry, fill: col, opacity: op || 0.3, filter: C.blur(6) });
+  return el('ellipse', { cx: cx, cy: cy, rx: rx, ry: ry, fill: C.soft(col, op == null ? 0.3 : op) });
 }
 
 /* ── 좌표 ────────────────────────────────────────────────── */
@@ -377,9 +389,9 @@ function showSparks(list, col, C) {
 function faceBase(C, skin) {
   var s = '';
   /* 볼터치 */
-  var bg = C.g('#F59898', { cx: 50, cy: 50, r: 60, l0: .1, d0: .1 });
-  s += el('ellipse', { cx: 142, cy: 196, rx: 16, ry: 9, fill: bg, opacity: 0.55, filter: C.blur(4) });
-  s += el('ellipse', { cx: 258, cy: 196, rx: 16, ry: 9, fill: bg, opacity: 0.55, filter: C.blur(4) });
+  var bg = C.soft('#F4807F', 0.5);
+  s += el('ellipse', { cx: 142, cy: 196, rx: 19, ry: 12, fill: bg });
+  s += el('ellipse', { cx: 258, cy: 196, rx: 19, ry: 12, fill: bg });
   /* 코 */
   s += el('ellipse', { cx: 200, cy: 196, rx: 4.4, ry: 3.4, fill: D(skin, .16), opacity: 0.5 });
   return s;
@@ -1215,7 +1227,7 @@ function figure(st, opt) {
 function topColor(id) {
   var m = {
     hoodie: '#F2A6AE', knit: '#EBD3A6', shirt: '#DCEBF7', off: '#C8B6E6', sailor: '#6E84B8',
-    dress: '#F4C9A0', padding: '#B7C8D8', hanbok: '#F3B7C4', stripe: '#E9A08E'
+    dress: '#EB9FB2', padding: '#B7C8D8', hanbok: '#F3B7C4', stripe: '#E9A08E'
   };
   return m[id] || '#F2A6AE';
 }
