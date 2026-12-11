@@ -108,26 +108,33 @@
   (function () {
     var loaded = false, loading = false;
     function preload() {
-      if (loaded || loading || !AD_FULLSCREEN_ID || !live(sdk.loadFullScreenAd)) return;
+      if (loaded || loading || !AD_FULLSCREEN_ID || api.adBlocked || !live(sdk.loadFullScreenAd)) return;
       loading = true;
       try {
         sdk.loadFullScreenAd({
           options: { adGroupId: AD_FULLSCREEN_ID },
           onEvent: function (e) { loading = false; if (e && e.type === 'loaded') loaded = true; },
-          onError: function () { loading = false; loaded = false; }
+          onError: function (e) { loading = false; loaded = false; noteErr(e); }
         });
       } catch (e) { loading = false; loaded = false; }
     }
     /* 광고가 준비돼 있는지 (버튼 활성 표시용) */
+    api.adBlocked = false;
     api.adReady = function () {
-      return !!(AD_FULLSCREEN_ID && loaded && live(sdk.showFullScreenAd));
+      return !!(AD_FULLSCREEN_ID && !api.adBlocked && loaded && live(sdk.showFullScreenAd));
     };
-    /* 리워드 광고: 광고가 실제로 떠서 닫혔으면 done(true), 못 떴으면 done(false) */
+    function noteErr(e) {
+      try {
+        var c = e && (e.code || e.errorCode || (e.error && (e.error.code || e.error.errorCode)));
+        if (String(c) === '1005') api.adBlocked = true;   /* 광고 제한 지면 → 광고 버튼 숨김 */
+      } catch (_) {}
+    }
+    /* 리워드 광고: userEarnedReward 를 받았을 때만 done(true), 못 떴거나 중간에 닫혔으면 done(false) */
     api.showRewardAd = function (cb) {
       var done = typeof cb === 'function' ? cb : function () {};
-      if (!loaded || !AD_FULLSCREEN_ID || !live(sdk.showFullScreenAd)) { done(false); preload(); return; }
+      if (!loaded || !AD_FULLSCREEN_ID || api.adBlocked || !live(sdk.showFullScreenAd)) { done(false); preload(); return; }
       var called = false;
-      var shown = false, earned = false;
+      var earned = false;
       var once = function (ok) {
         if (called) return;
         called = true; loaded = false;
@@ -139,12 +146,11 @@
           options: { adGroupId: AD_FULLSCREEN_ID },
           onEvent: function (e) {
             var t = e && e.type;
-            if (t === 'show') shown = true;
-            else if (t === 'userEarnedReward') earned = true;
-            else if (t === 'dismissed') once(earned || shown);
+            if (t === 'userEarnedReward') earned = true;
+            else if (t === 'dismissed') once(earned);
             else if (t === 'failedToShow') once(false);
           },
-          onError: function () { once(false); }
+          onError: function (e) { noteErr(e); once(false); }
         });
       } catch (e) { once(false); }
     };

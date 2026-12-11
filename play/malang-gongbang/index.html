@@ -891,7 +891,7 @@ function adApi(){
 }
 function canAdUnlock(){
   var a = adApi();
-  return !!(a && typeof a.showRewardAd === 'function');
+  return !!(a && typeof a.showRewardAd === 'function' && !a.adBlocked);
 }
 function drawAdBlob(cv, m, px){
   try{
@@ -4761,7 +4761,17 @@ adGo.addEventListener('click', function(){
     settled = true;
     adGo.disabled = false;
     if(ok) grantAdUnlock(m);
-    else toast('광고를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요', '📺', null);
+    else {
+      /* 광고 제한(1005)·로드 실패면 AD 버튼을 숨긴다 */
+      var stillOk = canAdUnlock();
+      buildDex();
+      if(!stillOk){
+        closeAdSheet();
+        toast('지금은 광고를 볼 수 없어요. 만져서 열 수 있어요', '📺', null);
+      } else {
+        toast('광고를 보지 못했어요. 잠시 뒤 다시 시도해 주세요', '📺', null);
+      }
+    }
   };
   try{ api.showRewardAd(finish); }
   catch(e){ finish(false); }
