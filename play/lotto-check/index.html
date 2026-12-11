@@ -1038,7 +1038,7 @@ function resultBlock645(my, r){
       (j.rank===1?'1등은 NH농협은행 본점에서 신분증과 당첨 복권으로 수령합니다.':(j.rank===2?'2등은 NH농협은행 전국지점에서 수령합니다.':(j.rank<=3?'200만원 초과는 NH농협은행, 이하는 판매점 또는 예치금 계좌로 지급됩니다.':'4·5등은 복권 판매점에서 수령합니다(5만원 이하 비과세).')))
       +'</p>';
   }else{
-    body += '<p style="margin:16px 0 0;font-size:13px;color:#93A3BE;text-align:center;line-height:1.6">이번 회차는 당첨되지 않았어요.<br>다음 회차도 응원할게요.</p>';
+    body += '<p style="margin:16px 0 0;font-size:13px;color:#93A3BE;text-align:center;line-height:1.6">이번 회차는 당첨되지 않았어요.<br>표시된 결과는 참고용입니다.</p>';
   }
   body += '<p style="margin:10px 0 0;font-size:10.5px;color:#65748F;text-align:center">결과는 참고용입니다. 실제 당첨 여부는 동행복권 공식 결과로 확인하세요.</p>';
   return {html:body, win:!!j.rank};
