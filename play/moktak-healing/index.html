@@ -1046,6 +1046,91 @@ void main(){
       body.start(t); body.stop(t + 0.26);
     }
 
+    /* --- 염주 구슬 ---
+       목탁(둥근 빈 나무통의 낮고 긴 울림)과 귀로 100% 구분되도록,
+       1800~4200Hz 고역만 쓰는 짧고 선명한 이중 클릭 + 실 스침 마찰로 만든다.
+       두 알이 4~12ms 간격으로 맞부딪히고, 실이 스치는 소리는 그 직전에 붙는다. */
+    var BEAD = [
+      /* 원목 — 촉촉한 호두나무 구슬: 조금 낮고 둥근 톤, 나무 몸통의 짧은 따뜻함 */
+      { hit: 1980, q: 1.9, nz: 0.30, ratio: [1.44, 2.04], ng: [0.13, 0.05],
+        dec: [0.026, 0.017, 0.011], gap: 0.0092, scrape: 0.034, thump: 0.085, ring: 0, lp: 6200 },
+      /* 황금 — 맑은 놋쇠·옥구슬: 높고 또렷하며 아주 짧은 금속성 여운 */
+      { hit: 2680, q: 2.6, nz: 0.27, ratio: [1.38, 1.56], ng: [0.14, 0.06],
+        dec: [0.034, 0.026, 0.016], gap: 0.0110, scrape: 0.042, thump: 0.015, ring: 1, lp: 13000 },
+      /* 흑단 — 단단하고 마른 검은 구슬: 가장 짧고 날카로운 톡, 여운 없음 */
+      { hit: 3300, q: 3.2, nz: 0.25, ratio: [1.16, 1.26], ng: [0.11, 0.045],
+        dec: [0.018, 0.012, 0.008], gap: 0.0064, scrape: 0.022, thump: 0, ring: 0, lp: 9000 }
+    ];
+    var clickShared = null;
+    function clickBuf() {
+      if (!clickShared) clickShared = noiseBuf(0.25);
+      return clickShared;
+    }
+
+    /* 구슬 한 알의 타격 — 고역 대역 잡음 + 아주 짧은 배음 몇 개 */
+    function beadHit(t, P, pk, detune) {
+      var nb = ctx.createBufferSource(); nb.buffer = clickBuf();
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+      bp.frequency.value = Math.min(4300, P.hit * detune); bp.Q.value = P.q;
+      var ng = ctx.createGain(); env(ng, P.nz * pk, 0.0009, P.dec[0], t);
+      nb.connect(bp); bp.connect(ng); ng.connect(master); ng.connect(revIn);
+      nb.start(t, Math.random() * 0.1); nb.stop(t + P.dec[0] + 0.03);
+
+      for (var i = 0; i < P.ratio.length; i++) {
+        var o = ctx.createOscillator(); o.type = 'sine';
+        o.frequency.value = Math.min(4400, P.hit * P.ratio[i] * detune);
+        var g = ctx.createGain(); env(g, P.ng[i] * pk, 0.0007, P.dec[i + 1], t);
+        var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = P.lp;
+        o.connect(lp); lp.connect(g); g.connect(master); g.connect(revIn);
+        o.start(t); o.stop(t + P.dec[i + 1] * 5 + 0.03);
+      }
+      /* 나무 구슬만: 아주 짧은 몸통 따뜻함 */
+      if (P.thump > 0) {
+        var th = ctx.createOscillator(); th.type = 'sine';
+        th.frequency.setValueAtTime(820 * detune, t);
+        th.frequency.exponentialRampToValueAtTime(560 * detune, t + 0.03);
+        var tg = ctx.createGain(); env(tg, P.thump * pk, 0.0015, 0.028, t);
+        th.connect(tg); tg.connect(master);
+        th.start(t); th.stop(t + 0.09);
+      }
+      /* 놋쇠·옥구슬만: 짧게 남는 맑은 울림 */
+      if (P.ring) {
+        var ro = ctx.createOscillator(); ro.type = 'sine';
+        ro.frequency.value = Math.min(4200, P.hit * 1.36 * detune);
+        var rg = ctx.createGain(); env(rg, 0.03 * pk, 0.002, 0.07, t);
+        ro.connect(rg); rg.connect(master); rg.connect(revIn);
+        ro.start(t); ro.stop(t + 0.12);
+      }
+    }
+
+    function bead(vel, skin, delay) {
+      if (!ready) return;
+      resume();
+      var P = BEAD[skin | 0] || BEAD[0];
+      var v = Math.max(0.06, Math.min(1.4, vel == null ? 1 : vel));
+      var t0 = now() + 0.012 + (delay || 0) + Math.random() * 0.006;
+
+      /* ① 구슬 두 알이 맞부딪힌다 (둘째 알은 조금 여리고 음높이가 다르다) */
+      beadHit(t0, P, v, 0.96 + Math.random() * 0.09);
+      beadHit(t0 + Math.max(0.004, P.gap * (0.7 + Math.random() * 0.6)), P,
+        v * 0.58, 0.93 + Math.random() * 0.1);
+
+      /* ② 실이 구슬 사이를 스치는 아주 짧은 마찰 */
+      var ts = t0 - 0.005 - Math.random() * 0.004;
+      var sn = ctx.createBufferSource(); sn.buffer = clickBuf();
+      sn.playbackRate.value = 1.5 + Math.random() * 0.6;
+      var hp = ctx.createBiquadFilter(); hp.type = 'highpass';
+      hp.frequency.value = 2500 + Math.random() * 900;
+      var bp2 = ctx.createBiquadFilter(); bp2.type = 'bandpass';
+      bp2.frequency.value = 3900; bp2.Q.value = 0.8;
+      var sg = ctx.createGain();
+      sg.gain.setValueAtTime(0.0001, ts);
+      sg.gain.exponentialRampToValueAtTime(Math.max(P.scrape * v, 0.0002), ts + 0.004);
+      sg.gain.exponentialRampToValueAtTime(0.0001, ts + 0.017);
+      sn.connect(hp); hp.connect(bp2); bp2.connect(sg); sg.connect(master); sg.connect(revIn);
+      sn.start(ts, Math.random() * 0.08); sn.stop(ts + 0.05);
+    }
+
     function bowl(strong, level) {
       if (!ready) return;
       resume();
@@ -1084,7 +1169,7 @@ void main(){
     }
 
     return {
-      init: init, resume: resume, knock: knock, bowl: bowl,
+      init: init, resume: resume, knock: knock, bead: bead, bowl: bowl,
       applyMix: applyMix,
       startAmbience: startAmbience,
       suspend: function () { if (ctx && ctx.state === 'running') ctx.suspend(); },
@@ -1832,7 +1917,8 @@ void main(){
       if (dragAccum >= 1) {
         var n = Math.floor(dragAccum); dragAccum -= n;
         for (var i = 0; i < n; i++) {
-          AudioKit.knock(0.5, S.skin === 2); buzz(9);
+          AudioKit.bead(0.5 + Math.min(0.4, Math.abs(dx) * 0.008), S.skin, i * 0.014);
+          buzz(6);
           addHit(0.7, { silent: true });
         }
       }
@@ -1843,9 +1929,9 @@ void main(){
   el.stage.addEventListener('pointerup', function () {
     if (Scene.mode === 1 && pointerDown && moved < 6) {
       Scene.spin += 0.062;
-      AudioKit.knock(0.6, S.skin === 2);
+      AudioKit.bead(0.62, S.skin);
       addHit(0.8, { silent: true });
-      buzz(10);
+      buzz(8);
     }
     pointerDown = false;
   }, { passive: true });
@@ -1901,7 +1987,7 @@ void main(){
       if (Scene.mode === 0) { Scene.press = 1; Scene.lift = 1; addHit(0.85); }
       else {
         Scene.spin += 0.22;
-        AudioKit.knock(0.5, S.skin === 2);
+        AudioKit.bead(0.52, S.skin);
         addHit(0.7, { silent: true });
       }
       scheduleAuto();
