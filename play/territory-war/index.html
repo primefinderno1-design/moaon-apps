@@ -1381,7 +1381,7 @@
     ctx.save();
     for (var i = 0; i < sim.confetti.length; i++) {
       var c = sim.confetti[i];
-      ctx.globalAlpha = U.clamp(c.life / 60, 0, 1);
+      ctx.globalAlpha = U.clamp(c.life / 45, 0, 1);
       ctx.save();
       ctx.translate(c.x, c.y);
       ctx.rotate(c.a);
@@ -1739,12 +1739,12 @@
 
   function confettiBurst() {
     var colors = ['#ffd45e', '#7fb0ff', '#ff8a7a', '#9ff0c0', '#c9a4ff', '#ffffff'];
-    for (var i = 0; i < 90; i++) {
+    for (var i = 0; i < 150; i++) {
       G.sim.confetti.push({
-        x: U.rand(W * 0.12, W * 0.88), y: U.rand(-160, -10),
-        vx: U.rand(-50, 50), vy: U.rand(60, 230),
-        w: U.rand(4, 9), h: U.rand(7, 14), a: U.rand(0, 6.3),
-        va: U.rand(-6, 6), color: colors[U.randi(0, colors.length - 1)], life: 60,
+        x: U.rand(W * 0.06, W * 0.94), y: U.rand(-190, -6),
+        vx: U.rand(-60, 60), vy: U.rand(90, 260),
+        w: U.rand(5, 11), h: U.rand(9, 17), a: U.rand(0, 6.3),
+        va: U.rand(-7, 7), color: colors[U.randi(0, colors.length - 1)], life: 95,
       });
     }
   }
@@ -2125,7 +2125,7 @@
     }
     for (var c = G.sim.confetti.length - 1; c >= 0; c--) {
       var cf = G.sim.confetti[c];
-      cf.life -= dt * 26;
+      cf.life -= dt * 22;
       cf.vy += 180 * dt;
       cf.x += cf.vx * dt; cf.y += cf.vy * dt; cf.a += cf.va * dt;
       if (cf.life <= 0 || cf.y > H + 40) G.sim.confetti.splice(c, 1);
