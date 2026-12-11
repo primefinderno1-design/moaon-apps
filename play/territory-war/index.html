@@ -199,6 +199,7 @@
   .screen.on{display:flex;animation:scrIn .32s cubic-bezier(.2,.9,.3,1)}
   @keyframes scrIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   .screen.dark{background:linear-gradient(180deg, rgba(3,9,15,.55), rgba(3,9,15,.86));backdrop-filter:blur(3px)}
+  #scrResult{background:linear-gradient(180deg, rgba(3,9,15,.24) 0%, rgba(3,9,15,.42) 42%, rgba(3,9,15,.8) 100%);backdrop-filter:blur(2px)}
   .scrim{position:absolute;inset:0;pointer-events:none}
 
   /* title */
@@ -1810,7 +1811,7 @@
   function finishWin() {
     if (G.state !== 'playing') return;
     G.state = 'win';
-    G.resultAt = G.time + 1.15;
+    G.resultAt = G.time + 1.7;
     var stars = starFor(G.elapsed, G.stageIdx);
     G.lastStars = stars;
     STORE.setStars(G.stageIdx + 1, stars);
@@ -1837,6 +1838,7 @@
   function showResult() {
     G.resultShown = true;
     var win = G.state === 'win';
+    if (win) confettiBurst();
     $('resKicker').textContent = win ? 'STAGE CLEAR' : 'DEFEAT';
     $('resTitle').textContent = win ? (G.stageIdx === TW.MapData.stages.length - 1 ? '전쟁 종결!' : '승리!') : '패배';
     $('resStage').textContent = 'STAGE ' + (G.stageIdx + 1) + ' · ' + G.world.stage.title;
