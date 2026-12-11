@@ -1660,7 +1660,7 @@ waxCv.width = WAXW; waxCv.height = WAXH;
 var waxX = waxCv.getContext('2d');
 var elWaxBtn = document.getElementById('waxBtn');
 
-function waxCovered(){ return wax.phase !== 'broken'; }
+function waxCovered(){ return wax.phase !== 'broken' && GL3D.ok; }
 
 /* 바닥을 살짝 내려다보는 카메라(D=4.15, 18°)의 역투영:
    화면의 누른 점 → 구 표면의 방향 → UV (금이 누른 자리에서 퍼져 보이게) */
