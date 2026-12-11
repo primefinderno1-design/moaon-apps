@@ -1960,7 +1960,7 @@ function waxSpawnShards(x, y){
     var px = cx + Math.cos(a) * rr;
     var py = cy + Math.sin(a) * rr * .84;
     var out = Math.atan2((py - cy) / R, (px - cx) / R) + rnd(-.45, .45);
-    var sp = rnd(55, 235);
+    var sp = rnd(45, 165);
     waxShards.push({
       x: px, y: py, y0: py,
       vx: Math.cos(out) * sp + rnd(-30, 30),
@@ -1989,14 +1989,17 @@ function drawWaxShards(dt){
     if(s.y > floorY){
       s.y = floorY;
       s.vy *= -.30;
-      s.vx *= .70;
+      s.vx *= .62;
       s.vr *= .55;
       s.rest++;
-      if(Math.abs(s.vy) < 26){ s.vy = 0; s.vx *= .84; }
+      if(Math.abs(s.vy) < 26){ s.vy = 0; s.vx *= .82; }
     }
+    /* 마루 밖으로 굴러 나가지 않게 */
+    if(s.x < 10){ s.x = 10; s.vx = Math.abs(s.vx) * .35; }
+    if(s.x > W - 10){ s.x = W - 10; s.vx = -Math.abs(s.vx) * .35; }
     if(s.rest > 1) s.life -= dt * .26;
     else s.life -= dt * .05;
-    if(s.life <= 0 || s.x < -60 || s.x > W + 60){ waxShards.splice(i, 1); continue; }
+    if(s.life <= 0 || s.y > H + 80){ waxShards.splice(i, 1); continue; }
     drawOneShard(s);
   }
 }
