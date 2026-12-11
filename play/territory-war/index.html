@@ -420,7 +420,7 @@
       </div>
     </div>
 
-    <div class="hint" id="hint">내 땅을 끌어 출격 · 빈 곳은 화면 이동</div>
+    <div class="hint" id="hint">내 땅을 끌어 출격 · 내 땅에 놓으면 지원</div>
 
     <button class="camBadge atDefault" id="camBadge" aria-label="화면 원위치"></button>
 
@@ -446,7 +446,7 @@
         <button class="btn3d gold" id="btnStart">전투 시작</button>
         <button class="btn3d ghost" id="btnStages">스테이지 선택</button>
       </div>
-      <div class="titleFoot">내 땅에서 끌어 출격 · 밖은 화면 이동 · 두 손가락 확대</div>
+      <div class="titleFoot">내 땅에서 끌어 출격 · 내 땅에 놓으면 병력 지원 · 두 손가락 확대</div>
     </section>
 
     <section id="scrStages" class="screen">
@@ -753,7 +753,7 @@
         startOwner: t.owner, startTroops: t.troops,
         turret: !!t.turret, double: !!t.double, adj: t.adj.slice(),
         idx: i, flash: 0, wave: 0, waveR: 0, pulse: Math.random() * 6.283,
-        gain: 0, hitGlow: 0, turretCd: 0, turretAngle: Math.random() * 6.283,
+        gain: 0, gainN: 0, out: 0, hitGlow: 0, turretCd: 0, turretAngle: Math.random() * 6.283,
         capturedAt: -999, sentAt: -999,
         bb: ringBBox(t.rings),
       };
@@ -783,7 +783,7 @@
       var t = this.terr[i];
       t.owner = t.startOwner;
       t.troops = t.startTroops;
-      t.flash = 0; t.wave = 0; t.waveR = 0; t.gain = 0; t.hitGlow = 0;
+      t.flash = 0; t.wave = 0; t.waveR = 0; t.gain = 0; t.gainN = 0; t.out = 0; t.hitGlow = 0;
       t.capturedAt = -999; t.sentAt = -999; t.turretCd = 0;
     }
   };
@@ -1449,6 +1449,24 @@
       ctx.fillStyle = tg;
       ctx.fillText(num, L.x, ty);
       ctx.restore();
+
+      // 병력 보충(+) — 내 땅으로 병력이 들어올 때 숫자 위에 잠깐 띄운다
+      if (t.gain > 0 && t.gainN > 0) {
+        var gfs = Math.max(11.5, fs * 0.6);
+        var gy = ty - size * 1.62 - (1 - t.gain) * 12;   // 엠블럼 위에 떠오르게
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, t.gain * 2.6);
+        ctx.font = '900 ' + gfs.toFixed(1) + 'px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = gfs * 0.34;
+        ctx.strokeStyle = 'rgba(3,22,16,.85)';
+        ctx.strokeText('+' + Math.round(t.gainN), L.x, gy);
+        ctx.fillStyle = '#8bffc0';
+        ctx.fillText('+' + Math.round(t.gainN), L.x, gy);
+        ctx.restore();
+      }
     }
   }
 
@@ -1481,7 +1499,7 @@
       var p = bezXY(x0, y0, cx, cy, x1, y1, s.t);
       var pPrev = bezXY(x0, y0, cx, cy, x1, y1, Math.max(0, s.t - 0.03));
       var ang = Math.atan2(p.y - pPrev.y, p.x - pPrev.x);
-      var tail = bezXY(x0, y0, cx, cy, x1, y1, Math.max(0, s.t - 0.14));
+      var tail = bezXY(x0, y0, cx, cy, x1, y1, Math.max(0, s.t - 0.08));
       var tl = Math.max(1, Math.hypot(p.x - tail.x, p.y - tail.y));
 
       // 꽁무니 잔상(혜성 꼬리) — 떼가 줄지어 이어지는 느낌
@@ -1506,13 +1524,13 @@
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = U.rgba(f.light, 0.22);
-      ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, 6.3); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, 6.3); ctx.fill();
       ctx.restore();
 
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(ang);
-      drawFighter(ctx, 8.4, f, s.owner);
+      drawFighter(ctx, 7.8, f, s.owner);
       ctx.restore();
 
       // 머리 하이라이트
@@ -1676,6 +1694,7 @@
   function drawAim(ctx, G, time) {
     var aim = G.aim;
     if (!aim.active || !aim.sources.length) return;
+    var ally = !!(aim.target && aim.target.owner === 1);   // 내 땅으로 놓으면 병력 지원
     var tx = aim.x, ty = aim.y;
     if (aim.target) {
       var lb = G.world.labels[aim.target.idx];
@@ -1689,7 +1708,8 @@
       var lb2 = G.world.labels[s.idx];
       var x0 = lb2 ? lb2.x : G.world.sx(s.label[0]);
       var y0 = lb2 ? lb2.y : G.world.sy(s.label[1]);
-      total += Math.max(1, Math.floor(s.troops));
+      if (s === aim.target) continue;      // 목표로 놓은 땅은 출발지 화살을 그리지 않는다
+      total += Math.max(0, Math.floor(s.troops - (s.out || 0)));
       var mx = (x0 + tx) / 2, my = (y0 + ty) / 2;
       var dx = tx - x0, dy = ty - y0;
       var len = Math.max(1, Math.hypot(dx, dy));
@@ -1704,11 +1724,11 @@
       ctx.strokeStyle = 'rgba(120,190,255,.30)';
       ctx.lineWidth = 13;
       ctx.stroke();
-      ctx.strokeStyle = U.rgba(me.light, 0.5);
+      ctx.strokeStyle = ally ? 'rgba(120,255,210,.55)' : U.rgba(me.light, 0.5);
       ctx.lineWidth = 5.5;
       ctx.stroke();
       // 밝은 화살 안내선
-      ctx.strokeStyle = 'rgba(255,255,255,.96)';
+      ctx.strokeStyle = ally ? 'rgba(185,255,232,.98)' : 'rgba(255,255,255,.96)';
       ctx.lineWidth = 3;
       ctx.setLineDash([12, 8]);
       ctx.lineDashOffset = -time * 110;
@@ -1716,7 +1736,7 @@
       ctx.setLineDash([]);
       // 출발점 링
       var pulse = 1 + Math.sin(time * 6 + i) * 0.12;
-      ctx.strokeStyle = 'rgba(190,225,255,.95)';
+      ctx.strokeStyle = ally ? 'rgba(170,255,225,.95)' : 'rgba(190,225,255,.95)';
       ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.arc(x0, y0, 13 * pulse, 0, 6.3); ctx.stroke();
       // 화살촉
@@ -1726,8 +1746,8 @@
       ctx.beginPath();
       ctx.moveTo(6, 0); ctx.lineTo(-12, -9); ctx.lineTo(-8, 0); ctx.lineTo(-12, 9);
       ctx.closePath();
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(140,200,255,.95)';
+      ctx.fillStyle = ally ? '#b6ffe4' : '#ffffff';
+      ctx.shadowColor = ally ? 'rgba(120,255,205,.95)' : 'rgba(140,200,255,.95)';
       ctx.shadowBlur = 10;
       ctx.fill();
       ctx.restore();
@@ -1738,7 +1758,7 @@
     var rr = aim.target ? 20 : 16 + Math.sin(time * 8) * 1.8;
     ctx.save();
     ctx.translate(tx, ty);
-    ctx.strokeStyle = 'rgba(255,255,255,.95)';
+    ctx.strokeStyle = ally ? 'rgba(180,255,230,.95)' : 'rgba(255,255,255,.95)';
     ctx.lineWidth = 2;
     for (var a = 0; a < 4; a++) {
       ctx.beginPath();
@@ -1753,7 +1773,7 @@
     ctx.restore();
 
     // 예상 병력
-    var label = '\u25B6 ' + total;
+    var label = (ally ? '지원 +' : '\u25B6 ') + total;
     ctx.save();
     ctx.font = '900 13px -apple-system,BlinkMacSystemFont,"Noto Sans KR",system-ui,sans-serif';
     var tw = ctx.measureText(label).width;
@@ -1957,10 +1977,13 @@
 
   var W = 390, H = 844, DPR = 1;
 
-  /* 출격 설정 */
+  /* 출격 설정 — State.io 원작식: 2열 지그재그 · 약 2.5초 느긋한 템포 · 1씩 실시간 차감 */
   var RATIO = 1;                  // 보유 병력 전량 출격(0 이 될 때까지)
-  var UNIT_MAX = 36;              // 한 번에 뿌리는 유닛 떼 최대 수
-  var EMIT_MIN = 0.035, EMIT_MAX = 0.045;  // 유닛 간격(초)
+  var UNIT_MAX = 60;              // 1병력 = 1기(60기를 넘으면 묶어서 내보낸다)
+  var EMIT_TOTAL = 2.25;          // 25~30기를 약 2.0~2.5초에 걸쳐 꾸준히
+  var EMIT_MIN = 0.042, EMIT_MAX = 0.115;  // 유닛 1기 사이 간격(초)
+  var LANE_PX = 8.5;              // 2열 지그재그 좌우 오프셋(화면 px)
+  var FLIGHT_SPEED = 115;         // 비행 속도(화면 px/초) — 전황을 보며 역공/지원을 판단할 수 있게
   var ZOOM_MIN = 0.30, ZOOM_MAX = 4.5;
 
   /* 스테이지별 AI 성질: 앞 스테이지는 느긋하고 적게 보내고, 뒤로 갈수록 짙어진다 */
@@ -2231,10 +2254,8 @@
 
   /* ── 출격: 촘촘한 유닛 떼(스트림) ─────────── */
   function unitCount(amount) {
-    if (amount <= 1) return 1;                    // 1병력 = 1기
-    if (amount <= 25) return Math.round(amount);   // 1:1
-    var n = Math.round(amount * 0.62);
-    return U.clamp(n, 26, UNIT_MAX);              // 26~36기 떼로 분배
+    if (amount <= 1) return 1;                     // 1병력 = 1기(숫자와 기 수를 맞춘다)
+    return U.clamp(Math.round(amount), 1, UNIT_MAX);
   }
 
   /* 라벨 배지가 없을 때(극단 축소)도 동작하도록 영토 대표 좌표 사용 */
@@ -2251,35 +2272,44 @@
     var dx = b.x - a.x, dy = b.y - a.y;
     var len = Math.max(0.001, Math.hypot(dx, dy));
     var n = unitCount(amount);
-    var gap = U.clamp(0.72 / n, EMIT_MIN, EMIT_MAX);
+    var gap = U.clamp(EMIT_TOTAL / n, EMIT_MIN, EMIT_MAX);
     var screenLen = len * w.scale;
-    var dur = U.clamp(screenLen / 180, 0.85, 1.8);   // 비행 속도 약 0.6배(천천히 줄줄이)
+    var dur = U.clamp(screenLen / FLIGHT_SPEED, 1.0, 2.3);   // 느긋하게 — 보고 판단할 수 있는 속도
     var bow = Math.min(26 / w.scale, len * 0.14) * (src.idx % 2 ? 1 : -1);
     return {
-      owner: 1, target: target, srcIdx: src.idx,
+      owner: 1, target: target, srcIdx: src.idx, src: src,
       ax: a.x, ay: a.y, bx: b.x, by: b.y,
       ux: dx / len, uy: dy / len, px: -dy / len, py: dx / len,
       len: len, bow: bow, n: n, per: amount / n, gap: gap, dur: dur,
-      emitted: 0, next: G.time + 0.015 + order * 0.035,
+      emitted: 0, next: G.time + 0.02 + order * 0.05,
     };
   }
 
-  function spawnUnit(st, i) {
+  /* 스트림을 끝낼 때: 아직 내보내지 않은 예약 병력을 풀어 준다 */
+  function endStream(st) {
+    if (st.src) {
+      var left = st.per * (st.n - st.emitted);
+      if (left > 0) st.src.out = Math.max(0, (st.src.out || 0) - left);
+    }
+    st.emitted = st.n;
+  }
+
+  function spawnUnit(st, i, count) {
     var w = G.world;
     var sc = w.scale || 1;
-    // 4열 편대 + 약간의 흩어짐
-    var lane = (i % 4) - 1.5;
-    var spread = 5.2 / sc;
-    var off = lane * spread + U.rand(-1.4, 1.4) / sc;
-    var lead = 5 / sc;
-    var p0x = st.ax + st.ux * lead + st.px * off * 0.45;
-    var p0y = st.ay + st.uy * lead + st.py * off * 0.45;
+    var cnt = count == null ? st.per : count;
+    // 2열 지그재그: 한 기 걸러 좌우로 번갈아 서서 겹치지 않는 두 줄을 만든다
+    var lane = (i % 2) ? 1 : -1;
+    var off = lane * LANE_PX / sc;
+    // 출발은 영토 중심의 병력 배지에서, 도착은 목표 배지 좌우 두 줄로
+    var p0x = st.ax + st.px * off * 0.55;
+    var p0y = st.ay + st.py * off * 0.55;
     var p1x = st.bx + st.px * off;
     var p1y = st.by + st.py * off;
-    var bump = st.bow + off * 1.9;
+    var bump = st.bow * 0.55 + off * 1.6;
     var q = {
-      owner: st.owner, target: st.target, count: st.per, t: 0,
-      dur: st.dur * U.rand(0.95, 1.05),
+      owner: st.owner, target: st.target, count: cnt, t: 0,
+      dur: st.dur * U.rand(0.97, 1.03),
       x0: p0x, y0: p0y,
       x1: p1x, y1: p1y,
       cx: (p0x + p1x) / 2 + st.px * bump,
@@ -2289,7 +2319,7 @@
     if (G.sim.squads.length > 300) {
       for (var k = G.sim.squads.length - 1; k >= 0; k--) {
         var u = G.sim.squads[k];
-        if (u.owner === st.owner && u.target === st.target) { u.count += st.per; return; }
+        if (u.owner === st.owner && u.target === st.target) { u.count += cnt; return; }
       }
     }
     G.sim.squads.push(q);
@@ -2307,12 +2337,12 @@
       var s = sources[i];
       if (!s || s.owner !== 1 || s.troops < 1) continue;
       if (s === target) continue;
-      var amount = Math.floor(s.troops);       // 보유 병력 전량
+      var avail = Math.max(0, s.troops - (s.out || 0));   // 이미 내보내기로 한 병력은 뺀다
+      var amount = Math.floor(avail);                    // 보유 병력 전량
       if (amount < 1) continue;
       var st = makeStream(s, target, amount, order);
       if (!st) continue;
-      s.troops = 0;
-      s.grow = 0;
+      s.out = (s.out || 0) + amount;   // 사출되는 만큼 1씩 실시간으로 줄어든다(즉시 0 금지)
       s.sentAt = G.time;
       s.sendGlow = 1;
       G.sim.streams.push(st);
@@ -2342,6 +2372,7 @@
     if (t.owner === s.owner) {
       t.troops += s.count;
       t.gain = 0.8;
+      t.gainN = Math.min(999, (t.gainN || 0) + s.count);   // 받은 병력 표시(+)
       if (s.kind !== 'drop') {
         sparkAt(ax, ay, F[s.owner].light, 3);
         if (G.time - G.lastHitSfx > 0.07) { G.lastHitSfx = G.time; TW.Sfx.hit(0.4); }
@@ -2438,12 +2469,12 @@
       if (score > bestScore) { bestScore = score; best = c; }
     }
     if (!best) return;
-    var amount = Math.floor(src.troops * ratio);
+    var amount = Math.floor(Math.max(0, src.troops - (src.out || 0)) * ratio);
     if (amount < 1) return;
     var st = makeStream(src, best, amount, 0);
     if (!st) return;
     st.owner = owner;
-    src.troops -= amount;
+    src.out = (src.out || 0) + amount;
     src.sentAt = G.time;
     G.sim.streams.push(st);
     if (owner === 1) TW.Sfx.send();
@@ -2471,7 +2502,10 @@
         if (t.flash > 0) t.flash = Math.max(0, t.flash - dt * 2.6);
         if (t.wave > 0) t.wave = Math.max(0, t.wave - dt * 1.5);
         if (t.hitGlow > 0) t.hitGlow = Math.max(0, t.hitGlow - dt * 3);
-        if (t.gain > 0) t.gain = Math.max(0, t.gain - dt * 2);
+        if (t.gain > 0) {
+          t.gain = Math.max(0, t.gain - dt * 2);
+          if (t.gain <= 0) t.gainN = 0;
+        }
         if (t.sendGlow > 0) t.sendGlow = Math.max(0, t.sendGlow - dt * 3.2);
         if (t.owner === 0) continue;
         t.grow = (t.grow || 0) + dt * (t.double ? 2 : 1);
@@ -2486,7 +2520,15 @@
         var st = G.sim.streams[si];
         var guard = 0;
         while (st.emitted < st.n && G.time >= st.next && guard < 6) {
-          spawnUnit(st, st.emitted);
+          if (st.src && st.src.owner !== st.owner) { endStream(st); break; }   // 도중에 땅을 잃으면 중단
+          var take = st.per;
+          if (st.src) {
+            if (st.src.troops <= 0) { endStream(st); break; }
+            if (st.src.troops < take) take = st.src.troops;
+            st.src.troops -= take;                                  // 한 기가 떠날 때마다 1씩 차감
+            st.src.out = Math.max(0, (st.src.out || 0) - take);
+          }
+          spawnUnit(st, st.emitted, take);
           st.emitted++;
           st.next += st.gap;
           guard++;
@@ -2868,7 +2910,8 @@
     var d = Math.hypot(x1 - x0, y1 - y0);
     if (d < 2) return;
     var steps = Math.min(28, Math.max(1, Math.ceil(d / 7)));
-    for (var i = 1; i <= steps; i++) {
+    /* 마지막 지점(=손가락이 지금 있는 곳)은 출발지로 넣지 않는다 → 목표 후보(아군이면 지원) */
+    for (var i = 1; i < steps; i++) {
       var x = x0 + (x1 - x0) * i / steps;
       var y = y0 + (y1 - y0) * i / steps;
       var h = G.world.hitTest(x, y, 12);
@@ -2902,8 +2945,10 @@
       gst.lastX = p.x; gst.lastY = p.y;
       var h = G.world.hitTest(p.x, p.y, tolFor(e));
       G.aim.hover = h;
-      if (h && h.owner !== 1) G.aim.target = h;
-      else if (h && h.owner === 1 && G.aim.sources.indexOf(h) >= 0) G.aim.target = null;
+      // 시작한 땅 하나뿐이면 목표 없음. 다른 내 땅에 올리면 그대로 아군 지원 목표.
+      if (!h) G.aim.target = null;
+      else if (h.owner === 1 && G.aim.sources.length === 1 && G.aim.sources[0] === h) G.aim.target = null;
+      else G.aim.target = h;
     } else if (gst.mode === 'pan') {
       if (Math.hypot(p.x - gst.x0, p.y - gst.y0) > 5) gst.moved = true;
       if (gst.moved) {
@@ -2929,8 +2974,10 @@
     var hit = G.world.hitTest(p.x, p.y, tol);
     if (hit && hit.owner === 1) {
       var i = G.sel.indexOf(hit);
-      if (i >= 0) G.sel.splice(i, 1);
-      else if (hit.troops >= 1) { G.sel.push(hit); TW.Sfx.tick(); haptic('light'); }
+      if (i >= 0) { G.sel.splice(i, 1); TW.Sfx.tick(); return; }   // 고른 땅 다시 탭 = 해제
+      var srcs = selTerrs().filter(function (s) { return s !== hit; });
+      if (srcs.length) { launch(srcs, hit); G.sel.length = 0; return; }   // 내 땅 → 내 땅 = 지원
+      if (hit.troops >= 1) { G.sel.push(hit); TW.Sfx.tick(); haptic('light'); }
       else TW.Sfx.deny();
       return;
     }
@@ -2943,13 +2990,15 @@
   }
 
   function endSend(p, tol) {
-    var target = G.aim.target;
-    if (!target) {
-      var hit = G.world.hitTest(p.x, p.y, tol);
-      if (hit && hit.owner !== 1) target = hit;
-      else if (hit && hit.owner === 1 && G.aim.sources.indexOf(hit) < 0) target = hit;
+    /* 적군·중립·아군 모두 목표가 된다 — 아군에 놓으면 병력 지원 */
+    var hit = G.world.hitTest(p.x, p.y, tol);
+    var target = hit || G.aim.target;
+    var srcs = [];
+    for (var i = 0; i < G.aim.sources.length; i++) {
+      var s = G.aim.sources[i];
+      if (s !== target && s.owner === 1) srcs.push(s);   // 목표로 놓은 땅은 출발지에서 뺀다
     }
-    if (target && G.aim.sources.indexOf(target) < 0) launch(G.aim.sources, target);
+    if (target && srcs.length) launch(srcs, target);
     G.aim.active = false;
     G.aim.sources = []; G.aim.target = null; G.aim.hover = null;
   }
@@ -2968,18 +3017,8 @@
     }
     if (gst.mode === 'send') {
       if (!gst.moved) {
-        var hit = G.world.hitTest(p.x, p.y, tol);
         G.aim.active = false; G.aim.sources = []; G.aim.target = null;
-        if (hit && hit.owner === 1 && hit.troops >= 1) {
-          if (G.sel.indexOf(hit) >= 0) G.sel.splice(G.sel.indexOf(hit), 1);
-          else G.sel.push(hit);
-          TW.Sfx.tick(); haptic('light');
-        } else if (hit && G.sel.length) {
-          launch(selTerrs(), hit);
-          G.sel.length = 0;
-        } else {
-          G.sel.length = 0;
-        }
+        tapTerritory(p, tol);
       } else {
         endSend(p, tol);
       }
