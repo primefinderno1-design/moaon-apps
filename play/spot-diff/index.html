@@ -1694,6 +1694,7 @@
       kick();
       startTimer();
       paintHome();
+      paintAdBadge();   /* 광고 준비가 늦게 끝나는 경우에도 AD 배지가 맞게 보이도록 */
     });
   }
 
@@ -2226,6 +2227,8 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintAdBadge);
   else paintAdBadge();
+  /* 전면 광고는 비동기로 준비된다 — 플레이 중에는 몇 초에 한 번 배지 상태를 맞춘다 */
+  setInterval(function () { if ($('play') && !$('play').hidden) paintAdBadge(); }, 4000);
 
   /* ── 화면에 맞춰 사진 크기 정하기 ───────────────
    * 세로 공간이 모자라면(짧은 화면) 사진을 조금 줄여
