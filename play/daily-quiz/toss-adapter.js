@@ -5,8 +5,8 @@
 (function () {
   if (typeof window === 'undefined' || !window.__appsInTossConstants) return;
 
-  var AD_FULLSCREEN_ID = '';   // 예: 'ait.v2.live.xxxxxxxxxxxx' — 결과 직전 전면 광고
-  var AD_REWARD_ID     = '';   // 예: 'ait.v2.live.yyyyyyyyyyyy' — 힌트·연습 부활 보상형
+  var AD_FULLSCREEN_ID = 'ait.v2.live.36919448c1764ff4';   // 하루5문제_결과전면 — 결과 직전 전면 광고
+  var AD_REWARD_ID     = 'ait.v2.live.2da24a2d3c984785';   // 하루5문제_힌트부활 — 힌트·연습 부활 보상형
 
   var sdk = null;
   try { sdk = require('@apps-in-toss/web-framework'); } catch (e) { return; }
