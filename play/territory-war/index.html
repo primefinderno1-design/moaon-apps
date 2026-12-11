@@ -168,6 +168,9 @@
     white-space:nowrap;
   }
   .skill.full .core{color:#ffe6a6;filter:drop-shadow(0 0 10px rgba(255,200,90,.8))}
+  .skill.used .core{opacity:.45;filter:grayscale(.5)}
+  .skill.used .ring{opacity:.25}
+  .skill.used .tag{color:#6e819a}
   .skill.full .ring{animation:pulseRing 1.5s ease-in-out infinite}
   .skill.full .tag{color:#ffd977}
   @keyframes pulseRing{0%,100%{opacity:1}50%{opacity:.55}}
@@ -2129,7 +2132,7 @@
     // 힌트
     if (G.hint.active) {
       G.hint.t += dt;
-      if (G.hint.t > 5.2) { G.hint.active = false; $('hint').classList.remove('on'); }
+      if (G.hint.t > 4.4) { G.hint.active = false; $('hint').classList.remove('on'); }
       else if (G.hint.t > 0.35 && !$('hint').classList.contains('on')) $('hint').classList.add('on');
     }
 
@@ -2171,6 +2174,7 @@
     $('skillRing').style.setProperty('--p', pct + '%');
     el.classList.toggle('full', G.skill >= 1 && !G.skillUsed);
     el.classList.toggle('targeting', G.skillMode);
+    el.classList.toggle('used', G.skillUsed);
   }
 
   function soundIcon() {
