@@ -139,7 +139,7 @@ h1,h2,h3,p{margin:0}
 }
 .pd-month{font-family:var(--serif);font-size:15px;font-weight:400;letter-spacing:-.02em;padding-bottom:10px;opacity:.92}
 .pd-day{font-family:var(--serif);font-size:57px;font-weight:700;line-height:.86;letter-spacing:-.05em}
-.pd-unit{font-family:var(--serif);font-size:15px;padding-bottom:2px;margin-left:-4px;opacity:.9}
+.pd-unit{font-family:var(--serif);font-size:16px;padding-bottom:10px;margin-left:-2px;opacity:.9}
 .pd-side{display:flex;flex-direction:column;gap:3px;padding-bottom:6px}
 .pd-week{font-size:13px;font-weight:700}
 .pd-year{font-size:10px;font-weight:500;opacity:.76;letter-spacing:.06em}
@@ -761,14 +761,14 @@ h1,h2,h3,p{margin:0}
   .mission-item{min-height:56px;padding:6px 3px;font-size:9.5px}
   .mission-item .ck{width:17px;height:17px}
   .stamp-zone{margin-top:12px}
-  .stamp-stage{min-height:168px;padding:4px 0 0}
+  .stamp-stage{min-height:156px;padding:2px 0 0}
   .stamp-btn{width:152px;height:152px}
   .stamp-svg{width:146px;height:146px}
   .stage-ring{width:162px;height:162px;top:8px}
   .stage-ring.r2{width:136px;height:136px;top:18px}
   .stage-light{width:196px;height:190px;top:0}
   .stamp-verdict{margin-bottom:7px;font-size:11px}
-  .stamp-cta{height:50px;font-size:14.5px}
+  .stamp-cta{height:48px;font-size:14.5px}
   .tabs{padding-top:6px}
   .tab{padding:4px 0 3px}
 }
