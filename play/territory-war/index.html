@@ -1448,7 +1448,7 @@
       ctx.rotate(ang);
       ctx.shadowColor = s.owner === 0 ? 'rgba(200,220,240,.8)' : f.glow;
       ctx.shadowBlur = 8;
-      drawFighter(ctx, 7.8, f, s.owner);
+      drawFighter(ctx, 8.4, f, s.owner);
       ctx.restore();
 
       // 머리 하이라이트
@@ -1877,7 +1877,7 @@
   /* 출격 설정 */
   var RATIO = 0.6;               // 보유 병력 중 내보내는 비율
   var UNIT_MIN = 10, UNIT_MAX = 26;
-  var EMIT_MIN = 0.04, EMIT_MAX = 0.06;  // 유닛 간격(초)
+  var EMIT_MIN = 0.042, EMIT_MAX = 0.056;  // 유닛 간격(초)
   var ZOOM_MIN = 0.75, ZOOM_MAX = 2.5;
 
   /* ── 화면 크기 ───────────────────────────── */
@@ -2191,7 +2191,7 @@
     var dx = b.x - a.x, dy = b.y - a.y;
     var len = Math.max(0.001, Math.hypot(dx, dy));
     var n = unitCount(amount);
-    var gap = U.clamp(0.95 / n, EMIT_MIN, EMIT_MAX);
+    var gap = U.clamp(0.72 / n, EMIT_MIN, EMIT_MAX);
     var screenLen = len * w.scale;
     var dur = U.clamp(screenLen / 300, 0.55, 1.05);
     var bow = Math.min(26 / w.scale, len * 0.14) * (src.idx % 2 ? 1 : -1);
