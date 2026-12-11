@@ -735,10 +735,9 @@
   .revisit{
     display:flex;
     align-items:center;
-    flex-wrap:wrap;
-    gap:4px 7px;
+    gap:0;
     margin:10px 2px 0;
-    padding:8px 12px 9px;
+    padding:0;
     border-radius:14px;
     background:linear-gradient(180deg,#FFFFFF,#FFF8EE);
     border:1px solid #F6E3CB;
@@ -760,6 +759,128 @@
   }
   .revisit .sep{width:1px;height:10px;background:#EBD9C2;flex:0 0 auto}
   .revisit .keep{color:#9A8A79;word-break:keep-all}
+  /* 칩 본문은 버튼 — 누르면 '홈 화면에 추가' 안내 시트가 열린다 */
+  .rv-main{
+    flex:1 1 auto;
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:4px 7px;
+    min-width:0;
+    padding:8px 4px 9px 12px;
+    border:0;
+    background:none;
+    text-align:left;
+    font:inherit;
+    color:inherit;
+    letter-spacing:inherit;
+    cursor:pointer;
+  }
+  .rv-main .rv-more{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:16px;height:16px;border-radius:5px;
+    background:#FFF1DC;border:1px solid #F0DCBE;
+    font-size:11px;font-weight:800;color:#B4501F;line-height:1;
+  }
+  .rv-x{
+    flex:0 0 auto;
+    width:34px;height:34px;margin-right:4px;
+    border:0;background:none;
+    color:#BFAF9C;font-size:13px;font-weight:700;line-height:1;
+    cursor:pointer;
+  }
+
+  /* ══ 7일 출석 스탬프 (앱을 열면 자동으로 찍힌다) ═══════ */
+  .attend{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:8px 2px 0;
+    padding:8px 12px;
+    border-radius:14px;
+    background:linear-gradient(180deg,#FFFDF7,#FFF5E7);
+    border:1px solid #F3E0C6;
+    box-shadow:0 2px 0 rgba(240,220,193,.7);
+  }
+  .at-days{display:flex;gap:4px;flex:0 0 auto}
+  .at-day{
+    width:21px;height:21px;border-radius:7px;
+    display:flex;align-items:center;justify-content:center;
+    background:#F6EBDA;border:1px solid #EFDFC8;
+    font-size:9px;font-weight:800;color:#C7B49C;line-height:1;
+  }
+  .at-day.on{
+    background:linear-gradient(180deg,#FFD98A,#F5A623);
+    border-color:#E08E10;color:#7A4A05;
+    box-shadow:0 1px 0 #D98B10, inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .at-day.today{outline:2px solid rgba(255,92,67,.45);outline-offset:1px}
+  .at-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .at-tx b{font-size:11.5px;font-weight:800;color:#B4501F;letter-spacing:-.01em}
+  .at-tx b em{font-style:normal;color:#E0452C}
+  .at-tx span{font-size:10px;font-weight:600;color:#A6947F}
+
+  /* ══ 친구에게 알려주기 (공유) ═════════════ */
+  .shr{
+    flex:0 0 auto;
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    height:44px;padding:0 12px;
+    border-radius:14px;
+    background:#EAF8F3;border:1px solid #C8EADF;
+    box-shadow:0 2px 0 #D6EDE5;
+    font-family:inherit;font-size:12.5px;font-weight:800;color:#12806A;
+    cursor:pointer;
+  }
+  .shr:active{transform:translateY(1px)}
+  .shr svg{width:15px;height:15px;flex:0 0 auto}
+
+  /* ══ 안내 시트 (홈 화면에 추가) ═══════════ */
+  .sheet-wrap{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center}
+  .sheet-wrap.hidden{display:none}
+  .sheet-bg{position:absolute;inset:0;background:rgba(32,20,10,.44);opacity:0;transition:opacity .24s}
+  .sheet-wrap.open .sheet-bg{opacity:1}
+  .sheet{
+    position:relative;width:100%;max-width:520px;
+    padding:10px 18px calc(16px + env(safe-area-inset-bottom));
+    border-radius:22px 22px 0 0;
+    background:#FFFFFF;
+    box-shadow:0 -12px 32px rgba(60,40,20,.24);
+    transform:translateY(18px);opacity:0;
+    transition:transform .26s ease,opacity .2s;
+  }
+  .sheet-wrap.open .sheet{transform:none;opacity:1}
+  .grab{width:38px;height:4px;border-radius:99px;background:#EADCC9;margin:0 auto 12px}
+  .sheet h3{margin:0 0 6px;font-family:var(--round);font-weight:400;font-size:17.5px;color:#3A2A1C;letter-spacing:-.01em}
+  .sheet .sub{margin:0;font-size:12.5px;line-height:1.55;font-weight:600;color:#7B6A5A}
+  .sheet-steps{display:flex;gap:6px;margin:13px 0 15px}
+  .sheet-steps span{
+    flex:1 1 0;text-align:center;padding:8px 4px;
+    border-radius:12px;background:#FFF6EA;border:1px solid #F3E2CB;
+    font-size:10.5px;font-weight:800;color:#7B6A5A;line-height:1.3;
+  }
+  .sheet-steps span b{display:block;margin-bottom:2px;font-family:var(--round);font-size:11px;color:var(--coral-deep)}
+  .sheet-ok{
+    width:100%;height:48px;border:0;border-radius:15px;
+    background:linear-gradient(180deg,#FF8064,#F0402A);color:#fff;
+    font-family:inherit;font-size:15px;font-weight:800;
+    box-shadow:0 3px 0 #C93B26;cursor:pointer;
+  }
+  .sheet-no{
+    width:100%;height:38px;margin-top:6px;border:0;background:none;
+    font-family:inherit;font-size:12.5px;font-weight:700;color:#9A8A79;cursor:pointer;
+  }
+
+  /* ══ 짧은 알림(토스트) ════════════════════ */
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));
+    z-index:90;max-width:88vw;
+    padding:10px 16px;border-radius:999px;
+    background:rgba(43,33,25,.94);color:#fff;
+    font-size:12.5px;font-weight:700;text-align:center;line-height:1.35;
+    opacity:0;transform:translate(-50%,10px);pointer-events:none;
+    transition:opacity .2s,transform .2s;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
 
   /* ══ 광고 배지 · 광고로 열리는 버튼 표시 ═══ */
   .ad-badge{
@@ -809,7 +930,7 @@
     .go{font-size:14px}
   }
 </style>
-  <script type="module" crossorigin src="/assets/index-B1Df78Fq.js"></script>
+  <script type="module" crossorigin src="./assets/index-D2EPKOV3.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -851,13 +972,24 @@
     </div>
   </header>
 
-  <!-- ══ 재방문 유도 칩 ══ -->
-  <div class="revisit" role="note" aria-label="매일 08시 새 경품 업데이트 안내">
-    <img src="assets/ico_bell.webp" alt="">
-    <span class="now"><b>매일 08시</b> 새 경품 업데이트</span>
-    <span class="sep"></span>
-    <span class="keep">홈 화면에 추가하고 놓치지 마세요</span>
+  <!-- ══ 재방문 유도 칩 (누르면 홈 화면 추가 안내) ══ -->
+  <div class="revisit" id="revisitBar" role="note" aria-label="매일 08시 새 경품 업데이트 · 홈 화면 추가 안내">
+    <button class="rv-main" type="button" id="addHomeChip" aria-label="홈 화면에 추가하는 방법 보기">
+      <img src="assets/ico_bell.webp" alt="">
+      <span class="now"><b>매일 08시</b> 새 경품 · <span class="keep">홈 화면에 추가</span></span>
+      <span class="rv-more" aria-hidden="true">⋮</span>
+    </button>
+    <button class="rv-x" type="button" id="addHomeClose" aria-label="홈 화면 추가 안내 닫기">✕</button>
   </div>
+
+  <!-- ══ 7일 출석 스탬프 (앱을 열면 자동으로 찍힘) ══ -->
+  <section class="attend" id="attendCard" aria-label="7일 출석 스탬프">
+    <div class="at-days" id="atDays"></div>
+    <div class="at-tx">
+      <b id="atLine">오늘 출석 완료!</b>
+      <span id="atNote">앱을 열면 자동으로 찍혀요</span>
+    </div>
+  </section>
 
   <!-- ══ 거르개 ══ -->
   <nav class="filters" aria-label="목록 거르기">
@@ -934,6 +1066,25 @@
 
   <p class="fine">공공기관 공고 기준 · 매일 08시 자동 업데이트</p>
 </div>
+
+<!-- 홈 화면에 추가 안내 시트 -->
+<div class="sheet-wrap hidden" id="homeSheet" aria-hidden="true">
+  <div class="sheet-bg" id="homeSheetBg"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="homeSheetTitle">
+    <div class="grab"></div>
+    <h3 id="homeSheetTitle">홈 화면에 추가하면 매일 바로 열 수 있어요</h3>
+    <p class="sub">토스 앱 오른쪽 위 <b>⋮</b> 를 누르고 <b>홈 화면에 추가</b>를 고르면, 앱을 찾지 않고도 매일 08시 새 경품을 바로 확인할 수 있어요.</p>
+    <div class="sheet-steps">
+      <span><b>1</b>오른쪽 위 ⋮</span>
+      <span><b>2</b>홈 화면에 추가</span>
+      <span><b>3</b>매일 바로 열기</span>
+    </div>
+    <button class="sheet-ok" type="button" id="homeSheetOk">알겠어요</button>
+    <button class="sheet-no" type="button" id="homeSheetNo">다시 보지 않기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 </body>
 </html>
