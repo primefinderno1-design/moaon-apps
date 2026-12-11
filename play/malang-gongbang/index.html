@@ -19,6 +19,12 @@
   · 도감 12종: 기본 4종 + 누적 만지기 해금 8종, 매일(KST) '오늘의 스페셜' 1종 무료 개방
 -->
 <style>
+  /* ── 토스 인앱 광고 자리 (일반 브라우저에서는 숨김) ── */
+  #adSlot{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;justify-content:center;align-items:center;padding:2px 8px 4px;background:#F7EDDA}
+  #adSlot.on{display:flex}
+  body.in-toss{--safeT:var(--dk-safe-top,env(safe-area-inset-top,0px))}
+  body.in-toss .app{height:calc(100dvh - var(--ad-h))}
+
   :root{
     --ink:#33221A;
     --ink2:rgba(51,34,26,.58);
@@ -320,6 +326,70 @@
   .tbtn:active{transform:translateY(1px) scale(.97)}
   .tbtn.warn{color:#9A2E44}
 
+  /* ── 리워드(보상형) 광고 해금 ─────────────── */
+  .adtag{
+    display:inline-block;font-size:9px;font-weight:900;line-height:1.4;letter-spacing:.02em;
+    color:#FFF8EE;background:#2C2118;border-radius:5px;padding:1px 4px 0;vertical-align:1px;
+  }
+  .rwcard{
+    flex:0 0 auto;margin:0 2px 9px;padding:10px 11px 11px;border-radius:18px;
+    background:linear-gradient(160deg,#FFF8E7,#FFEFD2 62%,#FFE3B8);
+    box-shadow:0 12px 22px -18px rgba(120,70,10,.9),inset 0 0 0 1px rgba(255,255,255,.85),inset 0 0 0 2.4px rgba(233,169,58,.22);
+  }
+  .rwcard[hidden]{display:none}
+  .rw-top{display:flex;align-items:center;gap:9px}
+  .rw-thumb{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.7);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9);flex:0 0 auto}
+  .rw-thumb canvas{width:36px;height:36px;display:block}
+  .rw-txt{flex:1 1 auto;min-width:0;text-align:left}
+  .rw-txt em{display:block;font-style:normal;font-size:11.5px;font-weight:900;letter-spacing:-.02em;color:#8A5A12}
+  .rw-txt b{display:block;margin-top:1px;font-size:15.5px;font-weight:900;letter-spacing:-.04em;color:#33221A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rw-lock{flex:0 0 auto;font-size:11px;font-weight:900;color:#8A5A12;background:rgba(255,255,255,.66);border-radius:999px;padding:4px 8px 3px}
+  .rwbtn{
+    display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:9px;
+    padding:11px 12px 12px;border-radius:14px;font-size:14.5px;font-weight:900;letter-spacing:-.03em;color:#4A2E00;
+    background:linear-gradient(180deg,#FFE9AE,#FFCE70 56%,#F2AE43);
+    box-shadow:0 8px 16px -10px rgba(150,90,10,.9),inset 0 1px 0 #FFFDF4,inset 0 -2px 0 rgba(180,110,20,.26);
+  }
+  .rwbtn:active{transform:translateY(1px) scale(.985)}
+  .rwnote{margin:7px 1px 0;font-size:11px;font-weight:800;letter-spacing:-.02em;color:rgba(80,52,22,.62);text-align:center;line-height:1.35}
+  .adtile{position:absolute;top:6px;left:7px;display:flex;gap:2px;opacity:.92}
+
+  /* ── 광고 안내 모달 (유저가 누를 때만) ───── */
+  .adwrap{position:absolute;inset:0;z-index:60;display:none}
+  .adwrap.open{display:block}
+  .adscrim{position:absolute;inset:0;background:rgba(40,22,8,.46);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;transition:opacity .26s ease}
+  .adwrap.open .adscrim{opacity:1}
+  .adcard{
+    position:absolute;left:50%;top:50%;width:calc(100% - 44px);max-width:322px;
+    transform:translate(-50%,-50%) scale(.92);opacity:0;
+    padding:16px 17px 15px;border-radius:26px;
+    background:linear-gradient(180deg,#FFFDF8,#FFF6E9 70%,#FFEFDB);
+    box-shadow:0 30px 60px -24px rgba(46,24,6,.8),inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.7);
+    transition:opacity .24s ease,transform .34s cubic-bezier(.2,1.25,.4,1);
+    text-align:center;
+  }
+  .adwrap.open .adcard{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .adhead{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;font-weight:900;letter-spacing:-.02em;color:#8A6A44}
+  .adblob{width:92px;height:92px;display:block;margin:4px auto 2px}
+  .adcard h2{margin:2px 0 0;font-size:20px;line-height:1.24;font-weight:900;letter-spacing:-.05em;color:#33221A}
+  .adbody{margin:8px 2px 0;font-size:13px;line-height:1.5;font-weight:700;letter-spacing:-.02em;color:rgba(51,34,26,.74)}
+  .adbody b{color:#8A4A00;font-weight:900}
+  .adnote{display:flex;align-items:center;justify-content:center;gap:5px;margin:10px 0 0;font-size:11.5px;font-weight:800;color:rgba(51,34,26,.62)}
+  .adacts{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+  .adgo{
+    display:flex;align-items:center;justify-content:center;gap:7px;width:100%;
+    padding:13px 12px 14px;border-radius:16px;font-size:15.5px;font-weight:900;letter-spacing:-.03em;color:#4A2E00;
+    background:linear-gradient(180deg,#FFE9AE,#FFCB64 56%,#F0A93B);
+    box-shadow:0 12px 22px -12px rgba(150,90,10,.95),inset 0 1px 0 #FFFDF4,inset 0 -2px 0 rgba(180,110,20,.28);
+  }
+  .adgo:active{transform:translateY(1px) scale(.985)}
+  .adgo[disabled]{opacity:.62}
+  .adskip{
+    width:100%;padding:10px 8px 9px;border-radius:13px;font-size:12.5px;font-weight:900;letter-spacing:-.02em;
+    color:rgba(51,34,26,.64);background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(120,80,30,.1);
+  }
+  .adskip:active{transform:translateY(1px)}
+
   /* ── 도감 시트 ──────────────────────────── */
   .sheet-wrap{position:absolute;inset:0;z-index:20;pointer-events:none;visibility:hidden;transition:visibility 0s .46s}
   .sheet-wrap.open{pointer-events:auto;visibility:visible;transition:visibility 0s 0s}
@@ -342,7 +412,7 @@
   .grab{width:44px;height:5px;border-radius:99px;background:rgba(74,46,24,.16);margin:6px auto 10px;flex:0 0 auto}
   .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;padding:0 4px 12px;flex:0 0 auto}
   .sheet-head h2{margin:0;font-size:25px;font-weight:900;letter-spacing:-.05em;color:#33221A}
-  .sheet-head p{margin:4px 0 0;font-size:13px;font-weight:800;color:rgba(51,34,26,.46);letter-spacing:-.02em}
+  .sheet-head p{margin:4px 0 0;font-size:14px;font-weight:800;color:rgba(51,34,26,.64);letter-spacing:-.02em}
   .close{
     width:37px;height:37px;border-radius:13px;background:rgba(74,46,24,.07);
     display:grid;place-items:center;color:#33221A;flex:0 0 auto;
@@ -363,10 +433,10 @@
   .tile .swatch{position:relative;width:60px;height:60px;display:grid;place-items:center}
   .tile canvas{width:60px;height:60px;display:block;transition:filter .3s,opacity .3s}
   .tname{font-size:14.5px;font-weight:900;letter-spacing:-.04em;color:#33221A;text-align:center;line-height:1.15}
-  .tstat{font-size:10px;font-weight:800;color:rgba(51,34,26,.42);text-align:center;line-height:1.2;letter-spacing:-.02em;min-height:12px;white-space:nowrap}
+  .tstat{font-size:11px;font-weight:800;color:rgba(51,34,26,.6);text-align:center;line-height:1.2;letter-spacing:-.02em;min-height:13px;white-space:nowrap}
   .tile.locked{background:#F6F0E9}
   .tile.locked canvas{filter:grayscale(1) contrast(.92);opacity:.36}
-  .tile.locked .tname{color:rgba(51,34,26,.48)}
+  .tile.locked .tname{color:rgba(51,34,26,.64)}
   .tile.cur{box-shadow:0 9px 18px -13px rgba(50,26,8,.55),inset 0 0 0 2px var(--ac)}
   .tile.special::after{
     content:'오늘';position:absolute;top:-5px;right:-4px;
@@ -383,7 +453,7 @@
   .dex-foot{flex:0 0 auto;padding:11px 4px 2px}
   .dbar{height:7px;border-radius:99px;background:rgba(74,46,24,.09);overflow:hidden}
   .dbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0;transition:width .5s cubic-bezier(.22,1,.36,1)}
-  .dfoot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;font-weight:800;color:rgba(51,34,26,.5);letter-spacing:-.02em}
+  .dfoot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12.5px;font-weight:800;color:rgba(51,34,26,.66);letter-spacing:-.02em}
 
   /* ── 토스트 ─────────────────────────────── */
   .toast{
@@ -568,10 +638,34 @@
         </div>
         <button class="close" id="closeSheet" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </header>
+      <div class="rwcard" id="rwCard" hidden>
+        <div class="rw-top">
+          <span class="rw-thumb"><canvas id="rwBlob" width="144" height="144"></canvas></span>
+          <span class="rw-txt"><em>도감 해금 · 광고 1편</em><b id="rwName">구름 솜사탕</b></span>
+          <span class="rw-lock">잠김</span>
+        </div>
+        <button class="rwbtn" id="rwOpen" type="button"><span class="adtag">AD</span><span>광고 보고 바로 해금하기</span></button>
+        <p class="rwnote">광고는 직접 누를 때만 나와요 · 만져서 무료로 열 수도 있어요</p>
+      </div>
       <div class="dex-grid" id="dexGrid"></div>
       <div class="dex-foot">
         <div class="dbar"><i id="dbarFill"></i></div>
         <div class="dfoot"><span id="dexNext">다음 말랑이까지 35번</span><span id="dexTotal"></span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="adwrap" id="adWrap" aria-hidden="true">
+    <div class="adscrim" id="adScrim"></div>
+    <section class="adcard" id="adCard" role="dialog" aria-modal="true" aria-labelledby="adTitle">
+      <div class="adhead"><span class="adtag">AD</span><span>광고 안내</span></div>
+      <canvas class="adblob" id="adBlob" width="276" height="276"></canvas>
+      <h2 id="adTitle">말랑이 하나를<br>바로 열어 볼까요?</h2>
+      <p class="adbody" id="adBody">짧은 광고 한 편이 나와요. 광고가 끝나면 <b id="adName">구름 솜사탕</b>이 도감에 영구로 열려요.</p>
+      <p class="adnote"><span class="adtag">AD</span><span>리워드 광고 1편 · 끝나면 바로 해금</span></p>
+      <div class="adacts">
+        <button class="adgo" id="adGo" type="button"><span class="adtag">AD</span><span>광고 보고 바로 해금하기</span></button>
+        <button class="adskip" id="adSkip" type="button">광고 없이 만져서 열기 (0번)</button>
       </div>
     </section>
   </div>
@@ -588,9 +682,24 @@
   </div>
 </div>
 
+<div id="adSlot"></div>
+
+<script src="toss-adapter.js"></script>
 <script>
 (function(){
 'use strict';
+
+/* 미리보기 검증용: 주소에 ?adtest=1 을 붙이면 토스 광고 환경을 흉내 낸다.
+   (토스 밖에서만 쓰는 확인용이며, 실제 광고는 토스 안에서만 나온다) */
+if(/[?&]adtest=1/.test(location.search)){
+  try{
+    document.body.classList.add('in-toss');
+    window.MalangGongbang = window.MalangGongbang || {};
+    window.MalangGongbang.adReady = function(){ return true; };
+    window.MalangGongbang.haptic = function(){};
+    window.MalangGongbang.showRewardAd = function(cb){ setTimeout(function(){ cb(true); }, 900); };
+  }catch(e){}
+}
 
 /* ═══════════════════════════════════════════
    0. 저장 · 날짜
@@ -708,6 +817,10 @@ var state = {
 MATS.forEach(function(m){
   state.counts[m.id] = Math.max(0, parseInt(LS.get('mg_c_'+m.id,'0'),10) || 0);
 });
+/* 광고로 영구 해금한 말랑이 (mg_ad_<id> = '1') */
+var ADK = 'mg_ad_';
+state.adUnlocked = {};
+MATS.forEach(function(m){ if(LS.get(ADK + m.id, '0') === '1') state.adUnlocked[m.id] = true; });
 if(!MATS.some(function(m){ return m.id === state.matId; })) state.matId = MATS[0].id;
 
 function loadTops(id){
@@ -733,7 +846,7 @@ function isUnlocked(m){
   if(state.total >= m.need) return true;
   return specialMat().id === m.id;
 }
-function isPermanent(m){ return !m.need || state.total >= m.need; }
+function isPermanent(m){ return !m.need || !!state.adUnlocked[m.id] || state.total >= m.need; }
 function unlockedCount(){ return MATS.filter(isPermanent).length; }
 
 /* 레벨 */
@@ -776,6 +889,76 @@ var elGauge = $('#gauge'), gFill = $('#gFill'), gPct = $('#gPct'), gIco = $('#gI
 var elX2 = $('.g-x2');
 var lvlBtn = $('#lvlBtn'), lvlRing = $('#lvlRing'), lvlNum = $('#lvlNum'), lvlTitle = $('#lvlTitle'), lvlXp = $('#lvlXp');
 var feverAura = $('#feverAura'), feverBanner = $('#feverBanner');
+var adWrap = $('#adWrap'), adScrim = $('#adScrim'), adGo = $('#adGo'), adSkip = $('#adSkip');
+var adName = $('#adName'), adBody = $('#adBody'), adBlob = $('#adBlob');
+var rwCard = $('#rwCard'), rwName = $('#rwName'), rwBlob = $('#rwBlob'), rwOpen = $('#rwOpen');
+var adTarget = null;
+
+/* ══════════════════════════════════════════
+   리워드(보상형) 광고 — 유저가 직접 누를 때만 나온다
+   ══════════════════════════════════════════ */
+function adApi(){
+  return (document.body.classList.contains('in-toss') && window.MalangGongbang) || null;
+}
+function canAdUnlock(){
+  var a = adApi();
+  return !!(a && typeof a.showRewardAd === 'function');
+}
+function drawAdBlob(cv, m, px){
+  try{
+    var c = cv.getContext('2d');
+    c.clearRect(0, 0, cv.width, cv.height);
+    c.drawImage(swatchFor(m, px || 138), 0, 0, cv.width, cv.height);
+  }catch(e){}
+}
+function openAdSheet(m){
+  if(!m) return;
+  adTarget = m;
+  adName.textContent = m.name;
+  drawAdBlob(adBlob, m, 138);
+  var left = Math.max(0, m.need - state.total);
+  adSkip.textContent = left > 0 ? ('광고 없이 만져서 열기 (' + left.toLocaleString('ko-KR') + '번)') : '광고 없이 만져서 열기';
+  adGo.disabled = false;
+  adWrap.classList.add('open');
+  adWrap.setAttribute('aria-hidden', 'false');
+}
+function closeAdSheet(){
+  adWrap.classList.remove('open');
+  adWrap.setAttribute('aria-hidden', 'true');
+  adTarget = null;
+}
+function grantAdUnlock(m){
+  if(!m) return;
+  state.adUnlocked[m.id] = true;
+  LS.set(ADK + m.id, '1');
+  closeAdSheet();
+  selectMaterial(m.id, {silent:true});
+  closeSheetNow();
+  toast(m.name + ' 해금!', '🎉', null);
+  try{ if(window.MalangGongbang && MalangGongbang.haptic) MalangGongbang.haptic('success'); }catch(e){}
+}
+function rewardTarget(){
+  var sp = specialMat();
+  var best = null;
+  for(var i = 0; i < MATS.length; i++){
+    var m = MATS[i];
+    if(isPermanent(m) || m.id === sp.id) continue;   /* 오늘의 스페셜은 무료로 열려 있어 제외 */
+    if(!best || m.need < best.need) best = m;
+  }
+  return best;
+}
+function buildRewardCard(){
+  if(!rwCard) return;
+  var t = rewardTarget();
+  if(!canAdUnlock() || !t){
+    rwCard.hidden = true;
+    return;
+  }
+  rwCard.hidden = false;
+  rwName.textContent = t.name;
+  drawAdBlob(rwBlob, t, 144);
+}
+
 
 /* ═══════════════════════════════════════════
    4. 레이아웃
@@ -4478,11 +4661,12 @@ function buildDex(){
   updateBadge();
 
   dexGrid.innerHTML = '';
+  var canAd = canAdUnlock();
   MATS.forEach(function(m){
     var on = isUnlocked(m);
     var tile = document.createElement('button');
     tile.className = 'tile' + (on ? '' : ' locked') + (m.id === cur.id ? ' cur' : '') + (sp.id === m.id && !isPermanent(m) ? ' special' : '');
-    tile.setAttribute('aria-label', m.name);
+    tile.setAttribute('aria-label', on ? m.name : (m.name + ' 잠김' + (canAd ? ', 광고로 해금 가능' : '')));
 
     var sw = document.createElement('span');
     sw.className = 'swatch';
@@ -4496,6 +4680,12 @@ function buildDex(){
       lock.className = 'lockicon';
       lock.innerHTML = '<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.6"/><path d="M8.4 10V7.6a3.6 3.6 0 0 1 7.2 0V10"/></svg>';
       sw.appendChild(lock);
+      if(canAd){
+        var adb = document.createElement('span');
+        adb.className = 'adtile';
+        adb.innerHTML = '<span class="adtag">AD</span>';
+        tile.appendChild(adb);
+      }
     }
 
     var nm = document.createElement('span');
@@ -4515,6 +4705,8 @@ function buildDex(){
       if(isUnlocked(m)){
         selectMaterial(m.id, {});
         closeSheetNow();
+      } else if(canAd){
+        openAdSheet(m);
       } else {
         toast((m.need - state.total) + '번 더 만지면 열려요', '🔒', null);
         if(tile.animate){
@@ -4531,6 +4723,7 @@ function buildDex(){
   var nx = nextLocked();
   dexNext.textContent = nx ? ('다음 말랑이까지 ' + (nx.need - state.total).toLocaleString('ko-KR') + '번') : '도감 완성!';
   dexTotal.textContent = '총 ' + state.total.toLocaleString('ko-KR') + '번 만짐';
+  buildRewardCard();
 }
 
 function openSheet(){
@@ -4550,6 +4743,40 @@ function closeSheetNow(){
 dexBtn.addEventListener('click', openSheet);
 closeSheet.addEventListener('click', closeSheetNow);
 scrim.addEventListener('click', closeSheetNow);
+
+/* 리워드 광고 버튼 — 유저가 직접 누를 때만 광고가 나온다 */
+rwOpen.addEventListener('click', function(e){
+  if(e && e.stopPropagation) e.stopPropagation();
+  ensureAudio();
+  openAdSheet(rewardTarget());
+});
+adScrim.addEventListener('click', closeAdSheet);
+adSkip.addEventListener('click', function(){
+  var m = adTarget;
+  closeAdSheet();
+  if(m) toast((m.need - state.total) + '번 더 만지면 열려요', '🔒', null);
+});
+adGo.addEventListener('click', function(){
+  var m = adTarget;
+  if(!m) return;
+  var api = adApi();
+  if(!api || typeof api.showRewardAd !== 'function'){
+    toast('지금은 광고를 볼 수 없어요', '📺', null);
+    closeAdSheet();
+    return;
+  }
+  adGo.disabled = true;
+  var settled = false;
+  var finish = function(ok){
+    if(settled) return;
+    settled = true;
+    adGo.disabled = false;
+    if(ok) grantAdUnlock(m);
+    else toast('광고를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요', '📺', null);
+  };
+  try{ api.showRewardAd(finish); }
+  catch(e){ finish(false); }
+});
 
 soundBtn.addEventListener('click', function(){
   ensureAudio();
@@ -4790,7 +5017,14 @@ window.__mg = {
   },
   setGauge: function(v){ gauge = v; },
   feverNow: startFever,
-  unlockTotal: function(n){ state.total = n; LS.set('mg_total', String(n)); updateCount(); updateLevel(); buildDex(); buildSwitcher(); }
+  unlockTotal: function(n){ state.total = n; LS.set('mg_total', String(n)); updateCount(); updateLevel(); buildDex(); buildSwitcher(); },
+  /* 광고 해금 검증용 */
+  get canAd(){ return canAdUnlock(); },
+  get adUnlocked(){ return Object.keys(state.adUnlocked); },
+  get rwOpen(){ return rwCard && !rwCard.hidden ? rwName.textContent : null; },
+  openAd: function(id){ var m = MATS.filter(function(x){ return x.id === id; })[0]; if(m) openAdSheet(m); return m ? m.id : null; },
+  grantAd: function(id){ var m = MATS.filter(function(x){ return x.id === id; })[0]; if(m) grantAdUnlock(m); return m ? m.id : null; },
+  closeAd: closeAdSheet
 };
 })();
 </script>
