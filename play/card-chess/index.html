@@ -2287,7 +2287,7 @@
       d.className = 'card';
       d.dataset.i = i;
       d.style.setProperty('--cc', c.color + 'aa');
-      d.style.setProperty('--cg', hexA(c.color, .28));
+      d.style.setProperty('--cg', hexA(c.color, .18));
       var reason = cardBlockReason(id);
       if (G.cardUsed && G.usedIdx === i) d.classList.add('used');
       else if (reason) d.classList.add(G.cardUsed ? 'off' : 'unplayable');
