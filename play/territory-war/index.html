@@ -2285,23 +2285,26 @@
   /* 출격 설정 — State.io 원작식: 2열 지그재그 · 약 2.5초 느긋한 템포 · 1씩 실시간 차감 */
   var RATIO = 1;                  // 보유 병력 전량 출격(0 이 될 때까지)
   var UNIT_MAX = 60;              // 1병력 = 1기(60기를 넘으면 묶어서 내보낸다)
-  var EMIT_TOTAL = 2.25;          // 25~30기를 약 2.0~2.5초에 걸쳐 꾸준히
-  var EMIT_MIN = 0.042, EMIT_MAX = 0.115;  // 유닛 1기 사이 간격(초)
+  var EMIT_TOTAL = 2.70;          // 25~30기를 약 2.4~2.7초에 걸쳐 꾸준히(v5: 1× 템포 20% 느리게)
+  var EMIT_MIN = 0.050, EMIT_MAX = 0.138;  // 유닛 1기 사이 간격(초)
   var LANE_PX = 8.5;              // 2열 지그재그 좌우 오프셋(화면 px)
-  var FLIGHT_SPEED = 115;         // 비행 속도(화면 px/초) — 전황을 보며 역공/지원을 판단할 수 있게
+  var FLIGHT_SPEED = 92;          // 비행 속도(화면 px/초) — 전황을 보며 역공/지원을 판단할 수 있게
+  var PROD_PLAYER = 1.05;         // 아군 땅 1기 생산 간격(초) — v5: 0.85 → 1.05
+  var PROD_AI = 1.16;             // AI 땅 1기 생산 간격(초) — 플레이어보다 약간 느리게
   var ZOOM_MIN = 0.30, ZOOM_MAX = 4.5;
 
   /* 효과음·햅틱 게이트는 배속과 무관한 실제 시간으로 센다 */
   function rt() { return performance.now() / 1000; }
 
   /* 스테이지별 AI 성질: 앞 스테이지는 느긋하고 적게 보내고, 뒤로 갈수록 짙어진다 */
+  /* v5 완화: 생각 간격 1.8배 느리게 · 첫 공세 유예 1.5배 늘리고 · 한 번에 보내는 양도 조금 줄임 */
   var AI_PROFILE = [
-    { ratio: 0.58, gap: 5.2, grace: 8.4 },
-    { ratio: 0.56, gap: 5.2, grace: 8.0 },
-    { ratio: 0.72, gap: 4.2, grace: 6.6 },
-    { ratio: 0.70, gap: 4.0, grace: 7.0 },
-    { ratio: 0.82, gap: 3.4, grace: 5.4 },
-    { ratio: 0.86, gap: 3.0, grace: 5.0 },
+    { ratio: 0.50, gap: 9.4, grace: 13.0 },
+    { ratio: 0.48, gap: 9.0, grace: 12.0 },
+    { ratio: 0.60, gap: 7.6, grace: 10.5 },
+    { ratio: 0.58, gap: 7.2, grace: 11.0 },
+    { ratio: 0.70, gap: 6.2, grace: 8.6 },
+    { ratio: 0.74, gap: 5.4, grace: 8.0 },
   ];
   function aiProfile() {
     return AI_PROFILE[U.clamp(G.stageIdx, 0, AI_PROFILE.length - 1)];
@@ -2480,7 +2483,8 @@
     G.elapsed = 0; G.captures = 0; G.shake = 0; G.resultShown = false; G.resultAt = 0;
     G.aiTimer = {};
     var start = aiProfile().grace;   // 스테이지 1~2는 첫 공격을 넉넉히 늦춘다
-    for (var o = 2; o <= 5; o++) G.aiTimer[o] = start + U.rand(0, 0.9);
+    // AI끼리 같은 순간에 몰려오지 않게 한 마리씩 시차를 둔다
+    for (var o = 2; o <= 5; o++) G.aiTimer[o] = start + (o - 2) * 1.1 + U.rand(0, 1.6);
     G.state = 'playing';
     hideScreens();
     setMenu(false);
@@ -2615,7 +2619,7 @@
     var n = unitCount(amount);
     var gap = U.clamp(EMIT_TOTAL / n, EMIT_MIN, EMIT_MAX);
     var screenLen = len * w.scale;
-    var dur = U.clamp(screenLen / FLIGHT_SPEED, 1.0, 2.3);   // 느긋하게 — 보고 판단할 수 있는 속도
+    var dur = U.clamp(screenLen / FLIGHT_SPEED, 1.15, 2.6);   // 느긋하게 — 보고 판단할 수 있는 속도
     var bow = Math.min(26 / w.scale, len * 0.14) * (src.idx % 2 ? 1 : -1);
     return {
       owner: owner || 1, target: target, srcIdx: src.idx, src: src,
@@ -2839,7 +2843,9 @@
     var ratio = aiProfile().ratio;
     var rem = Math.ceil(needFixed || (target.troops * 1.15 + 3));
     var started = 0;
-    for (var i = 0; i < srcs.length && started < 3; i++) {
+    // 초반엔 한 땅에서만, 이후에도 두 땅까지만 — 여러 땅 동시 집중 공격 빈도를 줄인다
+    var maxSrc = G.elapsed < aiProfile().grace + 20 ? 1 : 2;
+    for (var i = 0; i < srcs.length && started < maxSrc; i++) {
       var s = srcs[i];
       if (!s || s.owner !== owner) continue;
       var avail = Math.max(0, s.troops - (s.out || 0));
@@ -2975,7 +2981,7 @@
         if (t.chain > 0) t.chain = Math.max(0, t.chain - dt * 2.2);
         if (t.owner === 0) continue;
         t.grow = (t.grow || 0) + dt * (t.double ? 2 : 1);
-        var per = 0.85;
+        var per = t.owner === 1 ? PROD_PLAYER : PROD_AI;
         while (t.grow >= per) { t.grow -= per; t.troops += 1; }
       }
     }
