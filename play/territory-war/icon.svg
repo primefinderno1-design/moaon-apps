@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#123a5e"/><stop offset="0.55" stop-color="#0a2036"/><stop offset="1" stop-color="#061423"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f7fe0"/><stop offset="1" stop-color="#1b4fa8"/>
+    </linearGradient>
+    <linearGradient id="enemy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff8b7c"/><stop offset="1" stop-color="#c33a34"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#4d9bff" stop-opacity="0.45"/><stop offset="1" stop-color="#4d9bff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+  <g opacity="0.9">
+    <path d="M150 96 L268 82 L300 128 L286 190 L322 226 L300 284 L330 330 L286 372 L250 420 L206 386 L196 330 L164 300 L176 240 L148 196 Z"
+          fill="url(#sea)" stroke="#cfe4ff" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M250 300 L300 330 L286 372 L250 420 L206 386 L196 330 Z" fill="url(#enemy)" stroke="#ffd9d2" stroke-width="6" stroke-linejoin="round" opacity="0.95"/>
+    <path d="M150 96 L268 82 L300 128 L286 190 L250 210 L206 190 L176 150 Z" fill="#5b96ee" opacity="0.55"/>
+  </g>
+  <g transform="translate(214 196)">
+    <circle r="46" fill="rgba(6,16,28,0.55)" stroke="#dbeaff" stroke-width="6"/>
+    <path d="M0 -26 L7.4 -8.4 L26 -8.4 L11.4 3.2 L17 22 L0 11.4 L-17 22 L-11.4 3.2 L-26 -8.4 L-7.4 -8.4 Z" fill="#ffffff"/>
+  </g>
+  <path d="M96 400 q64 -26 128 0 t128 0" stroke="#5fa0ff" stroke-width="8" fill="none" opacity="0.5" stroke-linecap="round"/>
+</svg>
