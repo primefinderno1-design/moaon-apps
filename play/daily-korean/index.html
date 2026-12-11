@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="assets/icon.svg">
 <link rel="preload" as="image" href="assets/hero-loop.webp?v=29" fetchpriority="high">
 <link rel="preload" as="image" href="assets/mascot-scholar.webp?v=22">
-<link rel="stylesheet" href="assets/app.css?v=29">
+<link rel="stylesheet" href="assets/app.css?v=31">
 </head>
 <body>
 <div class="app" id="app">
@@ -215,6 +215,21 @@
 
   <div id="adSlot"></div>
 
+  <!-- 전면 광고 안내 시트 (광고가 있는 토스 빌드에서만 뜸) -->
+  <div class="sheet-back" id="adBack" hidden>
+    <div class="sheet ad-sheet" role="dialog" aria-modal="true" aria-labelledby="adTitle">
+      <div class="grab"></div>
+      <p class="ad-eyebrow">잠깐 · 광고 안내</p>
+      <h2 id="adTitle">결과를 펼치기 전에<br>짧은 광고가 한 편 나와요</h2>
+      <p class="ad-body">세 걸음을 모두 마쳤어요. 장원급제 증서를 보기 전에 전면 광고 1편(약 5초)이 재생돼요. 광고를 보지 않고 바로 결과를 확인해도 괜찮아요.</p>
+      <p class="ad-note"><span class="ad-tag">AD</span><span>전면 광고 1편 · 약 5초</span></p>
+      <div class="sheet-acts">
+        <button class="btn3d gold" id="adGo" type="button"><span class="ad-tag">AD</span><span>광고 보고 결과 보기</span></button>
+        <button class="btn3d plain" id="adSkip" type="button">광고 없이 결과 보기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 결과 공유 시트 -->
   <div class="sheet-back" id="shareBack" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
@@ -240,7 +255,7 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="assets/questions.js?v=22"></script>
-<script src="toss-adapter.js?v=30"></script>
-<script src="assets/app.js?v=30"></script>
+<script src="toss-adapter.js?v=31"></script>
+<script src="assets/app.js?v=31"></script>
 </body>
 </html>

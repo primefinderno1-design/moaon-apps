@@ -5,8 +5,8 @@
 (function () {
   if (typeof window === 'undefined' || !window.__appsInTossConstants) return;
 
-  var AD_BANNER_ID = '';        // 하단 배너 광고 그룹 ID
-  var AD_FULLSCREEN_ID = '';    // 전면(인터스티셜) 광고 그룹 ID
+  var AD_BANNER_ID = 'ait.v2.live.dc1f54918c164f4e';        // 나드리_하단배너
+  var AD_FULLSCREEN_ID = 'ait.v2.live.3902346e591f4dd3';    // 나드리_전면
 
   var sdk = null;
   try { sdk = require('@apps-in-toss/web-framework'); } catch (e) { return; }
@@ -127,6 +127,7 @@
       } catch (e) { once(); }
     };
     api.preloadAd = preload;
+    api.resultAdReady = function () { return !!loaded; };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preload);
     else preload();
   })();

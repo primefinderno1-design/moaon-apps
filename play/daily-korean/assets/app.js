@@ -8,6 +8,7 @@
   var LINK = 'https://primefinderno1-design.github.io/moaon-apps/play/daily-korean/';
   var KEY = 'woorimal-nadri-v1';
   var Nat = window.DailyKorean || null;
+  var FORCE_GATE = /[?&]adtip=1(&|=|$)/.test(location.search);   // 미리보기에서 광고 안내 시트 확인용
 
   var TIERS = [
     { e: '서', n: '서당 입학', at: 0,   d: '첫 걸음을 뗀 사람' },
@@ -526,10 +527,37 @@
     recToday = S.days[TODAY];
     var after = tierIndex(S.pts);
     Snd.finish();
-    renderResult({ ok: ok, ids: S.days[TODAY].ids, score: score, bonus: bonus },
-      after > before ? TIERS[after] : null);
+    var data = { ok: ok, ids: S.days[TODAY].ids, score: score, bonus: bonus };
+    var promo = after > before ? TIERS[after] : null;
+    revealOrAd(data, promo);
+  }
+
+  function revealResult(data, promo) {
+    renderResult(data, promo);
     showView('result');
-    if (Nat && Nat.showResultAd) { try { Nat.showResultAd(function () {}); } catch (e) {} }
+  }
+
+  /* ── 전면 광고 안내 ───────────────────────
+     결과 화면을 열기 전에 "광고가 나온다"는 것을 먼저 알리고 동의를 받는다.
+     (예고 없이 전면 광고가 뜨면 토스 심사에서 반려된다) */
+  var pendingReveal = null;
+  function adReady() {
+    if (FORCE_GATE) return true;
+    if (!Nat || !Nat.showResultAd || !Nat.resultAdReady) return false;
+    try { return !!Nat.resultAdReady(); } catch (e) { return false; }
+  }
+  function revealOrAd(data, promo) {
+    if (!adReady()) { revealResult(data, promo); return; }
+    pendingReveal = function () { revealResult(data, promo); };
+    var back = $('#adBack');
+    back.hidden = false;
+    try { $('#adGo').focus(); } catch (e) {}
+  }
+  function closeAdGate(doReveal) {
+    $('#adBack').hidden = true;
+    var fn = pendingReveal;
+    pendingReveal = null;
+    if (doReveal && fn) fn();
   }
 
   function finishPractice() {
@@ -672,6 +700,16 @@
   }
 
   $('#btnShare').addEventListener('click', function () { Snd.tap(); openShare(); });
+
+  /* ── 전면 광고 안내 시트 ──────────────── */
+  $('#adGo').addEventListener('click', function () {
+    Snd.tap();
+    var runAd = adReady() && Nat && Nat.showResultAd;
+    closeAdGate(true);
+    if (runAd) { try { Nat.showResultAd(function () {}); } catch (e) {} }
+  });
+  $('#adSkip').addEventListener('click', function () { Snd.tap(); closeAdGate(true); });
+  $('#adBack').addEventListener('click', function (e) { if (e.target === $('#adBack')) closeAdGate(true); });
   $('#btnCloseShare').addEventListener('click', closeShare);
   $('#shareBack').addEventListener('click', function (e) { if (e.target === $('#shareBack')) closeShare(); });
   $('#btnCopy').addEventListener('click', function () {
@@ -807,6 +845,7 @@
   /* ── 뒤로가기 ─────────────────────────── */
   if (Nat && Nat.onBack) {
     Nat.onBack(function () {
+      if (!$('#adBack').hidden) { closeAdGate(true); return true; }
       if (!$('#shareBack').hidden) { closeShare(); return true; }
       if (!$('#view-play').hidden || !$('#view-result').hidden) { P = null; renderHome(); showView('home'); return true; }
       if (tab !== 'home') { setTab('home'); return true; }
@@ -814,7 +853,9 @@
     });
   }
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !$('#shareBack').hidden) closeShare();
+    if (e.key !== 'Escape') return;
+    if (!$('#adBack').hidden) { closeAdGate(true); return; }
+    if (!$('#shareBack').hidden) closeShare();
   });
 
   /* ── 자정 지나면 새 나드리 ────────────── */

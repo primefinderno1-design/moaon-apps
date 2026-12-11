@@ -671,6 +671,28 @@ main::-webkit-scrollbar{width:0}
 .sheet-acts{display:flex;gap:8px;margin-top:10px}
 .sheet-acts .btn3d{flex:1;margin-top:0}
 
+/* ── 전면 광고 안내 시트 ──────────────── */
+.ad-sheet .ad-eyebrow{
+  text-align:center;font-size:10px;font-weight:800;letter-spacing:.14em;color:#8A6B2E;margin-bottom:5px;
+}
+.ad-sheet h2{line-height:1.45}
+.ad-body{
+  margin:10px 2px 0;text-align:center;font-size:12.5px;line-height:1.68;font-weight:600;
+  color:#5D5344;word-break:keep-all;
+}
+.ad-note{
+  display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;
+  font-size:11px;font-weight:800;color:#6B5B3E;
+}
+.ad-tag{
+  display:inline-grid;place-items:center;min-width:22px;height:15px;padding:0 4px;border-radius:4px;
+  background:#2A2418;color:#FFF6E2;font-size:9px;font-weight:900;letter-spacing:.04em;font-style:normal;
+  position:relative;
+}
+.ad-sheet .sheet-acts{margin-top:14px;flex-direction:column;gap:8px}
+.ad-sheet .sheet-acts .btn3d{gap:6px;font-size:15px;width:100%}
+.ad-sheet .sheet-acts .btn3d.plain{height:48px;font-size:13.5px}
+
 /* ── 토스트 ──────────────────────────── */
 .toast{
   position:fixed;left:50%;bottom:calc(88px + var(--sb));transform:translateX(-50%);z-index:60;
