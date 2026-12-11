@@ -13,6 +13,11 @@
   font-weight: 800; font-display: swap;
 }
 
+body.in-toss {
+  --safeT: var(--dk-safe-top, env(safe-area-inset-top, 0px));
+  --safeB: var(--dk-safe-bottom, env(safe-area-inset-bottom, 0px));
+}
+
 :root {
   --cream: #FFF7EC;
   --cream2: #FDEFDE;
@@ -95,6 +100,22 @@ body::after {
 }
 .fig { position: absolute; inset: 0; }
 .fig svg { width: 100%; height: 100%; display: block; }
+
+/* 무대 먼지·빛 알갱이 */
+.stage::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.9) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle, rgba(255,255,255,.55) 0 1px, transparent 1.5px);
+  background-size: 96px 96px, 148px 148px;
+  background-position: 0 0, 44px 64px;
+  opacity: .34;
+  animation: csDust 30s linear infinite;
+}
+@keyframes csDust {
+  from { background-position: 0 0, 44px 64px; }
+  to { background-position: 12px -96px, 52px -84px; }
+}
 
 /* 무대 안 조명·비네트 */
 .stage::after {
@@ -217,7 +238,8 @@ body::after {
 @keyframes csDanceArmL { from { transform: rotate(6deg); } to { transform: rotate(-58deg); } }
 @keyframes csDanceArmR { from { transform: rotate(-6deg); } to { transform: rotate(58deg); } }
 /* 윙크 */
-.stage.play-wink .eyes { animation: csWink .9s ease-in-out 1 both; }
+.stage.play-wink .eyes { transform-box: view-box; transform-origin: 200px 179px; animation: csWink .9s ease-in-out 1 both; }
+@keyframes csWink { 0%, 100% { transform: scaleY(1); } 40% { transform: scaleY(.55); } 70% { transform: scaleY(1); } }
 
 /* ── 파츠 선택 ───────────────────────────────────────── */
 .picker {

@@ -1187,8 +1187,8 @@ function figure(st, opt) {
   /* 얼굴 */
   body.push('<g class="face">' + faceBase(C, skin) + '<g class="eyes">' + eyes.draw(C, skin) + '</g>' +
     '<g class="blink">' +
-    el('ellipse', { cx: 167, cy: 179, rx: 19.5, ry: 23, fill: C.g(skin), class: 'lid' }) +
-    el('ellipse', { cx: 233, cy: 179, rx: 19.5, ry: 23, fill: C.g(skin), class: 'lid' }) + '</g>' +
+    el('ellipse', { cx: 167, cy: 179, rx: 19.5, ry: 23, fill: C.g(skin), class: 'lid', style: 'transform-box:fill-box;transform-origin:50% 0%;transform:scaleY(0)' }) +
+    el('ellipse', { cx: 233, cy: 179, rx: 19.5, ry: 23, fill: C.g(skin), class: 'lid', style: 'transform-box:fill-box;transform-origin:50% 0%;transform:scaleY(0)' }) + '</g>' +
     '<g class="mouth">' + mouth.draw(C, skin) + '</g></g>');
   /* 앞머리 */
   body.push('<g class="hair-front">' + hair.front(C, hcol) + '</g>');
