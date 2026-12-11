@@ -7,7 +7,7 @@
 
   // 콘솔 > 광고 > 전면 광고 그룹에서 발급받은 ID를 넣으면 즉시 동작한다.
   // 비어 있으면 광고를 호출하지 않고 화면이 그대로 진행된다(심사·웹 미리보기 안전).
-  var AD_FULLSCREEN_ID = '';
+  var AD_FULLSCREEN_ID = 'ait.v2.live.36c735bc750244f1';
 
   var sdk = null;
   try { sdk = require('@apps-in-toss/web-framework'); } catch (e) { return; }
