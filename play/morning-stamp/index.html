@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#FBF2E1">
+<title>아침 기상 인증 일력 · 일어나면 꾹, 오늘의 도장</title>
+<meta name="description" content="일어나면 꾹 누르는 기상 도장 일력. 목표 기상 시간과 비교해 오늘의 도장을 찍고, 연속 기상 기록과 주간 그래프, 오늘의 아침 문장을 모아 보세요.">
+<meta property="og:title" content="아침 기상 인증 일력">
+<meta property="og:description" content="일어나면 꾹, 오늘의 도장 · 연속 기상 기록과 아침 문장">
+<meta property="og:type" content="website">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preload" as="image" href="assets/hero.webp?v=1" fetchpriority="high">
+<link rel="stylesheet" href="assets/app.css?v=1">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="app" id="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">朝</span>
+      <span class="brand-txt">
+        <b>아침 기상 인증</b>
+        <i>일어나면 꾹, 오늘의 도장</i>
+      </span>
+    </div>
+    <div class="top-acts">
+      <button class="icon-btn" id="btnSound" type="button" aria-pressed="true" aria-label="효과음 끄기">
+        <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
+        <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/></svg>
+      </button>
+      <button class="icon-btn" id="btnSettings" type="button" aria-label="설정">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.2 14.4a1.5 1.5 0 0 0 .3 1.7l.1.1a1.9 1.9 0 1 1-2.7 2.7l-.1-.1a1.5 1.5 0 0 0-1.7-.3 1.5 1.5 0 0 0-.9 1.4v.2a1.9 1.9 0 1 1-3.8 0v-.1a1.5 1.5 0 0 0-1-1.4 1.5 1.5 0 0 0-1.7.3l-.1.1a1.9 1.9 0 1 1-2.7-2.7l.1-.1a1.5 1.5 0 0 0 .3-1.7 1.5 1.5 0 0 0-1.4-.9h-.2a1.9 1.9 0 1 1 0-3.8h.1a1.5 1.5 0 0 0 1.4-1 1.5 1.5 0 0 0-.3-1.7l-.1-.1a1.9 1.9 0 1 1 2.7-2.7l.1.1a1.5 1.5 0 0 0 1.7.3h.1a1.5 1.5 0 0 0 .9-1.4v-.2a1.9 1.9 0 1 1 3.8 0v.1a1.5 1.5 0 0 0 .9 1.4 1.5 1.5 0 0 0 1.7-.3l.1-.1a1.9 1.9 0 1 1 2.7 2.7l-.1.1a1.5 1.5 0 0 0-.3 1.7v.1a1.5 1.5 0 0 0 1.4.9h.2a1.9 1.9 0 1 1 0 3.8h-.1a1.5 1.5 0 0 0-1.4.9z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ══════════ 오늘 ══════════ -->
+    <section class="view" id="view-today">
+
+      <article class="page-card" id="pageCard">
+        <div class="page-photo">
+          <img class="page-photo-img" src="assets/hero.webp?v=1" alt="아침 햇살이 비치는 창가의 일력" decoding="async">
+          <div class="photo-shade" aria-hidden="true"></div>
+          <div class="photo-top">
+            <span class="photo-eyebrow"><span class="dot"></span>오늘의 일력</span>
+            <span class="photo-lunar" id="lunarTop">음력 11월 2일</span>
+          </div>
+          <div class="photo-date">
+            <span class="pd-month" id="dateMonth">12월</span>
+            <span class="pd-day" id="dateDay">11</span>
+            <span class="pd-unit">일</span>
+            <span class="pd-side">
+              <span class="pd-week" id="dateWeek">금요일</span>
+            </span>
+          </div>
+          <span class="photo-stamp" id="photoStamp" hidden aria-hidden="true"></span>
+        </div>
+
+        <div class="page-body">
+          <div class="quote-block">
+            <p class="quote-kicker">
+              <span id="quoteKind">오늘의 아침 문장</span>
+              <span class="quote-no" id="quoteNo">No. 001</span>
+            </p>
+            <p class="quote-text" id="quoteText"></p>
+            <p class="quote-by" id="quoteBy"></p>
+          </div>
+
+          <div class="tearline" aria-hidden="true"></div>
+
+          <div class="mission">
+            <div class="mission-head">
+              <p>오늘의 아침 미션 <span class="mission-sub">셋 중 하나만 해도 좋아요</span></p>
+              <span class="mission-count" id="missionCount">0/3</span>
+            </div>
+            <div class="mission-list" id="missionList"></div>
+          </div>
+        </div>
+        <span class="page-curl" aria-hidden="true"></span>
+      </article>
+
+      <section class="stamp-zone" id="stampZone">
+        <div class="goal-row">
+          <button class="goal-chip" id="btnGoal" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9.4V13l2.4 1.6M9 4.4h6M12 4.4V5"/></svg>
+            <span>목표 <b id="goalTime">07:00</b></span>
+            <svg class="pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.6 4.4l4 4L8.8 19.2 4 20l.8-4.8z"/></svg>
+          </button>
+          <span class="now-chip">지금 <b id="nowTime">--:--</b></span>
+        </div>
+
+        <div class="stamp-stage" id="stampStage">
+          <span class="stage-light" aria-hidden="true"></span>
+          <span class="stage-ring r1" aria-hidden="true"></span>
+          <span class="stage-ring r2" aria-hidden="true"></span>
+
+          <button class="stamp-btn" id="stampBtn" type="button" aria-label="지금 일어났어요, 기상 도장 찍기">
+            <svg class="stamp-svg" viewBox="0 0 240 240" aria-hidden="true">
+              <use href="#stamp-symbol"></use>
+            </svg>
+            <span class="stamp-sheen" aria-hidden="true"></span>
+          </button>
+
+
+          <div class="sparks" id="sparks" aria-hidden="true"></div>
+        </div>
+
+        <p class="stamp-verdict" id="stampVerdict" hidden></p>
+
+        <button class="btn3d red stamp-cta" id="stampCta" type="button">
+          <span class="cta-sun" aria-hidden="true">☀</span>
+          <span id="stampCtaTxt">기상 도장 찍기</span>
+          <span class="cta-time" id="stampCtaTime">06:42</span>
+        </button>
+      </section>
+
+      <section class="result-card" id="resultCard" hidden aria-live="polite">
+        <div class="rc-head">
+          <span class="rc-verdict" id="rcVerdict">완벽 기상!</span>
+          <span class="rc-badge" id="rcBadge">목표보다 18분 빨라요</span>
+        </div>
+        <div class="rc-body">
+          <div class="rc-time">
+            <b id="rcTime">06:42</b>
+            <span>기상 도장</span>
+          </div>
+          <div class="rc-streak">
+            <b id="rcStreak">5일</b>
+            <span>연속 기상</span>
+          </div>
+        </div>
+        <p class="rc-line" id="rcLine">오늘도 스스로 하루를 열었어요.</p>
+        <div class="rc-acts">
+          <button class="btn3d gold" id="btnShare" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4.6M7.6 9 12 4.6 16.4 9"/><path d="M5 13.6v5.8h14v-5.8"/></svg>
+            인증 카드 저장
+          </button>
+          <button class="btn3d plain" id="btnGoRecord" type="button">기록 보기</button>
+        </div>
+      </section>
+
+      <section class="path-card">
+        <div class="path-head">
+          <div>
+            <p class="path-kicker">21일 아침 길</p>
+            <p class="path-title" id="pathTitle">5일 이어가는 중</p>
+          </div>
+          <span class="path-count" id="pathCount">5 / 21</span>
+        </div>
+        <div class="path-track" id="pathTrack" aria-hidden="true"></div>
+        <p class="path-note" id="pathNote">하루 더 찍으면 6일째, 길이 조금 더 밝아져요.</p>
+      </section>
+
+      <p class="today-foot" id="todayFoot">내일 아침 7:00에 또 만나요</p>
+    </section>
+
+    <!-- ══════════ 기록 ══════════ -->
+    <section class="view" id="view-record" hidden>
+      <div class="rec-hero">
+        <img src="assets/dawn.webp?v=1" alt="" aria-hidden="true" decoding="async">
+        <div class="rec-hero-shade" aria-hidden="true"></div>
+        <div class="rec-hero-in">
+          <p class="rec-kicker"><span class="dot"></span>나의 아침 기록</p>
+          <h2 class="rec-title">해가 뜨는 만큼<br>도장이 쌓여요</h2>
+          <p class="rec-sub" id="recHeroSub">이번 달 8일, 목표를 지켰어요</p>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat">
+          <span class="stat-cap">연속 기상</span>
+          <b class="stat-val"><span id="statStreak">5</span><i>일</i></b>
+        </div>
+        <div class="stat">
+          <span class="stat-cap">이번 달 도장</span>
+          <b class="stat-val"><span id="statMonth">8</span><i>일</i></b>
+        </div>
+        <div class="stat">
+          <span class="stat-cap">평균 기상</span>
+          <b class="stat-val" id="statAvg">06:58</b>
+        </div>
+      </div>
+
+      <div class="cal-card">
+        <div class="cal-head">
+          <button class="cal-nav" id="calPrev" type="button" aria-label="이전 달">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6 8.5 12l6 6"/></svg>
+          </button>
+          <b id="calTitle">2026년 12월</b>
+          <button class="cal-nav" id="calNext" type="button" aria-label="다음 달">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="cal-week" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <span><i class="lg perfect"></i>완벽 기상</span>
+          <span><i class="lg ontime"></i>딱 맞춤</span>
+          <span><i class="lg late"></i>조금 늦잠</span>
+          <span><i class="lg none"></i>기록 전</span>
+        </div>
+      </div>
+
+      <div class="week-card">
+        <div class="card-head">
+          <div>
+            <p class="card-kicker">최근 7일</p>
+            <p class="card-title">내 기상 그래프</p>
+          </div>
+          <span class="goal-pill">목표 <b id="weekGoal">07:00</b></span>
+        </div>
+        <div class="chart" id="weekChart"></div>
+        <p class="chart-note">점선이 목표 시간이에요. 점선 위쪽일수록 일찍 일어난 날이에요.</p>
+      </div>
+
+      <button class="report-btn" id="btnReport" type="button">
+        <span class="ad-tag">AD</span>
+        <span class="report-txt">
+          <b>월간 리포트 상세 보기</b>
+          <i>요일별 기상, 최고 기록, 이번 달 하이라이트</i>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+      </button>
+    </section>
+
+    <!-- ══════════ 일력 ══════════ -->
+    <section class="view" id="view-book" hidden>
+      <div class="book-hero">
+        <img src="assets/sun.webp?v=1" alt="" aria-hidden="true">
+        <div class="book-hero-in">
+          <p class="book-kicker">아침 일력</p>
+          <h2 class="book-title">도장을 고르고,<br>문장을 모아요</h2>
+          <p class="book-sub">스페셜 도장은 짧은 광고로 열 수 있어요</p>
+        </div>
+      </div>
+
+      <div class="skin-card">
+        <div class="card-head">
+          <div>
+            <p class="card-kicker">도장 스킨</p>
+            <p class="card-title">오늘의 도장</p>
+          </div>
+          <span class="skin-current" id="skinCurrent">기본 · 주홍</span>
+        </div>
+        <div class="skin-grid" id="skinGrid"></div>
+        <p class="skin-note">도장을 바꾸면 오늘 화면, 달력, 인증 카드에 함께 찍혀요.</p>
+      </div>
+
+      <div class="book-card">
+        <div class="card-head">
+          <div>
+            <p class="card-kicker">아침 문장 도감</p>
+            <p class="card-title">모은 문장 <b id="bookCount">0</b>/72</p>
+          </div>
+          <button class="mini-link" id="btnBookFilter" type="button">건강 팁만</button>
+        </div>
+        <div class="book-list" id="bookList"></div>
+        <p class="book-note">문장은 매일 한 개씩 새로 열려요. 도장을 찍은 날은 도감에 남아요.</p>
+      </div>
+
+      <div class="mini-grid">
+        <button class="mini-card" id="btnOpenGoal2" type="button">
+          <span class="mini-ic">⏰</span>
+          <b>목표 시간</b>
+          <i id="miniGoal">07:00</i>
+        </button>
+        <button class="mini-card" id="btnOpenSettings2" type="button">
+          <span class="mini-ic">⚙️</span>
+          <b>설정</b>
+          <i>소리 · 기록</i>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabs" id="tabs" aria-label="메뉴">
+    <button class="tab on" type="button" data-tab="today" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4v2.2M12 18.4v2.2M3.4 12h2.2M18.4 12h2.2M5.9 5.9l1.6 1.6M16.5 16.5l1.6 1.6M18.1 5.9l-1.6 1.6M7.5 16.5l-1.6 1.6"/><circle cx="12" cy="12" r="4.1"/></svg>
+      <span>오늘</span>
+    </button>
+    <button class="tab" type="button" data-tab="record">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="5.4" width="16.8" height="15" rx="2.4"/><path d="M3.6 10.2h16.8M8.2 3.4v3.6M15.8 3.4v3.6"/><path d="M7.6 13.8h3M7.6 17h6"/></svg>
+      <span>기록</span>
+    </button>
+    <button class="tab" type="button" data-tab="book">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.6h8.6L19 10v9.4H5z"/><path d="M13.6 4.6V10H19"/><path d="M8.4 13.6h7M8.4 16.6h4.4"/></svg>
+      <span>일력</span>
+    </button>
+  </nav>
+
+  <!-- ── 목표 시간 시트 ─────────────────────── -->
+  <div class="sheet-back" id="goalBack" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="goalTitle">
+      <div class="grab"></div>
+      <button class="sheet-x" data-close="goalBack" type="button" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <p class="sheet-kicker">목표 기상 시간</p>
+      <h2 id="goalTitle">몇 시에 일어나고<br>싶으세요?</h2>
+      <p class="sheet-body">도장을 찍으면 이 시간과 비교해 오늘의 기상을 판정해 드려요.</p>
+      <label class="time-field">
+        <span>목표 시각</span>
+        <input type="time" id="goalInput" value="07:00" step="60">
+      </label>
+      <div class="quick-times" id="quickTimes"></div>
+      <div class="sheet-acts">
+        <button class="btn3d red" id="goalSave" type="button">이 시간으로 정하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 광고 안내 시트 ─────────────────────── -->
+  <div class="sheet-back" id="adBack" hidden>
+    <div class="sheet ad-sheet" role="dialog" aria-modal="true" aria-labelledby="adTitle">
+      <div class="grab"></div>
+      <p class="ad-eyebrow">잠깐 · 광고 안내</p>
+      <h2 id="adTitle">열기 전에<br>짧은 광고가 한 편 나와요</h2>
+      <p class="sheet-body" id="adBody">전면 광고 1편(약 5초)이 나온 뒤 열려요. 광고를 보지 않고 바로 봐도 괜찮아요.</p>
+      <p class="ad-note"><span class="ad-tag">AD</span><span id="adNote">전면 광고 1편 · 약 5초</span></p>
+      <div class="sheet-acts">
+        <button class="btn3d gold" id="adGo" type="button"><span class="ad-tag">AD</span><span id="adGoTxt">광고 보고 열기</span></button>
+        <button class="btn3d plain" id="adSkip" type="button">광고 없이 보기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 월간 리포트 시트 ───────────────────── -->
+  <div class="sheet-back" id="reportBack" hidden>
+    <div class="sheet tall" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+      <div class="grab"></div>
+      <button class="sheet-x" data-close="reportBack" type="button" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <p class="sheet-kicker" id="reportKicker">12월 리포트</p>
+      <h2 id="reportTitle">이번 달 아침</h2>
+      <p class="sheet-body" id="reportLead">목표를 지킨 날이 절반을 넘었어요.</p>
+      <div class="rep-grid" id="repGrid"></div>
+      <div class="rep-block">
+        <p class="rep-cap">요일별 평균 기상</p>
+        <div class="rep-days" id="repDays"></div>
+      </div>
+      <div class="rep-block">
+        <p class="rep-cap">이번 달 하이라이트</p>
+        <p class="rep-hl" id="repHighlight">아직 기록이 없어요.</p>
+      </div>
+      <div class="sheet-acts">
+        <button class="btn3d gold" id="btnShareFromReport" type="button">이번 달 인증 카드</button>
+        <button class="btn3d plain" data-close="reportBack" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 인증 카드 시트 ─────────────────────── -->
+  <div class="sheet-back" id="shareBack" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+      <div class="grab"></div>
+      <button class="sheet-x" data-close="shareBack" type="button" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <p class="sheet-kicker">기상 인증 카드</p>
+      <h2 id="shareTitle">오늘의 아침을<br>사진으로 남겨요</h2>
+      <div class="share-preview"><img id="sharePreview" alt="기상 인증 카드 미리보기"></div>
+      <p class="share-hint">이미지를 길게 눌러 저장할 수도 있어요</p>
+      <div class="sheet-acts">
+        <button class="btn3d gold" id="btnShareNow" type="button">공유하기</button>
+        <button class="btn3d plain" id="btnDownload" type="button">이미지 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 설정 시트 ──────────────────────────── -->
+  <div class="sheet-back" id="settingsBack" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+      <div class="grab"></div>
+      <button class="sheet-x" data-close="settingsBack" type="button" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <p class="sheet-kicker">설정</p>
+      <h2 id="setTitle">내 아침 설정</h2>
+      <div class="set-list">
+        <button class="set-row" id="setGoalRow" type="button">
+          <span>목표 기상 시간</span>
+          <b id="setGoal">07:00</b>
+        </button>
+        <div class="set-row static">
+          <span>효과음</span>
+          <button class="switch" id="setSound" type="button" role="switch" aria-checked="true"><i></i></button>
+        </div>
+        <div class="set-row static">
+          <span>진동</span>
+          <button class="switch" id="setHaptic" type="button" role="switch" aria-checked="true"><i></i></button>
+        </div>
+        <button class="set-row" id="setReStamp" type="button" hidden>
+          <span>오늘 기록 다시 찍기</span>
+          <b class="warn">다시 찍기</b>
+        </button>
+        <button class="set-row danger" id="setReset" type="button">
+          <span>모든 기록 지우기</span>
+          <b>초기화</b>
+        </button>
+      </div>
+      <p class="set-note">기록은 이 기기에만 저장돼요. 아침 기상 인증 일력 v1.0</p>
+    </div>
+  </div>
+
+  <!-- ── 하루 기록 시트 ─────────────────────── -->
+  <div class="sheet-back" id="dayBack" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dayTitle">
+      <div class="grab"></div>
+      <button class="sheet-x" data-close="dayBack" type="button" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <p class="sheet-kicker" id="dayKicker">12월 11일 금요일</p>
+      <h2 id="dayTitle" class="day-title">완벽 기상!</h2>
+      <div class="day-stamp" id="dayStamp" aria-hidden="true"></div>
+      <p class="day-line" id="dayLine"></p>
+      <div class="sheet-acts">
+        <button class="btn3d gold" id="btnShareDay" type="button">이 날 인증 카드</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 확인 시트 ─────────────────────────── -->
+  <div class="sheet-back" id="confirmBack" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="grab"></div>
+      <p class="sheet-kicker" id="confirmKicker">확인</p>
+      <h2 id="confirmTitle">정말 지울까요?</h2>
+      <p class="sheet-body" id="confirmBody"></p>
+      <div class="sheet-acts">
+        <button class="btn3d red" id="confirmYes" type="button">지우기</button>
+        <button class="btn3d plain" id="confirmNo" type="button">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 광고 재생(웹 테스트) ───────────────── -->
+  <div class="ad-play" id="adPlay" hidden>
+    <div class="ad-play-box">
+      <p class="ad-play-tag"><span class="ad-tag">AD</span> 광고 재생 중</p>
+      <div class="ad-play-art" aria-hidden="true">☀</div>
+      <p class="ad-play-txt">잠시 후 자동으로 닫혀요</p>
+      <p class="ad-play-count"><b id="adCount">5</b>초</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<!-- 도장 심볼 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="ink-rough" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="11" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.1" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="ink-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="5" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 0.75"/>
+      <feComposite in="SourceGraphic" in2="g" operator="in"/>
+    </filter>
+  </defs>
+  <symbol id="stamp-symbol" viewBox="0 0 240 240">
+    <g filter="url(#ink-rough)" fill="none" stroke="currentColor">
+      <circle cx="120" cy="120" r="103" stroke-width="10" opacity=".93"/>
+      <circle cx="120" cy="120" r="89" stroke-width="2.2" opacity=".72"/>
+    </g>
+    <g filter="url(#ink-rough)" fill="currentColor" text-anchor="middle" font-family="'MorningSerif', 'Noto Serif KR', serif" font-weight="700">
+      <text x="120" y="108" font-size="40" letter-spacing="8">기상</text>
+      <text x="120" y="154" font-size="40" letter-spacing="8">인증</text>
+      <text x="120" y="182" font-size="13" letter-spacing="3" opacity=".9">MORNING</text>
+    </g>
+    <g fill="currentColor" opacity=".55">
+      <circle cx="62" cy="72" r="1.7"/><circle cx="178" cy="63" r="1.3"/><circle cx="192" cy="150" r="1.5"/>
+      <circle cx="52" cy="146" r="1.2"/><circle cx="150" cy="196" r="1.4"/><circle cx="86" cy="190" r="1.1"/>
+    </g>
+  </symbol>
+</svg>
+
+<script src="assets/quotes.js?v=1"></script>
+<script src="toss-adapter.js?v=1"></script>
+<script src="assets/app.js?v=1"></script>
+</body>
+</html>
