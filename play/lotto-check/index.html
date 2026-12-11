@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>로또·연금복권 통합 당첨확인 | 모아온</title>
+<meta name="description" content="로또 6/45와 연금복권720+ 당첨번호 확인, 내 번호 대조, 세후 실수령액 계산, 무료 행운 번호 조합까지 한 화면에서. 재미용 참고 서비스.">
+<meta name="theme-color" content="#070B16">
+<meta property="og:title" content="로또·연금복권 통합 당첨확인">
+<meta property="og:description" content="당첨 확인 · 세후 실수령액 · 무료 행운 번호">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<style>
+  :root{
+    --bg:#070B16;
+    --bg2:#0B1220;
+    --card:linear-gradient(160deg, rgba(255,255,255,.075) 0%, rgba(255,255,255,.022) 100%);
+    --line:rgba(255,255,255,.10);
+    --line2:rgba(255,255,255,.06);
+    --ink:#F3F6FF;
+    --sub:#A9B6CE;
+    --dim:#7686A3;
+    --gold:#F2C15C;
+    --gold-2:#FFE3A3;
+    --gold-3:#C9922A;
+    --blue:#7FA8FF;
+    --green:#5FD69A;
+    --red:#FF7E7E;
+    --nav-h:64px;
+    --safe-b:env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg)}
+  body{
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.42;
+    overflow-x:hidden;
+  }
+  img{display:block;max-width:100%}
+  button{font-family:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+  input{font-family:inherit}
+  .app{max-width:520px;margin:0 auto;padding:0 0 calc(var(--nav-h) + var(--safe-b) + 26px);position:relative;min-height:100vh}
+
+  /* ── HERO ───────────────────────────────── */
+  .hero{position:relative;overflow:hidden;border-radius:0 0 30px 30px;isolation:isolate}
+  .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 78%;z-index:-2}
+  .hero::after{content:"";position:absolute;inset:0;z-index:-1;
+    background:
+      linear-gradient(180deg, rgba(7,11,22,.30) 0%, rgba(7,11,22,.10) 34%, rgba(7,11,22,.72) 78%, var(--bg) 100%),
+      radial-gradient(120% 60% at 20% 0%, rgba(122,86,20,.28), transparent 60%);
+  }
+  .hero-in{padding:calc(env(safe-area-inset-top,0px) + 20px) 20px 22px}
+  .brand{display:flex;align-items:center;gap:7px;font-size:11.5px;letter-spacing:.22em;font-weight:700;color:#E9D9AE}
+  .brand .dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(180deg,var(--gold-2),var(--gold-3));box-shadow:0 0 12px rgba(242,193,92,.85)}
+  .hero h1{margin:14px 0 0;font-size:27px;line-height:1.24;letter-spacing:-.02em;font-weight:800;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+  .hero h1 em{font-style:normal;background:linear-gradient(100deg,#FFE9B4 0%,#F2C15C 42%,#D79E33 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .sub{margin:9px 0 0;font-size:13px;color:#D6DDEC;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+  .chips{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+  .chip{font-size:11px;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);
+    background:rgba(15,22,38,.55);backdrop-filter:blur(6px);color:#DCE4F4;letter-spacing:.01em}
+  .chip.gold{border-color:rgba(242,193,92,.44);color:#FFE2A6;background:rgba(72,52,14,.5)}
+
+  /* ── NEXT DRAW STRIP ────────────────────── */
+  .strip{margin:-12px 14px 0;position:relative;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .strip .s{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:15px;
+    background:linear-gradient(165deg, rgba(31,44,72,.95), rgba(13,20,36,.95));
+    border:1px solid rgba(255,255,255,.09);box-shadow:0 8px 20px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.09)}
+  .strip .k{font-size:10.5px;letter-spacing:.06em;color:#9EB0CC}
+  .strip .v{font-size:12.5px;font-weight:700}
+  .strip .t{font-size:11px;color:var(--gold-2);font-weight:700}
+
+  /* ── SECTIONS ───────────────────────────── */
+  .tab{display:none;padding:16px 0 0}
+  .tab.on{display:block}
+  .card{margin:12px 14px 0;padding:16px;border-radius:22px;background:var(--card);
+    border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.08);
+    backdrop-filter:blur(14px)}
+  .card.tight{padding:14px}
+  .h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .h h2{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+  .h h2::before{content:"";width:4px;height:15px;border-radius:2px;background:linear-gradient(180deg,var(--gold-2),var(--gold-3))}
+  .h .hint,.h .meta{font-size:11.5px;color:var(--dim)}
+
+  /* ── BALLS ──────────────────────────────── */
+  .ball{position:relative;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#23190a;
+    letter-spacing:-.02em;flex:0 0 auto;
+    box-shadow:
+      inset 0 2px 5px rgba(255,255,255,.9),
+      inset 0 -4px 8px rgba(0,0,0,.32),
+      0 5px 10px rgba(0,0,0,.45),
+      0 0 0 1px rgba(0,0,0,.18);
+    background:radial-gradient(circle at 34% 26%, #FFFFFF 0%, var(--c1) 30%, var(--c2) 82%, var(--c3) 100%);
+  }
+  .ball::after{content:"";position:absolute;left:16%;top:9%;width:44%;height:30%;border-radius:50%;
+    background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,0));filter:blur(.4px)}
+  .ball.s{width:36px;height:36px;font-size:14px}
+  .ball.m{width:42px;height:42px;font-size:16px}
+  .ball.xl{width:52px;height:52px;font-size:19px}
+  .ball.n1{--c1:#FFE477;--c2:#F2C019;--c3:#B88600}
+  .ball.n2{--c1:#8FD0FF;--c2:#2E8FE0;--c3:#0C5CA0}
+  .ball.n3{--c1:#FF9E9E;--c2:#E23B3B;--c3:#951414}
+  .ball.n4{--c1:#C9D3E2;--c2:#8B98AC;--c3:#4E5A6C}
+  .ball.n5{--c1:#9DE7A4;--c2:#38A94F;--c3:#14682A}
+  .ball.empty{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);color:#5C6B86;font-weight:700}
+  .ball.hit{box-shadow:inset 0 2px 5px rgba(255,255,255,.9), inset 0 -4px 8px rgba(0,0,0,.3), 0 0 0 2.5px #FFF3CF, 0 0 20px rgba(255,214,122,.75)}
+  .ball.miss{opacity:.42;filter:saturate(.35)}
+  .ball.bonus{background:radial-gradient(circle at 34% 26%, #FFF 0%, #C8B5FF 30%, #7C5CE0 82%, #4B2FA0 100%);color:#22114a}
+
+  .ballrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ballrow.center{justify-content:center}
+  .plus{font-size:15px;color:#8FA0BC;font-weight:700;padding:0 1px}
+
+  /* ── ROUND CARD ─────────────────────────── */
+  .rc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+  .rnav{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:19px;font-weight:700;
+    color:#D7E1F3;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+  .rnav:active{transform:scale(.94)}
+  .rnav:disabled{opacity:.28}
+  .rc-title{text-align:center;flex:1}
+  .rno{display:block;font-size:18px;font-weight:800;letter-spacing:-.01em}
+  .rdate{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}
+  .live{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:#8FE3B4;
+    background:rgba(60,190,120,.14);border:1px solid rgba(95,214,154,.34);padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:1px}
+
+  .prize{margin-top:16px;display:grid;grid-template-columns:1fr;gap:0;border-top:1px solid var(--line2)}
+  .prize .pr{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line2);text-align:left;width:100%}
+  .prize .pr:last-child{border-bottom:0}
+  .prize .r{font-size:12px;font-weight:800;color:#EBD9AE}
+  .prize .r.p1{color:#FFD97A}
+  .prize .amtv{font-size:14px;font-weight:800;letter-spacing:-.01em}
+  .prize .cnt{font-size:11px;color:var(--dim);text-align:right}
+  .prize .amtv small{font-weight:600;color:var(--dim);font-size:10.5px;margin-left:4px}
+
+  .statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px}
+  .stat{background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:13px;padding:8px 6px;text-align:center}
+  .stat b{display:block;font-size:14px;font-weight:800;letter-spacing:-.01em}
+  .stat span{display:block;font-size:10px;color:var(--dim);margin-top:2px}
+
+  .tablerow{display:flex;gap:8px;margin-top:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:800;border-radius:14px;
+    padding:12px 14px;font-size:13.5px;letter-spacing:-.01em;transition:transform .1s ease, filter .15s ease}
+  .btn:active{transform:scale(.975)}
+  .btn.gold{background:linear-gradient(180deg,#FFEAC0 0%,#F5C766 44%,#DFA22F 100%);color:#2B1B00;
+    box-shadow:0 8px 22px rgba(218,160,52,.34), inset 0 1px 0 rgba(255,255,255,.85), inset 0 -2px 0 rgba(140,94,10,.4)}
+  .btn.primary{background:linear-gradient(180deg,#4E7BE0 0%,#2C55B8 100%);color:#fff;
+    box-shadow:0 8px 22px rgba(52,96,200,.4), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(10,30,90,.5)}
+  .btn.ghost{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);color:#DCE5F7}
+  .btn.line{background:transparent;border:1px solid rgba(242,193,92,.42);color:#FFE2A6}
+  .btn.sm{padding:9px 12px;font-size:12.5px;border-radius:12px}
+  .btn.wide{width:100%}
+  .btn.big{padding:15px;font-size:15px;border-radius:16px}
+  .btn.dim{opacity:.45;pointer-events:none}
+  .row-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+  .linkbtn{display:block;width:100%;margin-top:10px;text-align:center;font-size:12px;color:#9FB0CC;padding:8px;text-decoration:none}
+  .linkbtn b{color:#FFE0A0;font-weight:700}
+
+  /* ── PICKER ─────────────────────────────── */
+  .slots{display:flex;justify-content:center;gap:7px;margin:4px 0 14px}
+  .pickgrid{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+  .pn{aspect-ratio:1;border-radius:50%;font-size:13px;font-weight:800;color:#DCE5F7;
+    background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);
+    display:grid;place-items:center;position:relative;transition:transform .08s ease}
+  .pn:active{transform:scale(.9)}
+  .pn.on{color:#23190a;border-color:transparent;
+    background:radial-gradient(circle at 34% 26%, #FFF 0%, var(--c1) 32%, var(--c2) 88%);
+    box-shadow:inset 0 -3px 6px rgba(0,0,0,.28), 0 4px 10px rgba(0,0,0,.4)}
+  .pn.on.n1{--c1:#FFE477;--c2:#F2C019}
+  .pn.on.n2{--c1:#8FD0FF;--c2:#2E8FE0}
+  .pn.on.n3{--c1:#FF9E9E;--c2:#E23B3B}
+  .pn.on.n4{--c1:#C9D3E2;--c2:#8B98AC}
+  .pn.on.n5{--c1:#9DE7A4;--c2:#38A94F}
+  .pn.ex{color:#5A6580;background:rgba(255,90,90,.08);border-color:rgba(255,120,120,.25);text-decoration:line-through}
+  .pn i{position:absolute;right:3px;bottom:1px;font-style:normal;font-size:8px;color:#6E7E9B;font-weight:600}
+
+  /* ── SAVED SETS ─────────────────────────── */
+  .sets{margin-top:14px;display:flex;flex-direction:column;gap:7px}
+  .setrow{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line2)}
+  .setrow .tag{width:20px;height:20px;border-radius:7px;display:grid;place-items:center;font-size:10.5px;font-weight:800;
+    color:#2B1B00;background:linear-gradient(180deg,#FFE7B4,#E2AB46);flex:0 0 auto}
+  .setrow .nums{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+  .setrow .nb{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:800;color:#1d1408;
+    background:radial-gradient(circle at 34% 26%, #FFF 0%, var(--c1) 34%, var(--c2) 90%);
+    box-shadow:inset 0 -2px 4px rgba(0,0,0,.25)}
+  .setrow .nb.n1{--c1:#FFE477;--c2:#F2C019}
+  .setrow .nb.n2{--c1:#8FD0FF;--c2:#2E8FE0}
+  .setrow .nb.n3{--c1:#FF9E9E;--c2:#E23B3B}
+  .setrow .nb.n4{--c1:#C9D3E2;--c2:#8B98AC}
+  .setrow .nb.n5{--c1:#9DE7A4;--c2:#38A94F}
+  .setrow .nb.pd{color:#23114a;background:radial-gradient(circle at 34% 26%, #FFF 0%, #C8B5FF 34%, #7C5CE0 90%)}
+  .setrow .x{color:#7C8AA5;font-size:15px;padding:2px 4px}
+  .setrow .use{font-size:11px;color:#FFDF9F;font-weight:700;padding:4px 6px;border-radius:8px;border:1px solid rgba(242,193,92,.3)}
+  .empty-note{margin-top:12px;font-size:12px;color:var(--dim);text-align:center;padding:14px 0}
+
+  /* ── PENSION ────────────────────────────── */
+  .pg-num{display:flex;align-items:center;justify-content:center;gap:7px;margin:2px 0 4px}
+  .dg{width:34px;height:44px;border-radius:11px;display:grid;place-items:center;font-size:21px;font-weight:800;
+    background:linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.04));
+    border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 2px 4px rgba(255,255,255,.16), inset 0 -3px 6px rgba(0,0,0,.35);
+    color:#FFF1CE;font-variant-numeric:tabular-nums}
+  .dg.small{width:28px;height:38px;font-size:17px}
+  .dg.hit{color:#2B1B00;background:linear-gradient(180deg,#FFE9B8,#EFC263);border-color:rgba(255,255,255,.5);box-shadow:0 0 14px rgba(242,193,92,.5)}
+  .gchip{display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:8px 10px;border-radius:11px;font-size:13px;font-weight:800;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#DCE5F7}
+  .gchip.on{color:#2B1B00;background:linear-gradient(180deg,#FFEAC0,#F1C05F);border-color:transparent;box-shadow:0 6px 16px rgba(218,160,52,.3)}
+  .grow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .digits{display:flex;gap:6px;justify-content:center;margin:14px 0}
+  .keypad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px}
+  .key{height:42px;border-radius:11px;font-size:16px;font-weight:800;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#E7EEFB}
+  .key:active{background:rgba(242,193,92,.24)}
+  .key.wide-k{grid-column:span 2;font-size:13px;color:#FFDF9F}
+
+  .ptable{width:100%;border-collapse:collapse;font-size:12px}
+  .ptable th{font-size:10.5px;color:var(--dim);font-weight:700;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line2);letter-spacing:.02em}
+  .ptable td{padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.045);color:#DDE5F5}
+  .ptable td:first-child{font-weight:800;color:#EBD9AE;white-space:nowrap}
+  .ptable td:last-child{text-align:right;color:#9FB0CC;font-size:11.5px}
+  .ptable tr:last-child td{border-bottom:0}
+
+  /* ── TAX ────────────────────────────────── */
+  .inp{display:flex;align-items:center;gap:8px;padding:14px;border-radius:15px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12)}
+  .inp input{flex:1;min-width:0;background:none;border:0;outline:none;color:#FFF4D8;font-size:22px;font-weight:800;letter-spacing:-.01em;text-align:right}
+  .inp input::placeholder{color:#5F6F8C;font-size:15px;font-weight:600}
+  .inp .u{font-size:14px;color:#93A3BE;font-weight:700}
+  .quickrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .q{font-size:11.5px;font-weight:700;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:#C9D5E9}
+  .q:active{background:rgba(242,193,92,.2)}
+  .taxout{margin-top:14px;border-top:1px solid var(--line2);padding-top:12px}
+  .trow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;font-size:13px;color:#AEBBD1}
+  .trow b{font-size:14.5px;color:#E9EFFB;font-weight:800;font-variant-numeric:tabular-nums}
+  .trow.hi{margin-top:6px;padding:12px 13px;border-radius:14px;background:linear-gradient(100deg,rgba(242,193,92,.16),rgba(242,193,92,.05));border:1px solid rgba(242,193,92,.3)}
+  .trow.hi span{color:#FFE3A6;font-weight:700}
+  .trow.hi b{color:#FFE9B8;font-size:20px}
+
+  /* ── LUCKY ──────────────────────────────── */
+  .lucky-art{position:relative;border-radius:20px;overflow:hidden;margin-bottom:14px}
+  .lucky-art img{width:100%;height:172px;object-fit:cover;object-position:50% 42%}
+  .lucky-art .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,22,.05),rgba(7,11,22,.82) 88%)}
+  .lucky-art .cap{position:absolute;left:14px;right:14px;bottom:11px}
+  .lucky-art .cap b{display:block;font-size:15px;font-weight:800}
+  .lucky-art .cap span{font-size:11.5px;color:#C6D2E6}
+  .free{position:absolute;top:11px;right:11px;font-size:10.5px;font-weight:800;color:#2B1B00;
+    background:linear-gradient(180deg,#FFEAC0,#F0BE59);padding:5px 9px;border-radius:999px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+  .lset{padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line2);margin-top:8px}
+  .lset .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+  .lset .top .t{font-size:11.5px;font-weight:800;color:#EBD9AE;letter-spacing:.04em}
+  .lset .acts{display:flex;gap:6px}
+  .lset .acts button{font-size:11px;font-weight:700;color:#C9D5E9;padding:5px 8px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+  .ball.reveal{animation:pop .34s cubic-bezier(.22,1.4,.4,1) both}
+  @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+
+  /* ── BOTTOM NAV ─────────────────────────── */
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--nav-h) + var(--safe-b));padding-bottom:var(--safe-b);
+    display:flex;align-items:stretch;justify-content:center;
+    background:linear-gradient(180deg, rgba(10,16,30,.86), rgba(7,11,22,.97));
+    backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.075)}
+  .nav-in{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:520px}
+  .nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    font-size:10.5px;font-weight:700;color:#7C8AA5;position:relative}
+  .nav button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .nav button.on{color:#FFDA8C}
+  .nav button.on::before{content:"";position:absolute;top:6px;width:26px;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,transparent,#F2C15C,transparent)}
+
+  /* ── SHEETS ─────────────────────────────── */
+  .veil{position:fixed;inset:0;z-index:60;background:rgba(3,6,13,.66);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .22s ease}
+  .veil.on{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:520px;margin:0 auto;
+    border-radius:26px 26px 0 0;padding:10px 18px calc(20px + var(--safe-b));
+    background:linear-gradient(180deg,#141D31 0%,#0B1220 62%,#080D18 100%);
+    border:1px solid rgba(255,255,255,.1);border-bottom:0;
+    box-shadow:0 -20px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);
+    transform:translateY(102%);transition:transform .3s cubic-bezier(.2,.9,.25,1);max-height:88vh;overflow:auto}
+  .sheet.on{transform:translateY(0)}
+  .grab{width:44px;height:4px;border-radius:2px;background:rgba(255,255,255,.22);margin:2px auto 14px}
+  .sheet h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em}
+  .sheet .lead{margin:8px 0 0;font-size:13px;color:var(--sub);line-height:1.55}
+  .adbox{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line2);font-size:11.5px;color:#93A3BE;line-height:1.5}
+  .sheet .btns{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+  .adbadge{display:inline-block;font-size:9.5px;font-weight:900;letter-spacing:.05em;color:#2B1B00;
+    background:linear-gradient(180deg,#FFE7B0,#E7B24B);padding:2px 5px;border-radius:5px;margin-right:7px;vertical-align:1px}
+
+  .res-rank{text-align:center;font-size:34px;font-weight:900;letter-spacing:-.02em;line-height:1.1;
+    background:linear-gradient(100deg,#FFF1CB,#F3C465 45%,#D79E33);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .res-rank.none{background:linear-gradient(100deg,#E3EAF7,#9FB0CC);-webkit-background-clip:text;background-clip:text}
+  .res-sub{text-align:center;font-size:12.5px;color:#9FAEC6;margin-top:6px}
+  .res-wrap{text-align:center;margin-top:4px}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+  .confetti i{position:absolute;top:-14px;width:8px;height:14px;border-radius:2px;opacity:.95;animation:fall linear forwards}
+  @keyframes fall{to{transform:translate3d(var(--dx),104vh,0) rotate(var(--rot));opacity:.15}}
+
+  .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-b) + 18px);transform:translate(-50%,20px);
+    z-index:80;background:rgba(20,29,49,.97);border:1px solid rgba(255,255,255,.14);color:#EDF3FF;
+    font-size:12.5px;font-weight:600;padding:11px 16px;border-radius:13px;box-shadow:0 12px 30px rgba(0,0,0,.5);
+    opacity:0;transition:.22s ease;max-width:86vw;text-align:center}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  footer{margin:22px 16px 0;font-size:10.5px;line-height:1.65;color:#5E6D88}
+  footer b{color:#7E8DA8;font-weight:700}
+  footer p{margin:0 0 7px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="hero">
+    <img class="hero-bg" src="assets/hero.jpg" alt="">
+    <div class="hero-in">
+      <div class="brand"><span class="dot"></span>MOAON</div>
+      <h1>로또·연금복권<br><em>통합 당첨확인</em></h1>
+      <p class="sub">당첨 번호 확인 · 세후 실수령액 계산 · 무료 행운 번호</p>
+      <div class="chips">
+        <span class="chip gold">100% 무료</span>
+        <span class="chip">비게임</span>
+        <span class="chip">재미용 참고 서비스</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="strip">
+    <div class="s">
+      <span class="k">로또 6/45 다음 추첨</span>
+      <span class="v" id="nx645">-</span>
+      <span class="t" id="nx645t">-</span>
+    </div>
+    <div class="s">
+      <span class="k">연금복권720+ 다음 추첨</span>
+      <span class="v" id="nx720">-</span>
+      <span class="t" id="nx720t">-</span>
+    </div>
+  </div>
+
+  <!-- ══════════ 로또 6/45 ══════════ -->
+  <section class="tab on" id="tab-lotto">
+    <div class="card">
+      <div class="rc-head">
+        <button class="rnav" id="prevR" aria-label="이전 회차">‹</button>
+        <div class="rc-title">
+          <span class="rno" id="rno">제1253회<span class="live">당첨</span></span>
+          <span class="rdate" id="rdate">2026.12.05 추첨</span>
+        </div>
+        <button class="rnav" id="nextR" aria-label="다음 회차">›</button>
+      </div>
+      <div class="ballrow center" id="winBalls"></div>
+
+      <div class="prize" id="prizeList"></div>
+
+      <div class="statgrid" id="statGrid"></div>
+
+      <div class="tablerow">
+        <button class="btn ghost sm" id="storeBtn" style="flex:1">🏪 1등 배출점</button>
+        <a class="btn ghost sm" href="https://www.dhlottery.co.kr/" target="_blank" rel="noopener" style="flex:1">공식 결과</a>
+      </div>
+      <div id="storeList" style="display:none"></div>
+    </div>
+
+    <div class="card">
+      <div class="h">
+        <h2>내 번호</h2>
+        <span class="hint">1~45 중 6개 선택</span>
+      </div>
+      <div class="slots" id="slots"></div>
+      <div class="pickgrid" id="pickgrid"></div>
+      <div class="row-btns" style="margin-top:12px">
+        <button class="btn ghost sm" id="btnAuto">자동 선택</button>
+        <button class="btn line sm" id="btnSave">내 번호 저장</button>
+      </div>
+      <button class="btn ghost sm wide" id="btnClear" style="margin-top:8px">선택 비우기</button>
+
+      <div class="sets" id="setList"></div>
+
+      <button class="btn gold big wide" id="btnCheck" style="margin-top:16px">당첨 확인하기</button>
+      <p class="linkbtn">당첨번호 확인 및 세후 실수령액 계산 · <b>재미용 참고 서비스</b></p>
+    </div>
+
+    <div class="card tight">
+      <div class="h"><h2>번호 출현 통계</h2><span class="meta">최근 100회 기준</span></div>
+      <div id="freqBox"></div>
+      <p style="margin:10px 0 0;font-size:11px;color:#6B7A95;line-height:1.5">지난 회차의 출현 횟수는 다음 회차의 확률에 영향을 주지 않습니다. 참고용 통계입니다.</p>
+    </div>
+  </section>
+
+  <!-- ══════════ 연금복권 720+ ══════════ -->
+  <section class="tab" id="tab-pension">
+    <div class="card">
+      <div class="rc-head">
+        <button class="rnav" id="prevP" aria-label="이전 회차">‹</button>
+        <div class="rc-title">
+          <span class="rno" id="prno">제345회<span class="live">당첨</span></span>
+          <span class="rdate" id="prdate">2026.12.10 추첨</span>
+        </div>
+        <button class="rnav" id="nextP" aria-label="다음 회차">›</button>
+      </div>
+
+      <div style="text-align:center;margin:2px 0 10px">
+        <div style="font-size:11px;color:#8FA0BC;font-weight:700;letter-spacing:.08em;margin-bottom:8px">1등 당첨번호</div>
+        <div class="pg-num" id="pWin"></div>
+        <div style="font-size:11px;color:#8FA0BC;font-weight:700;letter-spacing:.08em;margin:14px 0 8px">보너스 번호 <span style="color:#6F7E9A;font-weight:600">(조 무관)</span></div>
+        <div class="pg-num" id="pBonus"></div>
+      </div>
+
+      <div class="prize" id="pPrize"></div>
+    </div>
+
+    <div class="card">
+      <div class="h"><h2>내 번호</h2><span class="hint">조 + 6자리</span></div>
+      <div class="grow" id="groupSel"></div>
+      <div class="digits" id="pDigits"></div>
+      <div class="keypad" id="keypad"></div>
+      <div class="row-btns" style="margin-top:12px">
+        <button class="btn ghost sm" id="pAuto">랜덤 입력</button>
+        <button class="btn line sm" id="pSave">내 번호 저장</button>
+      </div>
+      <button class="btn ghost sm wide" id="pClear" style="margin-top:8px">입력 비우기</button>
+      <div class="sets" id="pSetList"></div>
+      <button class="btn gold big wide" id="pCheck" style="margin-top:16px">당첨 확인하기</button>
+    </div>
+
+    <div class="card tight">
+      <div class="h"><h2>연금복권720+ 등수 안내</h2></div>
+      <table class="ptable" id="pRankTable"></table>
+      <p style="margin:10px 0 0;font-size:11px;color:#6B7A95;line-height:1.5">3등 이하는 조와 관계없이 오른쪽 끝자리부터 연속 일치로 정해집니다. 한 장이 여러 등위에 해당하면 가장 높은 등위만 지급됩니다.</p>
+    </div>
+  </section>
+
+  <!-- ══════════ 세금 계산기 ══════════ -->
+  <section class="tab" id="tab-tax">
+    <div class="card">
+      <div class="h"><h2>당첨금 세후 실수령액</h2><span class="hint">현행 세율 기준</span></div>
+      <div class="inp">
+        <input id="taxInput" type="text" inputmode="numeric" placeholder="당첨금 입력" autocomplete="off">
+        <span class="u">원</span>
+      </div>
+      <div class="quickrow" id="taxQuick"></div>
+      <div class="taxout" id="taxOut"></div>
+    </div>
+
+    <div class="card tight">
+      <div class="h"><h2>등수별 바로 계산</h2><span class="meta" id="rankCalcBasis"></span></div>
+      <div class="row-btns" id="rankCalc" style="gap:7px"></div>
+    </div>
+
+    <div class="card tight">
+      <div class="h"><h2>세율 안내</h2></div>
+      <table class="ptable">
+        <tr><td>5만원 이하</td><td>비과세</td><td>4등 5만원 · 5등 5천원</td></tr>
+        <tr><td>5만원 초과 ~ 3억원</td><td>22%</td><td>소득세 20% + 지방소득세 2%</td></tr>
+        <tr><td>3억원 초과</td><td>33%</td><td>3억까지 22%, 초과분 33%</td></tr>
+        <tr><td>연금식 당첨금</td><td>매월 22%</td><td>월 지급액에 원천징수</td></tr>
+      </table>
+      <p style="margin:10px 0 0;font-size:11px;color:#6B7A95;line-height:1.5">계산 결과는 예상치이며, 실제 지급액은 지급 시점의 세법과 개인 상황에 따라 달라질 수 있습니다.</p>
+    </div>
+  </section>
+
+  <!-- ══════════ 행운 번호 ══════════ -->
+  <section class="tab" id="tab-lucky">
+    <div class="card">
+      <div class="lucky-art">
+        <img src="assets/lucky.jpg" alt="">
+        <div class="ov"></div>
+        <span class="free">100% 무료</span>
+        <div class="cap">
+          <b>행운 번호 조합기</b>
+          <span>번호 조합은 무작위이며 당첨 확률과 무관합니다</span>
+        </div>
+      </div>
+
+      <div class="grow" style="justify-content:flex-start;margin-bottom:12px">
+        <button class="gchip on" data-lm="645" id="lm645">로또 6/45</button>
+        <button class="gchip" data-lm="720" id="lm720">연금복권 720+</button>
+      </div>
+
+      <div class="h" style="margin-bottom:8px"><h2>제외할 번호</h2><span class="hint">선택 사항 · 1~45</span></div>
+      <div class="pickgrid" id="exGrid"></div>
+
+      <div class="row-btns" style="margin-top:14px">
+        <button class="btn ghost sm" id="exClear">제외 초기화</button>
+        <button class="btn gold sm" id="genBtn">1세트 뽑기</button>
+      </div>
+      <button class="btn primary wide" id="gen5Btn" style="margin-top:8px">5세트 한 번에 뽑기</button>
+
+      <div id="luckyOut"></div>
+
+      <button class="btn line wide" id="rewardBtn" style="margin-top:12px"><span class="adbadge">AD</span>광고 보고 5세트 더 받기</button>
+      <p class="linkbtn">저장한 번호는 ‘내 번호’에 담겨 당첨 확인에 쓰입니다</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>안내</b> · 본 서비스는 동행복권과 무관한 정보 제공 서비스이며, 게임·구독·결제가 없는 무료 앱입니다.</p>
+    <p>표시되는 당첨번호·당첨금은 참고용입니다. 실제 당첨 여부와 지급 조건은 동행복권 공식 결과와 실물 복권으로 확인해 주세요.</p>
+    <p id="dataNote">데이터 기준 · 로또 제1253회(2026.12.05) · 연금복권 제345회(2026.12.10)</p>
+    <p>복권은 오락 수단입니다. 감당할 수 있는 범위에서 즐기세요. 도박문제 상담 1336.</p>
+  </footer>
+</div>
+
+<nav class="nav">
+  <div class="nav-in">
+    <button class="on" data-tab="lotto">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><circle cx="9.6" cy="9.6" r="1.4"/><circle cx="14.4" cy="9.6" r="1.4"/><circle cx="9.6" cy="14.4" r="1.4"/><circle cx="14.4" cy="14.4" r="1.4"/></svg>
+      6/45
+    </button>
+    <button data-tab="pension">
+      <svg viewBox="0 0 24 24"><rect x="3.2" y="6.4" width="17.6" height="11.2" rx="2.4"/><path d="M7 12h3M7 15h6"/><circle cx="16.6" cy="11" r="1.5"/></svg>
+      720+
+    </button>
+    <button data-tab="tax">
+      <svg viewBox="0 0 24 24"><rect x="4.4" y="3.4" width="15.2" height="17.2" rx="2.6"/><path d="M8 7.6h8M8 11.4h2.2M13.8 11.4H16M8 15.2h2.2M13.8 15.2H16M8 19h8"/></svg>
+      세후계산
+    </button>
+    <button data-tab="lucky">
+      <svg viewBox="0 0 24 24"><path d="M12 12c-1.4-1.4-1.4-3.6 0-5s3.6-1.4 5 0 1.4 3.6 0 5c1.4-1.4 3.6-1.4 5 0s1.4 3.6 0 5-3.6 1.4-5 0c1.4 1.4 1.4 3.6 0 5s-3.6 1.4-5 0-1.4-3.6 0-5c-1.4 1.4-3.6 1.4-5 0s-1.4-3.6 0-5 3.6-1.4 5 0Z"/></svg>
+      행운번호
+    </button>
+  </div>
+</nav>
+
+<div class="veil" id="veil"></div>
+
+<!-- 광고 안내 시트 -->
+<div class="sheet" id="adSheet" aria-hidden="true">
+  <div class="grab"></div>
+  <h3 id="adTitle">잠깐, 광고 안내</h3>
+  <p class="lead" id="adLead">이 화면은 광고를 본 뒤 열립니다. 광고를 보지 않고도 그대로 볼 수 있어요.</p>
+  <div class="adbox">광고는 화면을 가리지 않는 전면 1회만 표시되며, 앱 안에서 자동으로 재생되지 않습니다. 하단 배너 광고는 사용하지 않습니다.</div>
+  <div class="btns">
+    <button class="btn gold wide" id="adGo"><span class="adbadge">AD</span><span id="adGoLabel">광고 보고 확인하기</span></button>
+    <button class="btn ghost wide" id="adSkip">광고 없이 확인하기</button>
+  </div>
+</div>
+
+<!-- 결과 시트 -->
+<div class="sheet" id="resSheet" aria-hidden="true">
+  <div class="grab"></div>
+  <div id="resBody"></div>
+  <div class="btns">
+    <button class="btn gold wide" id="resSave" style="display:none">이 번호 저장</button>
+    <button class="btn ghost wide" id="resClose">닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="toss-adapter.js"></script>
+<script>
+"use strict";
+/* ══════════════════════════════════════════════════════════
+   데이터 — 동행복권 공식 결과 기준 (최근 14회)
+   로또: 1~5등 1인당 당첨금 / 당첨자 수
+   연금복권: 1등 조·번호, 보너스 6자리
+   ══════════════════════════════════════════════════════════ */
+const ROUNDS = [{"r":1240,"date":"2026-09-05","n":[11,13,19,20,31,44],"b":27,"prize":[1791817758,61258727,1547840,50000,5000],"win":[16,78,3087,155202,2619423]},{"r":1241,"date":"2026-09-12","n":[7,13,16,23,24,43],"b":9,"prize":[1628391980,54279733,1501284,50000,5000],"win":[18,90,3254,165086,2724667]},{"r":1242,"date":"2026-09-19","n":[2,4,10,16,31,41],"b":9,"prize":[3281029250,47322538,1535105,50000,5000],"win":[9,104,3206,165377,2729145]},{"r":1243,"date":"2026-09-26","n":[9,18,24,38,43,44],"b":35,"prize":[2592525282,45087397,1443902,50000,5000],"win":[12,115,3591,174306,2853501]},{"r":1244,"date":"2026-10-03","n":[1,13,18,26,34,38],"b":25,"prize":[1604686625,60175749,1290287,50000,5000],"win":[18,80,3731,179216,2848954]},{"r":1245,"date":"2026-10-10","n":[4,5,25,28,32,42],"b":12,"prize":[3006515775,55064392,1615365,50000,5000],"win":[10,91,3102,163177,2786728]},{"r":1246,"date":"2026-10-17","n":[16,22,23,24,27,28],"b":6,"prize":[1881025430,78376060,1497334,50000,5000],"win":[16,64,3350,155108,2608922]},{"r":1247,"date":"2026-10-24","n":[8,14,21,22,42,45],"b":24,"prize":[3637439250,65539446,1625853,50000,5000],"win":[8,74,2983,154703,2591204]},{"r":1248,"date":"2026-10-31","n":[16,18,27,36,38,42],"b":22,"prize":[1933658450,53122485,1480597,50000,5000],"win":[15,91,3265,167745,2723467]},{"r":1249,"date":"2026-11-07","n":[2,11,16,25,34,35],"b":14,"prize":[2025045509,50807594,1331016,50000,5000],"win":[14,93,3550,162101,2634961]},{"r":1250,"date":"2026-11-14","n":[1,5,18,23,27,28],"b":8,"prize":[3103164459,46547467,1491906,50000,5000],"win":[9,100,3120,156721,2658318]},{"r":1251,"date":"2026-11-21","n":[14,18,19,29,40,45],"b":1,"prize":[2068843286,50284386,1693196,50000,5000],"win":[14,96,2851,146963,2505977]},{"r":1252,"date":"2026-11-28","n":[9,19,23,28,33,44],"b":43,"prize":[1759099758,55844437,1266451,50000,5000],"win":[16,84,3704,166907,2692452]},{"r":1253,"date":"2026-12-05","n":[6,12,16,20,32,41],"b":18,"prize":[1681434985,50380075,1180265,50000,5000],"win":[16,89,3799,167446,2664568]}];
+
+const PENSION = [{"r":345,"date":"2026-12-10","g":4,"no":"408182","bonus":"682465"},{"r":344,"date":"2026-12-03","g":2,"no":"980317","bonus":"023986"},{"r":343,"date":"2026-11-26","g":1,"no":"574169","bonus":"152448"},{"r":342,"date":"2026-11-19","g":4,"no":"051131","bonus":"857332"},{"r":341,"date":"2026-11-12","g":3,"no":"194929","bonus":"783820"},{"r":340,"date":"2026-11-05","g":4,"no":"194892","bonus":"288615"},{"r":339,"date":"2026-10-29","g":3,"no":"136515","bonus":"617511"},{"r":338,"date":"2026-10-22","g":1,"no":"354154","bonus":"548210"},{"r":337,"date":"2026-10-15","g":3,"no":"668912","bonus":"951744"},{"r":336,"date":"2026-10-08","g":5,"no":"791034","bonus":"926018"},{"r":335,"date":"2026-10-01","g":4,"no":"259311","bonus":"799723"},{"r":334,"date":"2026-09-24","g":2,"no":"956029","bonus":"022049"},{"r":333,"date":"2026-09-17","g":4,"no":"008973","bonus":"050305"},{"r":332,"date":"2026-09-10","g":4,"no":"698740","bonus":"833539"}];
+
+const FREQ100 = [13,11,14,12,11,13,14,13,14,9,11,13,17,9,14,20,10,17,14,14,10,12,16,16,15,11,21,19,13,11,15,13,11,11,11,12,13,20,14,12,12,16,9,12,12];
+
+const STORES = {"1253":[
+ {"n":"스파자동","a":"서울 노원구 동일로 1493 주공10단지종합상가111"},
+ {"n":"흥건슈퍼자동","a":"전북 전주시 완산구 거마평로 25"},
+ {"n":"바로전산자동","a":"경기 광명시 오리로 1000"},
+ {"n":"이마트24 울산삼산본동점수동","a":"울산 남구 돋질로 445"},
+ {"n":"로또24시편의점수동","a":"경기 안산시 단원구 달미로 85 1층101호"},
+ {"n":"한삼인 홍제역점수동","a":"서울 서대문구 통일로 457"},
+ {"n":"대박나라자동","a":"광주 광산구 월곡산정로 7 1층"},
+ {"n":"불국사명당복권수동","a":"경북 경주시 산업로 3033"},
+ {"n":"원바이원자동","a":"부산 중구 흑교로 18"},
+ {"n":"광땡복권자동","a":"부산 동구 초량중로 72"},
+ {"n":"로또박사자동","a":"서울 서대문구 통일로 169"},
+ {"n":"시민슈퍼수동","a":"충남 서산시 문화로 51 102호"},
+ {"n":"유천복권방수동","a":"강원 강릉시 선수촌로 79-29 104호"},
+ {"n":"일등명당로또방수동","a":"서울 성북구 화랑로 61 1층 2호"},
+ {"n":"정부청사복권자동","a":"대전 서구 대덕대로 325 스타게이트씨네몰1층1호"},
+ {"n":"함안 복권방자동","a":"경남 함안군 함안대로 552 1층"}
+]};
+
+/* ══════ 유틸 ══════ */
+const $ = (s)=>document.querySelector(s);
+const $$ = (s)=>Array.prototype.slice.call(document.querySelectorAll(s));
+const nf = (n)=>Math.round(n).toLocaleString('ko-KR');
+const pad2 = (n)=>String(n).padStart(2,'0');
+const dateKo = (d)=>{ const p=d.split('-'); return p[0]+'.'+p[1]+'.'+p[2]; };
+const dateShort = (d)=>{ const p=d.split('-'); return +p[1]+'.'+p[2]; };
+
+function wonShort(n){
+  n = Math.round(n);
+  if(n >= 100000000){
+    const e = Math.floor(n/100000000), m = Math.floor((n%100000000)/10000);
+    return e+'억'+(m? ' '+nf(m)+'만' : '')+'원';
+  }
+  if(n >= 10000){
+    const m = Math.floor(n/10000), r = n%10000;
+    return nf(m)+'만'+(r? ' '+nf(r) : '')+'원';
+  }
+  return nf(n)+'원';
+}
+function wonFull(n){
+  n = Math.round(n);
+  if(n === 0) return '0원';
+  const e = Math.floor(n/100000000), m = Math.floor((n%100000000)/10000), r = n%10000;
+  let s = '';
+  if(e) s += e + '억 ';
+  if(m) s += nf(m) + '만 ';
+  if(r) s += nf(r);
+  return s.trim() + '원';
+}
+/* 원천징수: 5만원 이하 비과세, 3억 이하 22%, 3억 초과분 33% */
+function taxOf(g){
+  g = Math.round(g);
+  if(g <= 50000) return 0;
+  if(g <= 300000000) return Math.round(g * 0.22);
+  return Math.round(300000000 * 0.22 + (g - 300000000) * 0.33);
+}
+const netOf = (g)=> Math.round(g) - taxOf(g);
+function ballClass(n){
+  if(n<=10) return 'n1';
+  if(n<=20) return 'n2';
+  if(n<=30) return 'n3';
+  if(n<=40) return 'n4';
+  return 'n5';
+}
+function ballHTML(n, size, extra){
+  return '<span class="ball '+size+' '+ballClass(n)+(extra?' '+extra:'')+'">'+n+'</span>';
+}
+const rnd = (max)=>Math.floor(Math.random()*max);
+
+/* ══════ 상태 ══════ */
+const KEY = 'moaon.lottocheck.v1';
+const S = {
+  tab:'lotto',
+  ri: ROUNDS.length-1,
+  sel: [],
+  my645: [],
+  pi: 0,
+  pg: 1,
+  pdigits: ['','','','','',''],
+  my720: [],
+  luckyMode:'645',
+  ex: [],
+  sound: true,
+  luckySets: []
+};
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    const o = JSON.parse(raw);
+    if(Array.isArray(o.my645)) S.my645 = o.my645.slice(0,5);
+    if(Array.isArray(o.my720)) S.my720 = o.my720.slice(0,5);
+    if(typeof o.sound === 'boolean') S.sound = o.sound;
+    if(Array.isArray(o.sel)) S.sel = o.sel.slice(0,6);
+  }catch(e){}
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify({my645:S.my645, my720:S.my720, sound:S.sound, sel:S.sel})); }catch(e){}
+}
+load();
+
+/* ══════ 소리 · 진동 ══════ */
+const SFX = (function(){
+  let ac = null;
+  function ctx(){
+    if(!S.sound) return null;
+    try{
+      if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if(ac.state === 'suspended') ac.resume();
+      return ac;
+    }catch(e){ return null; }
+  }
+  function tone(freq, dur, type, gain, when){
+    const c = ctx(); if(!c) return;
+    const t0 = c.currentTime + (when||0);
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gain||0.16, t0+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0008, t0+dur);
+    o.connect(g).connect(c.destination);
+    o.start(t0); o.stop(t0+dur+0.02);
+  }
+  function noise(dur, gain){
+    const c = ctx(); if(!c) return;
+    const len = Math.floor(c.sampleRate * dur);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i=0;i<len;i++){ d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 2.6); }
+    const src = c.createBufferSource(); src.buffer = buf;
+    const bp = c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1700; bp.Q.value=1.1;
+    const g = c.createGain(); g.gain.value = gain||0.16;
+    src.connect(bp).connect(g).connect(c.destination);
+    src.start();
+  }
+  return {
+    tick(){ tone(880+Math.random()*220, 0.06, 'triangle', 0.1); },
+    pop(){ tone(520, 0.09, 'sine', 0.12); },
+    roll(){
+      if(!ctx()) return;
+      for(let i=0;i<7;i++){ setTimeout(()=>noise(0.05,0.09), i*70 + Math.random()*30); }
+    },
+    win(){
+      if(!ctx()) return;
+      const seq = [523.25, 659.25, 783.99, 1046.5];
+      seq.forEach((f,i)=> tone(f, 0.5, 'triangle', 0.16, i*0.12));
+      tone(1567.98, 0.7, 'sine', 0.1, 0.5);
+      setTimeout(()=>noise(0.5,0.06), 40);
+    },
+    lose(){ tone(300, 0.22, 'sine', 0.1); tone(240, 0.3, 'sine', 0.09, 0.1); },
+    coin(){ tone(1046, 0.1, 'square', 0.07); tone(1318, 0.14, 'square', 0.06, 0.08); }
+  };
+})();
+function buzz(pattern){
+  try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){}
+  try{ if(window.LottoNative && LottoNative.haptic) LottoNative.haptic(pattern && pattern.length>60 ? 'success' : 'light'); }catch(e){}
+}
+document.addEventListener('pointerdown', function once(){ try{ SFX.pop(); }catch(e){} }, {once:true});
+
+/* ══════ 토스트 ══════ */
+let toastT = null;
+function toast(msg){
+  const el = $('#toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(()=>el.classList.remove('on'), 2200);
+}
+
+/* ══════ 시트 ══════ */
+function openSheet(id){ $('#veil').classList.add('on'); $(id).classList.add('on'); $(id).setAttribute('aria-hidden','false'); }
+function closeSheets(){
+  $('#veil').classList.remove('on');
+  $$('.sheet').forEach(s=>{ s.classList.remove('on'); s.setAttribute('aria-hidden','true'); });
+}
+$('#veil').addEventListener('click', closeSheets);
+
+/* ══════ 광고 게이트 ══════ */
+let adCb = null;
+function adGate(opts){
+  $('#adTitle').textContent = opts.title || '잠깐, 광고 안내';
+  $('#adLead').textContent = opts.lead || '이 화면은 광고를 본 뒤 열립니다. 광고를 보지 않고도 그대로 볼 수 있어요.';
+  $('#adGoLabel').textContent = opts.cta || '광고 보고 확인하기';
+  adCb = opts.done;
+  openSheet('#adSheet');
+}
+$('#adGo').addEventListener('click', function(){
+  const cb = adCb; adCb = null;
+  closeSheets(); buzz([12, 40, 12]); SFX.pop();
+  let fired = false;
+  const finish = ()=>{ if(fired) return; fired = true; if(cb) cb(); };
+  const guard = setTimeout(finish, 6000);
+  try{
+    if(window.LottoAds && LottoAds.show){
+      LottoAds.show('result', function(){ clearTimeout(guard); finish(); });
+    }else{ clearTimeout(guard); finish(); }
+  }catch(e){ clearTimeout(guard); finish(); }
+});
+$('#adSkip').addEventListener('click', function(){
+  const cb = adCb; adCb = null;
+  closeSheets(); SFX.pop();
+  if(cb) cb();
+});
+
+/* ══════ 탭 ══════ */
+$$('.nav button').forEach(b=>{
+  b.addEventListener('click', function(){
+    const t = b.dataset.tab;
+    S.tab = t;
+    $$('.nav button').forEach(x=>x.classList.toggle('on', x===b));
+    $$('.tab').forEach(s=>s.classList.toggle('on', s.id === 'tab-'+t));
+    window.scrollTo({top:0, behavior:'smooth'});
+    SFX.pop();
+  });
+});
+
+/* ══════ 다음 추첨 안내 ══════ */
+function nextDraw(day, hh, mm){
+  const now = new Date();
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0);
+  let add = (day - d.getDay() + 7) % 7;
+  if(add === 0 && now > d) add = 7;
+  d.setDate(d.getDate() + add);
+  return d;
+}
+function countdown(d){
+  const diff = d - new Date();
+  const day = Math.floor(diff/86400000);
+  const h = Math.floor(diff%86400000/3600000);
+  if(day > 0) return 'D-'+day;
+  if(h > 0) return h+'시간 후';
+  return Math.max(1, Math.floor(diff/60000)) + '분 후';
+}
+function renderStrip(){
+  const d6 = nextDraw(6, 20, 35);
+  const d7 = nextDraw(4, 19, 5);
+  const r645 = ROUNDS[ROUNDS.length-1].r + 1;
+  const r720 = PENSION[0].r + 1;
+  $('#nx645').textContent = '제'+r645+'회 · '+dateShort(d6.getFullYear()+'-'+pad2(d6.getMonth()+1)+'-'+pad2(d6.getDate()))+' (토)';
+  $('#nx645t').textContent = countdown(d6) + ' · 구매 마감 20:00';
+  $('#nx720').textContent = '제'+r720+'회 · '+dateShort(d7.getFullYear()+'-'+pad2(d7.getMonth()+1)+'-'+pad2(d7.getDate()))+' (목)';
+  $('#nx720t').textContent = countdown(d7) + ' · 구매 마감 19:00';
+}
+
+/* ══════ 로또 회차 렌더 ══════ */
+function curRound(){ return ROUNDS[S.ri]; }
+
+function roundStats(r){
+  const n = r.n;
+  const sum = n.reduce((a,b)=>a+b,0);
+  const odd = n.filter(x=>x%2).length;
+  const low = n.filter(x=>x<=22).length;
+  let seq = 0;
+  for(let i=1;i<n.length;i++) if(n[i]-n[i-1]===1) seq++;
+  return {sum, odd, low, seq};
+}
+
+function renderRound(){
+  const r = curRound();
+  $('#rno').innerHTML = '제'+r.r+'회<span class="live">당첨</span>';
+  $('#rdate').textContent = dateKo(r.date)+' 추첨';
+
+  let html = '';
+  r.n.forEach(n=>{ html += ballHTML(n,'m'); });
+  html += '<span class="plus">+</span>' + ballHTML(r.b,'m','bonus');
+  $('#winBalls').innerHTML = html;
+
+  const rankNames = ['1등','2등','3등','4등','5등'];
+  $('#prizeList').innerHTML = rankNames.map((nm,i)=>{
+    const p = r.prize[i], w = r.win[i];
+    return '<div class="pr">'+
+      '<span class="r'+(i===0?' p1':'')+'">'+nm+'</span>'+
+      '<span class="amtv">'+wonShort(p)+'<small>세후 '+wonShort(netOf(p))+'</small></span>'+
+      '<span class="cnt">'+nf(w)+'명</span>'+
+    '</div>';
+  }).join('');
+
+  const st = roundStats(r);
+  $('#statGrid').innerHTML =
+    '<div class="stat"><b>'+st.sum+'</b><span>번호 합계</span></div>'+
+    '<div class="stat"><b>'+st.odd+':'+(6-st.odd)+'</b><span>홀:짝</span></div>'+
+    '<div class="stat"><b>'+st.low+':'+(6-st.low)+'</b><span>저:고(1~22)</span></div>'+
+    '<div class="stat"><b>'+st.seq+'쌍</b><span>연속 번호</span></div>';
+
+  // 배출점
+  const sts = STORES[String(r.r)];
+  const box = $('#storeList');
+  if(sts){
+    box.innerHTML = '<div style="margin-top:10px;border-top:1px solid var(--line2);padding-top:10px">'+
+      sts.map((s,i)=>'<div style="display:flex;gap:8px;padding:6px 0;font-size:11.5px;color:#C6D2E6">'+
+        '<span style="color:#E2B65C;font-weight:800;width:16px;flex:0 0 auto">'+(i+1)+'</span>'+
+        '<span style="flex:1"><b style="color:#EAF0FB;font-weight:700">'+s.n+'</b><br><span style="color:#7F8DA8">'+s.a+'</span></span></div>').join('')+
+      '<p style="margin:8px 0 0;font-size:10.5px;color:#6B7A95">출처: 동행복권 당첨 판매점 공개 정보 · 판매점 방문이 당첨 확률을 높이지는 않습니다.</p></div>';
+    $('#storeBtn').textContent = '🏪 1등 배출점 '+(box.style.display==='none'?sts.length+'곳':'접기');
+  }else{
+    box.innerHTML = '';
+    $('#storeBtn').textContent = '🏪 1등 배출점';
+  }
+  $('#prevR').disabled = S.ri <= 0;
+  $('#nextR').disabled = S.ri >= ROUNDS.length-1;
+
+  $('#rankCalcBasis').textContent = '제'+r.r+'회 기준';
+  renderRankCalc();
+  $('#dataNote').textContent = '데이터 기준 · 로또 제'+ROUNDS[ROUNDS.length-1].r+'회('+dateKo(ROUNDS[ROUNDS.length-1].date)+') · 연금복권 제'+PENSION[0].r+'회('+dateKo(PENSION[0].date)+')';
+}
+
+$('#prevR').addEventListener('click', ()=>{ if(S.ri>0){ S.ri--; SFX.tick(); renderRound(); } });
+$('#nextR').addEventListener('click', ()=>{ if(S.ri<ROUNDS.length-1){ S.ri++; SFX.tick(); renderRound(); } });
+$('#storeBtn').addEventListener('click', function(){
+  const r = curRound();
+  if(!STORES[String(r.r)]){ window.open('https://www.dhlottery.co.kr/', '_blank', 'noopener'); return; }
+  const box = $('#storeList');
+  const open = box.style.display === 'none';
+  box.style.display = open ? 'block' : 'none';
+  this.textContent = '🏪 1등 배출점 '+(open ? STORES[String(r.r)].length+'곳' : '보기');
+  SFX.pop();
+});
+
+/* ══════ 내 번호(6/45) ══════ */
+function renderSlots(){
+  const el = $('#slots');
+  let h = '';
+  for(let i=0;i<6;i++){
+    if(S.sel[i]) h += ballHTML(S.sel[i],'m');
+    else h += '<span class="ball m empty">·</span>';
+  }
+  el.innerHTML = h;
+  $$('#pickgrid .pn').forEach(b=>{
+    const n = +b.dataset.n;
+    b.classList.toggle('on', S.sel.indexOf(n) >= 0);
+  });
+}
+function renderPicker(){
+  let h = '';
+  for(let n=1;n<=45;n++) h += '<button class="pn" data-n="'+n+'">'+n+'</button>';
+  $('#pickgrid').innerHTML = h;
+  $$('#pickgrid .pn').forEach(b=>{
+    b.addEventListener('click', function(){
+      const n = +b.dataset.n;
+      const i = S.sel.indexOf(n);
+      if(i >= 0) S.sel.splice(i,1);
+      else{
+        if(S.sel.length >= 6){ toast('번호는 6개까지 선택할 수 있어요'); return; }
+        S.sel.push(n);
+      }
+      S.sel.sort((a,b)=>a-b);
+      SFX.tick(); buzz(10); save(); renderSlots();
+    });
+  });
+}
+function addSet(type, data){
+  const arr = type === '645' ? S.my645 : S.my720;
+  if(arr.length >= 5){ toast('저장은 5세트까지 가능해요'); return false; }
+  if(type === '645'){
+    const key = data.join(',');
+    if(arr.some(s=>s.join(',')===key)){ toast('이미 저장된 번호예요'); return false; }
+  }else{
+    const key = data.g+'-'+data.no;
+    if(arr.some(s=>s.g+'-'+s.no===key)){ toast('이미 저장된 번호예요'); return false; }
+  }
+  arr.push(data); save(); return true;
+}
+function renderSets(){
+  const box = $('#setList');
+  if(!S.my645.length){
+    box.innerHTML = '<div class="empty-note">저장한 번호가 없어요. 번호 6개를 고르고 저장해 보세요.</div>';
+    return;
+  }
+  const tags = ['A','B','C','D','E'];
+  box.innerHTML = S.my645.map((set,i)=>{
+    return '<div class="setrow" data-i="'+i+'">'+
+      '<span class="tag">'+tags[i]+'</span>'+
+      '<span class="nums">'+set.map(n=>'<span class="nb '+ballClass(n)+'">'+n+'</span>').join('')+'</span>'+
+      '<button class="use" data-use="'+i+'">불러오기</button>'+
+      '<button class="x" data-del="'+i+'">✕</button>'+
+    '</div>';
+  }).join('');
+  $$('#setList [data-use]').forEach(b=>b.addEventListener('click', function(){
+    S.sel = S.my645[+b.dataset.use].slice();
+    save(); renderSlots(); SFX.pop(); toast('내 번호로 불러왔어요');
+  }));
+  $$('#setList [data-del]').forEach(b=>b.addEventListener('click', function(){
+    S.my645.splice(+b.dataset.del,1); save(); renderSets(); SFX.pop();
+  }));
+}
+$('#btnAuto').addEventListener('click', function(){
+  const pool = [];
+  for(let n=1;n<=45;n++) if(S.sel.indexOf(n) < 0) pool.push(n);
+  while(S.sel.length < 6 && pool.length){
+    const i = rnd(pool.length);
+    S.sel.push(pool.splice(i,1)[0]);
+  }
+  S.sel.sort((a,b)=>a-b); save(); renderSlots(); SFX.roll(); buzz(15);
+});
+$('#btnClear').addEventListener('click', ()=>{ S.sel = []; save(); renderSlots(); SFX.pop(); });
+$('#btnSave').addEventListener('click', function(){
+  if(S.sel.length !== 6){ toast('번호 6개를 선택해 주세요'); return; }
+  if(addSet('645', S.sel.slice())){ renderSets(); toast('내 번호에 저장했어요'); SFX.coin(); buzz(20); }
+});
+
+/* 6/45 판정 */
+function judge645(my, r){
+  const hit = my.filter(n=>r.n.indexOf(n) >= 0);
+  const bHit = my.indexOf(r.b) >= 0;
+  let rank = 0;
+  if(hit.length === 6) rank = 1;
+  else if(hit.length === 5 && bHit) rank = 2;
+  else if(hit.length === 5) rank = 3;
+  else if(hit.length === 4) rank = 4;
+  else if(hit.length === 3) rank = 5;
+  return {rank, hit, bHit, count:hit.length};
+}
+
+/* ══════ 결과 시트 ══════ */
+function confetti(){
+  const wrap = document.createElement('div');
+  wrap.className = 'confetti';
+  const colors = ['#FFD97A','#F2C15C','#FFF1CB','#7FA8FF','#5FD69A','#FFFFFF'];
+  for(let i=0;i<26;i++){
+    const i2 = document.createElement('i');
+    i2.style.left = (Math.random()*100)+'%';
+    i2.style.background = colors[rnd(colors.length)];
+    i2.style.setProperty('--dx', (Math.random()*160-80)+'px');
+    i2.style.setProperty('--rot', (Math.random()*720-360)+'deg');
+    i2.style.animationDuration = (1.5+Math.random()*1.3)+'s';
+    i2.style.animationDelay = (Math.random()*0.25)+'s';
+    wrap.appendChild(i2);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(()=>wrap.remove(), 3200);
+}
+
+function showResult(html, win){
+  $('#resBody').innerHTML = html;
+  $('#resSave').style.display = 'none';
+  openSheet('#resSheet');
+  if(win){ SFX.win(); buzz([18,60,18,60,30]); confetti(); }
+  else{ SFX.lose(); buzz(24); }
+}
+
+function resultBlock645(my, r){
+  const j = judge645(my, r);
+  const names = ['','1등','2등','3등','4등','5등'];
+  const rankName = j.rank ? names[j.rank] : '낙첨';
+  const prize = j.rank ? r.prize[j.rank-1] : 0;
+  const tax = taxOf(prize);
+  const net = netOf(prize);
+
+  let balls = '';
+  my.forEach(n=>{
+    const on = r.n.indexOf(n) >= 0;
+    balls += ballHTML(n,'m', on ? 'hit' : 'miss');
+  });
+  if(j.bHit) balls += ballHTML(r.b,'m','bonus');
+
+  let body = '<div class="res-wrap">'+
+    '<div class="res-rank'+(j.rank?'':' none')+'">'+rankName+'</div>'+
+    '<div class="res-sub">제'+r.r+'회 · '+j.count+'개 일치'+(j.bHit?' + 보너스':'')+'</div>'+
+    '</div>'+
+    '<div class="ballrow center" style="margin:16px 0 4px">'+balls+'</div>';
+
+  if(j.rank){
+    body += '<div class="taxout" style="margin-top:14px">'+
+      '<div class="trow"><span>세전 당첨금</span><b>'+wonFull(prize)+'</b></div>'+
+      '<div class="trow"><span>원천징수'+(prize>300000000?' (3억 초과 33%)':' (22%)')+'</span><b>-'+wonFull(tax)+'</b></div>'+
+      '<div class="trow hi"><span>세후 실수령액</span><b>'+wonFull(net)+'</b></div>'+
+      '</div>'+
+      '<p style="margin:12px 0 0;font-size:11.5px;color:#8595B0;line-height:1.55">'+
+      (j.rank===1?'1등은 NH농협은행 본점에서 신분증과 당첨 복권으로 수령합니다.':(j.rank===2?'2등은 NH농협은행 전국지점에서 수령합니다.':(j.rank<=3?'200만원 초과는 NH농협은행, 이하는 판매점 또는 예치금 계좌로 지급됩니다.':'4·5등은 복권 판매점에서 수령합니다(5만원 이하 비과세).')))
+      +'</p>';
+  }else{
+    body += '<p style="margin:16px 0 0;font-size:13px;color:#93A3BE;text-align:center;line-height:1.6">이번 회차는 당첨되지 않았어요.<br>다음 회차도 응원할게요.</p>';
+  }
+  body += '<p style="margin:10px 0 0;font-size:10.5px;color:#65748F;text-align:center">결과는 참고용입니다. 실제 당첨 여부는 동행복권 공식 결과로 확인하세요.</p>';
+  return {html:body, win:!!j.rank};
+}
+
+function run645Check(){
+  const r = curRound();
+  const list = [];
+  if(S.sel.length === 6) list.push(S.sel.slice());
+  S.my645.forEach(s=>{ if(!list.some(x=>x.join()===s.join())) list.push(s.slice()); });
+  if(!list.length){ toast('번호 6개를 선택하거나 저장해 주세요'); return; }
+
+  if(list.length === 1){
+    const res = resultBlock645(list[0], r);
+    showResult(res.html, res.win);
+    return;
+  }
+  // 여러 세트 결과
+  const names = ['','1등','2등','3등','4등','5등'];
+  const tags = ['A','B','C','D','E'];
+  let anyWin = false, rows = '';
+  list.forEach((my, idx)=>{
+    const j = judge645(my, r);
+    if(j.rank) anyWin = true;
+    const prize = j.rank ? r.prize[j.rank-1] : 0;
+    rows += '<div class="setrow" style="margin-top:8px">'+
+      '<span class="tag">'+(tags[idx]||(idx+1))+'</span>'+
+      '<span class="nums">'+my.map(n=>'<span class="nb '+(r.n.indexOf(n)>=0?ballClass(n):'n4')+'" style="'+(r.n.indexOf(n)>=0?'':'opacity:.45')+'">'+n+'</span>').join('')+'</span>'+
+      '<span style="font-size:12px;font-weight:800;color:'+(j.rank?'#FFDA8C':'#7D8CA7')+'">'+(j.rank?names[j.rank]:'낙첨')+'</span>'+
+    '</div>'+
+    (j.rank?'<div style="text-align:right;font-size:11px;color:#9FB0CC;margin:-2px 4px 4px">세후 '+wonShort(netOf(prize))+'</div>':'');
+  });
+  const html = '<div class="res-wrap"><div class="res-rank'+(anyWin?'':' none')+'">'+(anyWin?'당첨':'낙첨')+'</div>'+
+    '<div class="res-sub">제'+r.r+'회 · '+list.length+'세트 대조 결과</div></div>'+rows+
+    '<p style="margin:14px 0 0;font-size:10.5px;color:#65748F;text-align:center">결과는 참고용입니다. 실제 당첨 여부는 동행복권 공식 결과로 확인하세요.</p>';
+  showResult(html, anyWin);
+}
+
+$('#btnCheck').addEventListener('click', function(){
+  if(S.sel.length !== 6 && !S.my645.length){ toast('번호 6개를 선택하거나 저장해 주세요'); return; }
+  adGate({
+    title:'당첨 확인',
+    lead:'제'+curRound().r+'회 당첨번호와 내 번호를 대조합니다. 광고를 보면 바로 확인할 수 있어요.',
+    cta:'광고 보고 당첨 확인',
+    done: run645Check
+  });
+});
+
+/* ══════ 번호 통계 ══════ */
+function renderFreq(){
+  const idx = FREQ100.map((c,i)=>({n:i+1, c}));
+  const hot = idx.slice().sort((a,b)=>b.c-a.c).slice(0,6);
+  const cold = idx.slice().sort((a,b)=>a.c-b.c).slice(0,6);
+  const max = Math.max.apply(null, FREQ100);
+  let bars = '';
+  idx.forEach(o=>{
+    const w = Math.round(o.c/max*100);
+    bars += '<div style="display:flex;align-items:center;gap:8px;margin-top:5px">'+
+      '<span style="width:22px;font-size:10.5px;color:#9AA9C4;text-align:right">'+o.n+'</span>'+
+      '<span style="flex:1;height:6px;border-radius:4px;background:rgba(255,255,255,.05);overflow:hidden">'+
+        '<span style="display:block;height:100%;width:'+w+'%;border-radius:4px;background:linear-gradient(90deg,#8C6D22,#F2C15C)"></span>'+
+      '</span>'+
+      '<span style="width:20px;font-size:10px;color:#7D8CA7">'+o.c+'</span>'+
+    '</div>';
+  });
+  $('#freqBox').innerHTML =
+    '<div style="display:flex;gap:16px;margin-bottom:10px">'+
+      '<div style="flex:1"><div style="font-size:10.5px;color:#8FA0BC;font-weight:700;margin-bottom:6px">많이 나온 번호</div>'+
+        '<div class="ballrow" style="gap:4px">'+hot.map(o=>ballHTML(o.n,'s')).join('')+'</div></div>'+
+      '<div style="flex:1"><div style="font-size:10.5px;color:#8FA0BC;font-weight:700;margin-bottom:6px">적게 나온 번호</div>'+
+        '<div class="ballrow" style="gap:4px">'+cold.map(o=>ballHTML(o.n,'s')).join('')+'</div></div>'+
+    '</div>'+
+    '<div style="max-height:150px;overflow:auto;padding-right:2px">'+bars+'</div>';
+}
+
+/* ══════ 연금복권 ══════ */
+function curPension(){ return PENSION[S.pi]; }
+function digitsHTML(no, cls, hits){
+  return String(no).split('').map((d,i)=>{
+    const h = hits && hits[i] ? ' hit' : '';
+    return '<span class="dg '+(cls||'')+h+'">'+d+'</span>';
+  }).join('');
+}
+function renderPension(){
+  const p = curPension();
+  $('#prno').innerHTML = '제'+p.r+'회<span class="live">당첨</span>';
+  $('#prdate').textContent = dateKo(p.date)+' 추첨';
+  $('#pWin').innerHTML = '<span class="dg" style="background:linear-gradient(180deg,#FFE9B8,#EFC263);color:#2B1B00;border-color:rgba(255,255,255,.4);font-size:15px">'+p.g+'조</span>'+
+    '<span style="width:6px"></span>'+digitsHTML(p.no,'',null);
+  $('#pBonus').innerHTML = digitsHTML(p.bonus,'small',null);
+
+  $('#pPrize').innerHTML =
+    '<div class="pr"><span class="r p1">1등</span><span class="amtv">월 700만원<small>× 20년 · 세후 월 546만원</small></span><span class="cnt">1/500만</span></div>'+
+    '<div class="pr"><span class="r">2등</span><span class="amtv">월 100만원<small>× 10년 · 세후 월 78만원</small></span><span class="cnt">1/125만</span></div>'+
+    '<div class="pr"><span class="r">보너스</span><span class="amtv">월 100만원<small>× 10년 · 조 무관</small></span><span class="cnt">1/100만</span></div>'+
+    '<div class="pr"><span class="r">3등</span><span class="amtv">100만원<small>세후 78만원</small></span><span class="cnt">1/11.1만</span></div>';
+
+  // 내 번호 입력
+  $('#groupSel').innerHTML = [1,2,3,4,5].map(g=>'<button class="gchip'+(S.pg===g?' on':'')+'" data-g="'+g+'">'+g+'조</button>').join('');
+  $$('#groupSel [data-g]').forEach(b=>b.addEventListener('click', function(){
+    S.pg = +b.dataset.g; renderPension(); SFX.tick();
+  }));
+  $('#pDigits').innerHTML = S.pdigits.map((d,i)=>'<span class="dg'+(d?'':' ')+'" data-di="'+i+'" style="'+(d?'':'color:#5B6A85')+'">'+(d||'·')+'</span>').join('');
+  $$('#pDigits [data-di]').forEach(el=>el.addEventListener('click', function(){
+    const i = +el.dataset.di;
+    // 해당 자리 이후 지우기
+    for(let k=i;k<6;k++) S.pdigits[k] = '';
+    renderPension(); SFX.pop();
+  }));
+
+  // 키패드
+  if(!$('#keypad').children.length){
+    let k = '';
+    for(let n=1;n<=9;n++) k += '<button class="key" data-k="'+n+'">'+n+'</button>';
+    k += '<button class="key" data-k="0">0</button>';
+    k += '<button class="key wide-k" data-k="del">지우기</button>';
+    k += '<button class="key wide-k" data-k="rand">랜덤</button>';
+    $('#keypad').innerHTML = k;
+    $$('#keypad [data-k]').forEach(b=>b.addEventListener('click', function(){
+      const kk = b.dataset.k;
+      if(kk === 'del'){
+        for(let i=5;i>=0;i--){ if(S.pdigits[i]){ S.pdigits[i]=''; break; } }
+      }else if(kk === 'rand'){
+        for(let i=0;i<6;i++) S.pdigits[i] = String(rnd(10));
+      }else{
+        const idx = S.pdigits.indexOf('');
+        if(idx < 0){ toast('6자리를 모두 입력했어요'); return; }
+        S.pdigits[idx] = kk;
+      }
+      SFX.tick(); renderPension();
+    }));
+  }
+
+  // 등수표
+  $('#pRankTable').innerHTML =
+    '<tr><th>등위</th><th>당첨 기준</th><th style="text-align:right">당첨금</th></tr>'+
+    '<tr><td>1등</td><td>조 + 6자리 일치</td><td>월 700만 × 20년</td></tr>'+
+    '<tr><td>2등</td><td>6자리 일치, 조 다름</td><td>월 100만 × 10년</td></tr>'+
+    '<tr><td>보너스</td><td>보너스 6자리 일치</td><td>월 100만 × 10년</td></tr>'+
+    '<tr><td>3등</td><td>뒤 5자리 일치</td><td>100만원</td></tr>'+
+    '<tr><td>4등</td><td>뒤 4자리 일치</td><td>10만원</td></tr>'+
+    '<tr><td>5등</td><td>뒤 3자리 일치</td><td>5만원</td></tr>'+
+    '<tr><td>6등</td><td>뒤 2자리 일치</td><td>5천원</td></tr>'+
+    '<tr><td>7등</td><td>뒤 1자리 일치</td><td>1천원</td></tr>';
+
+  renderPSets();
+  $('#prevP').disabled = S.pi <= 0;
+  $('#nextP').disabled = S.pi >= PENSION.length-1;
+}
+$('#prevP').addEventListener('click', ()=>{ if(S.pi>0){ S.pi--; SFX.tick(); renderPension(); } });
+$('#nextP').addEventListener('click', ()=>{ if(S.pi<PENSION.length-1){ S.pi++; SFX.tick(); renderPension(); } });
+
+function renderPSets(){
+  const box = $('#pSetList');
+  if(!S.my720.length){
+    box.innerHTML = '<div class="empty-note">저장한 연금복권 번호가 없어요. 조와 6자리를 입력해 저장해 보세요.</div>';
+    return;
+  }
+  const tags = ['A','B','C','D','E'];
+  box.innerHTML = S.my720.map((s,i)=>{
+    return '<div class="setrow">'+
+      '<span class="tag">'+tags[i]+'</span>'+
+      '<span class="nums"><span style="font-size:11.5px;font-weight:800;color:#FFDA8C">'+s.g+'조</span>'+
+        '<span style="font-size:12.5px;font-weight:800;letter-spacing:.14em;color:#E9F0FB;margin-left:2px">'+s.no+'</span></span>'+
+      '<button class="use" data-puse="'+i+'">불러오기</button>'+
+      '<button class="x" data-pdel="'+i+'">✕</button>'+
+    '</div>';
+  }).join('');
+  $$('#pSetList [data-puse]').forEach(b=>b.addEventListener('click', function(){
+    const s = S.my720[+b.dataset.puse];
+    S.pg = s.g; S.pdigits = s.no.split(''); renderPension(); SFX.pop(); toast('내 번호로 불러왔어요');
+  }));
+  $$('#pSetList [data-pdel]').forEach(b=>b.addEventListener('click', function(){
+    S.my720.splice(+b.dataset.pdel,1); save(); renderPSets(); SFX.pop();
+  }));
+}
+$('#pAuto').addEventListener('click', function(){
+  S.pg = 1 + rnd(5);
+  for(let i=0;i<6;i++) S.pdigits[i] = String(rnd(10));
+  renderPension(); SFX.roll(); buzz(14);
+});
+$('#pClear').addEventListener('click', function(){
+  S.pdigits = ['','','','','','']; renderPension(); SFX.pop();
+});
+$('#pSave').addEventListener('click', function(){
+  if(S.pdigits.indexOf('') >= 0){ toast('6자리를 모두 입력해 주세요'); return; }
+  if(addSet('720', {g:S.pg, no:S.pdigits.join('')})){ renderPSets(); toast('내 번호에 저장했어요'); SFX.coin(); buzz(20); }
+});
+
+/* 연금 판정 */
+const PRANK = [
+  null,
+  {name:'1등', prize:7000000, months:240, total:1680000000, monthly:true},
+  {name:'2등', prize:1000000, months:120, total:120000000, monthly:true},
+  {name:'보너스', prize:1000000, months:120, total:120000000, monthly:true, bonus:true},
+  {name:'3등', prize:1000000, total:1000000},
+  {name:'4등', prize:100000, total:100000},
+  {name:'5등', prize:50000, total:50000},
+  {name:'6등', prize:5000, total:5000},
+  {name:'7등', prize:1000, total:1000}
+];
+function judge720(g, no, p){
+  const d = String(no).split('').map(Number);
+  const w = String(p.no).split('').map(Number);
+  const b = String(p.bonus).split('').map(Number);
+  let run = 0;
+  for(let i=5;i>=0;i--){ if(d[i] === w[i]) run++; else break; }
+  const allSix = run === 6;
+  const bonusHit = d.every((x,i)=>x===b[i]);
+  let rank = 0;
+  if(allSix && g === p.g) rank = 1;
+  else if(allSix) rank = 2;
+  else if(bonusHit) rank = 3; // PRANK[3] = 보너스
+  else if(run >= 5) rank = 4;
+  else if(run === 4) rank = 5;
+  else if(run === 3) rank = 6;
+  else if(run === 2) rank = 7;
+  else if(run === 1) rank = 8;
+  return {rank, run, bonusHit};
+}
+function pensionResult(g, no){
+  const p = curPension();
+  const j = judge720(g, no, p);
+  const R = PRANK[j.rank];
+  let body = '<div class="res-wrap">'+
+    '<div class="res-rank'+(R?'':' none')+'">'+(R?R.name:'낙첨')+'</div>'+
+    '<div class="res-sub">제'+p.r+'회 · '+g+'조 '+no+'</div>'+
+    '</div>';
+
+  // 당첨번호와 내 번호 비교
+  const mine = String(no).split('').map(d=>'<span class="dg small">'+d+'</span>').join('');
+  body += '<div style="margin:16px 0 0;text-align:center">'+
+    '<div style="font-size:10.5px;color:#8FA0BC;font-weight:700;margin-bottom:7px">당첨번호</div>'+
+    '<div class="pg-num"><span class="dg small" style="background:linear-gradient(180deg,#FFE9B8,#EFC263);color:#2B1B00">'+p.g+'조</span><span style="width:5px"></span>'+digitsHTML(p.no,'small',null)+'</div>'+
+    '<div style="font-size:10.5px;color:#8FA0BC;font-weight:700;margin:12px 0 7px">내 번호</div>'+
+    '<div class="pg-num"><span class="dg small" style="'+(g===p.g?'background:linear-gradient(180deg,#FFE9B8,#EFC263);color:#2B1B00':'')+'">'+g+'조</span><span style="width:5px"></span>'+mine+'</div>'+
+    '</div>';
+
+  if(R){
+    if(R.monthly){
+      const mtax = taxOf(R.prize);
+      body += '<div class="taxout" style="margin-top:14px">'+
+        '<div class="trow"><span>세전 월 지급액</span><b>'+wonFull(R.prize)+'</b></div>'+
+        '<div class="trow"><span>원천징수 (22%)</span><b>-'+wonFull(mtax)+'</b></div>'+
+        '<div class="trow hi"><span>세후 월 실수령액</span><b>'+wonFull(R.prize-mtax)+'</b></div>'+
+        '<div class="trow" style="margin-top:8px"><span>지급 기간</span><b>'+(R.months/12)+'년 · '+R.months+'회</b></div>'+
+        '<div class="trow"><span>세전 총액</span><b>'+wonFull(R.total)+'</b></div>'+
+        '<div class="trow"><span>세후 총액(예상)</span><b>'+wonFull((R.prize-mtax)*R.months)+'</b></div>'+
+        '</div>';
+    }else{
+      const tax = taxOf(R.total);
+      body += '<div class="taxout" style="margin-top:14px">'+
+        '<div class="trow"><span>세전 당첨금</span><b>'+wonFull(R.total)+'</b></div>'+
+        '<div class="trow"><span>원천징수'+(tax?' (22%)':' (비과세)')+'</span><b>-'+wonFull(tax)+'</b></div>'+
+        '<div class="trow hi"><span>세후 실수령액</span><b>'+wonFull(R.total-tax)+'</b></div>'+
+        '</div>';
+    }
+    body += '<p style="margin:12px 0 0;font-size:11.5px;color:#8595B0;line-height:1.55">연금식 당첨금(1·2등·보너스)은 ㈜동행복권에서 청구하며, 청구한 다음 달 20일부터 매월 지급됩니다.</p>';
+  }else{
+    body += '<p style="margin:16px 0 0;font-size:13px;color:#93A3BE;text-align:center;line-height:1.6">이번 회차는 당첨되지 않았어요.<br>끝자리 '+(j.run||0)+'자리까지 일치했어요.</p>';
+  }
+  body += '<p style="margin:10px 0 0;font-size:10.5px;color:#65748F;text-align:center">결과는 참고용입니다. 실제 당첨 여부는 동행복권 공식 결과로 확인하세요.</p>';
+  return {html:body, win:!!R};
+}
+$('#pCheck').addEventListener('click', function(){
+  if(S.pdigits.indexOf('') >= 0){ toast('조와 6자리를 모두 입력해 주세요'); return; }
+  adGate({
+    title:'연금복권 당첨 확인',
+    lead:'제'+curPension().r+'회 1등 번호·보너스 번호와 내 번호를 대조합니다.',
+    cta:'광고 보고 당첨 확인',
+    done: function(){
+      const res = pensionResult(S.pg, S.pdigits.join(''));
+      showResult(res.html, res.win);
+    }
+  });
+});
+
+/* ══════ 세금 계산기 ══════ */
+const TAX_QUICK = [50000000, 100000000, 300000000, 500000000, 1000000000, 1680000000];
+function renderTax(){
+  $('#taxQuick').innerHTML = TAX_QUICK.map(v=>'<button class="q" data-v="'+v+'">'+wonShort(v).replace('원','')+'</button>').join('')+
+    '<button class="q" data-v="0">초기화</button>';
+  $$('#taxQuick [data-v]').forEach(b=>b.addEventListener('click', function(){
+    const v = +b.dataset.v;
+    $('#taxInput').value = v ? nf(v) : '';
+    updateTax(); SFX.tick();
+  }));
+}
+function updateTax(){
+  const raw = $('#taxInput').value.replace(/[^0-9]/g,'');
+  const g = raw ? parseInt(raw,10) : 0;
+  if(!g){
+    $('#taxOut').innerHTML = '<div style="text-align:center;padding:16px 0;font-size:12.5px;color:#7686A3">당첨금을 입력하거나 아래 등수 버튼을 눌러 보세요.</div>';
+    return;
+  }
+  const tax = taxOf(g);
+  const net = g - tax;
+  const rate = g <= 50000 ? 0 : (g <= 300000000 ? 22 : 33);
+  let rows = '<div class="trow"><span>세전 당첨금</span><b>'+wonFull(g)+'</b></div>';
+  if(g > 300000000){
+    const t1 = Math.round(300000000*0.22), t2 = Math.round((g-300000000)*0.33);
+    rows += '<div class="trow"><span>3억까지 22%</span><b>-'+wonFull(t1)+'</b></div>';
+    rows += '<div class="trow"><span>3억 초과분 33%</span><b>-'+wonFull(t2)+'</b></div>';
+  }else{
+    rows += '<div class="trow"><span>원천징수'+(rate?' ('+rate+'%)':' (비과세)')+'</span><b>-'+wonFull(tax)+'</b></div>';
+  }
+  rows += '<div class="trow"><span>총 원천징수</span><b>-'+wonFull(tax)+'</b></div>';
+  rows += '<div class="trow hi"><span>세후 실수령액</span><b>'+wonFull(net)+'</b></div>';
+  $('#taxOut').innerHTML = rows;
+}
+$('#taxInput').addEventListener('input', function(){
+  const v = this.value.replace(/[^0-9]/g,'');
+  this.value = v ? nf(v) : '';
+  updateTax();
+});
+function renderRankCalc(){
+  const r = curRound();
+  const items = [
+    {k:'로또 1등', v:r.prize[0], s:'제'+r.r+'회'},
+    {k:'로또 2등', v:r.prize[1], s:wonShort(r.prize[1])},
+    {k:'로또 3등', v:r.prize[2], s:wonShort(r.prize[2])},
+    {k:'로또 4등', v:50000, s:'비과세'},
+    {k:'연금 1등', v:7000000, s:'세후 월 546만'},
+    {k:'연금 2등', v:1000000, s:'세후 월 78만'},
+    {k:'연금 3등', v:1000000, s:'세후 78만'},
+    {k:'연금 4등', v:100000, s:'세후 7.8만'}
+  ];
+  $('#rankCalc').innerHTML = items.map((o,i)=>'<button class="btn ghost sm" data-rk="'+i+'" style="justify-content:space-between;padding:10px 11px"><span style="font-weight:800">'+o.k+'</span><span style="font-size:10.5px;color:#8FA0BC">'+o.s+'</span></button>').join('');
+  $$('#rankCalc [data-rk]').forEach(b=>b.addEventListener('click', function(){
+    const o = items[+b.dataset.rk];
+    $('#taxInput').value = nf(o.v);
+    updateTax(); SFX.tick();
+    if(o.k.indexOf('연금')===0){
+      toast(o.k+'은 매월 지급액 기준으로 계산했어요');
+    }
+    document.querySelector('#tab-tax .card').scrollIntoView({behavior:'smooth', block:'center'});
+  }));
+}
+
+/* ══════ 행운 번호 ══════ */
+function renderEx(){
+  let h = '';
+  for(let n=1;n<=45;n++){
+    const on = S.ex.indexOf(n) >= 0;
+    h += '<button class="pn'+(on?' ex':'')+'" data-ex="'+n+'">'+n+'</button>';
+  }
+  $('#exGrid').innerHTML = h;
+  $$('#exGrid [data-ex]').forEach(b=>b.addEventListener('click', function(){
+    const n = +b.dataset.ex;
+    const i = S.ex.indexOf(n);
+    if(i >= 0) S.ex.splice(i,1);
+    else{
+      if(S.ex.length >= 20){ toast('제외 번호는 20개까지 가능해요'); return; }
+      S.ex.push(n);
+    }
+    renderEx(); SFX.tick();
+  }));
+}
+function genOne(){
+  const pool = [];
+  for(let n=1;n<=45;n++) if(S.ex.indexOf(n) < 0) pool.push(n);
+  if(pool.length < 6){ toast('제외 번호가 너무 많아요'); return null; }
+  const out = [];
+  while(out.length < 6){ out.push(pool.splice(rnd(pool.length),1)[0]); }
+  return out.sort((a,b)=>a-b);
+}
+function genPension(){
+  const g = 1 + rnd(5);
+  let no = '';
+  for(let i=0;i<6;i++) no += rnd(10);
+  return {g, no};
+}
+function renderLucky(){
+  const box = $('#luckyOut');
+  if(!S.luckySets.length){
+    box.innerHTML = '<div class="empty-note">버튼을 누르면 행운 번호가 여기에 담겨요.</div>';
+    return;
+  }
+  const tags = ['A','B','C','D','E','F','G','H','I','J'];
+  box.innerHTML = S.luckySets.map((set,i)=>{
+    if(S.luckyMode === '645'){
+      return '<div class="lset"><div class="top"><span class="t">'+(tags[i]||'SET')+' 세트</span>'+
+        '<div class="acts"><button data-copy="'+i+'">복사</button><button data-save="'+i+'">저장</button></div></div>'+
+        '<div class="ballrow" style="gap:6px">'+set.map((n,k)=>'<span class="ball m '+ballClass(n)+' reveal" style="animation-delay:'+(k*0.06)+'s">'+n+'</span>').join('')+'</div></div>';
+    }
+    return '<div class="lset"><div class="top"><span class="t">'+(tags[i]||'SET')+' 세트</span>'+
+      '<div class="acts"><button data-copy="'+i+'">복사</button><button data-save="'+i+'">저장</button></div></div>'+
+      '<div style="display:flex;align-items:center;gap:8px"><span class="dg" style="width:38px;font-size:15px;background:linear-gradient(180deg,#FFE9B8,#EFC263);color:#2B1B00">'+set.g+'조</span>'+
+      '<span style="font-size:20px;font-weight:800;letter-spacing:.18em;color:#FFF1CE">'+set.no+'</span></div></div>';
+  }).join('');
+  $$('#luckyOut [data-copy]').forEach(b=>b.addEventListener('click', function(){
+    const set = S.luckySets[+b.dataset.copy];
+    const txt = S.luckyMode === '645' ? set.join(', ') : set.g+'조 '+set.no;
+    try{
+      if(navigator.clipboard) navigator.clipboard.writeText(txt);
+      else{
+        const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      toast('복사했어요: '+txt); SFX.coin();
+    }catch(e){ toast(txt); }
+  }));
+  $$('#luckyOut [data-save]').forEach(b=>b.addEventListener('click', function(){
+    const set = S.luckySets[+b.dataset.save];
+    if(S.luckyMode === '645'){
+      if(addSet('645', set.slice())){ renderSets(); toast('내 번호에 저장했어요'); SFX.coin(); }
+    }else{
+      if(addSet('720', {g:set.g, no:set.no})){ renderPSets(); toast('내 번호에 저장했어요'); SFX.coin(); }
+    }
+  }));
+}
+$$('.gchip[data-lm]').forEach(b=>b.addEventListener('click', function(){
+  S.luckyMode = b.dataset.lm;
+  $$('.gchip[data-lm]').forEach(x=>x.classList.toggle('on', x===b));
+  S.luckySets = []; renderLucky(); SFX.pop();
+}));
+function generate(n){
+  SFX.roll(); buzz(12);
+  S.luckySets = [];
+  if(S.luckyMode === '645'){
+    const seen = {};
+    let guard = 0;
+    while(S.luckySets.length < n && guard++ < 400){
+      const s = genOne(); if(!s) break;
+      const k = s.join(',');
+      if(seen[k]) continue;
+      seen[k] = 1; S.luckySets.push(s);
+    }
+  }else{
+    for(let i=0;i<n;i++) S.luckySets.push(genPension());
+  }
+  renderLucky();
+  for(let i=0;i<6;i++) setTimeout(()=>SFX.tick(), 120 + i*70);
+  setTimeout(()=>SFX.coin(), 120 + n*40);
+}
+$('#genBtn').addEventListener('click', ()=>generate(1));
+$('#gen5Btn').addEventListener('click', ()=>generate(5));
+$('#exClear').addEventListener('click', ()=>{ S.ex = []; renderEx(); SFX.pop(); });
+$('#rewardBtn').addEventListener('click', function(){
+  adGate({
+    title:'행운 번호 5세트 더',
+    lead:'광고를 보면 행운 번호 5세트를 더 받을 수 있어요. 광고 없이 기본 뽑기는 언제든 무료입니다.',
+    cta:'광고 보고 5세트 받기',
+    done: function(){ generate(5); toast('5세트를 받았어요'); }
+  });
+});
+
+/* ══════ 최신 회차 실시간 갱신 ══════ */
+function applyLive(d){
+  try{
+    if(!d || !d.draw_no || !d.numbers) return;
+    if(d.draw_no <= ROUNDS[ROUNDS.length-1].r) return;
+    const prize = (d.divisions||[]).map(x=>x.prize);
+    const win = (d.divisions||[]).map(x=>x.winners);
+    if(prize.length < 5) return;
+    const item = {r:d.draw_no, date:(d.date||'').slice(0,10), n:d.numbers, b:d.bonus_no, prize:prize, win:win};
+    ROUNDS.push(item);
+    S.ri = ROUNDS.length - 1;
+    renderRound(); renderStrip();
+    $('#rno').innerHTML = '제'+item.r+'회<span class="live">방금 갱신</span>';
+    toast('최신 회차 제'+item.r+'회를 불러왔어요');
+  }catch(e){}
+}
+function fetchLive(){
+  if(!window.fetch) return;
+  let done = false;
+  const timer = setTimeout(()=>{ done = true; }, 4500);
+  fetch('https://smok95.github.io/lotto/results/latest.json', {cache:'no-store'})
+    .then(r=>r.json())
+    .then(d=>{ clearTimeout(timer); if(!done) applyLive(d); })
+    .catch(()=>{ clearTimeout(timer); });
+}
+
+/* ══════ 시작 ══════ */
+renderStrip();
+renderPicker();
+renderSlots();
+renderSets();
+renderRound();
+renderFreq();
+renderPension();
+renderTax();
+updateTax();
+renderEx();
+renderLucky();
+fetchLive();
+setInterval(renderStrip, 60000);
+</script>
+</body>
+</html>
