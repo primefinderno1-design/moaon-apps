@@ -152,7 +152,7 @@ var BGS = [
       s += el('rect', { x: 250, y: 108, width: 108, height: 3, fill: '#E6D3B8' });
       s += el('rect', { x: 246, y: 44, width: 116, height: 132, rx: 10, fill: 'none', stroke: '#E3CDAE', 'stroke-width': 5 });
       /* 빛줄기 */
-      s += el('path', { d: 'M250,50 L200,300 L120,480 L40,480 Z', fill: '#FFF8E6', opacity: 0.28, filter: C.blur(12) });
+      s += el('path', { d: 'M250,50 L200,300 L120,480 L40,480 Z', fill: C.lin('#FFF8E6', '#FFF8E6', 0, 0, 0, 1), opacity: 0.22 });
       /* 선반 */
       s += el('rect', { x: 6, y: 96, width: 132, height: 9, rx: 4, fill: C.lin('#E9C89E', '#D3AA79', 0, 0, 0, 1) });
       s += el('rect', { x: 10, y: 200, width: 120, height: 9, rx: 4, fill: C.lin('#E9C89E', '#D3AA79', 0, 0, 0, 1) });
@@ -189,7 +189,7 @@ var BGS = [
     draw: function (C) {
       var s = '';
       s += el('rect', { x: 0, y: 0, width: 400, height: 480, fill: C.lin('#FFE7F0', '#FFF6E6', 0, 0, 0, 1) });
-      s += el('circle', { cx: 314, cy: 78, r: 46, fill: '#FFF3D0', opacity: 0.75, filter: C.blur(8) });
+      s += el('circle', { cx: 314, cy: 78, r: 88, fill: C.soft('#FFF6DA', 0.7) });
       /* 언덕 */
       s += el('path', { d: 'M0,330 Q110,286 210,318 Q300,346 400,308 L400,480 L0,480 Z', fill: C.lin('#F3D7E4', '#E7BFD3', 0, 0, 0, 1) });
       s += el('path', { d: 'M0,372 Q120,340 240,368 Q330,388 400,366 L400,480 L0,480 Z', fill: C.lin('#D9EBC8', '#B9D8A6', 0, 0, 0, 1) });
@@ -209,7 +209,7 @@ var BGS = [
     draw: function (C) {
       var s = '';
       s += el('rect', { x: 0, y: 0, width: 400, height: 480, fill: C.lin('#2B2F5E', '#141733', 0, 0, 0, 1) });
-      s += el('circle', { cx: 300, cy: 92, r: 62, fill: '#F4E7C0', opacity: 0.14, filter: C.blur(16) });
+      s += el('circle', { cx: 300, cy: 92, r: 96, fill: C.soft('#F4E7C0', 0.22) });
       s += el('circle', { cx: 300, cy: 92, r: 34, fill: C.lin('#FFF6DA', '#F2DFA9', 0, 0, 0, 1) });
       s += el('circle', { cx: 288, cy: 84, r: 7, fill: '#EEDBA0', opacity: 0.6 });
       s += el('circle', { cx: 310, cy: 104, r: 5, fill: '#EEDBA0', opacity: 0.5 });
@@ -245,14 +245,14 @@ var BGS = [
       /* 램프 */
       s += el('path', { d: 'M280,0 L280,40', stroke: '#8A6A52', 'stroke-width': 3 });
       s += el('path', { d: 'M256,40 L304,40 L296,68 L264,68 Z', fill: C.lin('#F7D9A8', '#E7B87C', 0, 0, 0, 1) });
-      s += el('ellipse', { cx: 280, cy: 74, rx: 22, ry: 10, fill: '#FFE9B8', opacity: 0.7, filter: C.blur(7) });
+      s += el('ellipse', { cx: 280, cy: 76, rx: 46, ry: 26, fill: C.soft('#FFE9B8', 0.65) });
       /* 테이블 */
       s += el('rect', { x: 0, y: 374, width: 400, height: 106, fill: C.lin('#C99A6E', '#A87850', 0, 0, 0, 1) });
       s += el('rect', { x: 0, y: 374, width: 400, height: 9, fill: '#E3BB90' });
       /* 컵 */
       s += el('path', { d: 'M330,346 L378,346 L372,374 L336,374 Z', fill: '#FFF9F0' });
       s += el('ellipse', { cx: 354, cy: 346, rx: 24, ry: 7, fill: '#8B5E42' });
-      s += el('path', { d: 'M338,338 q6,-14 16,-8 q10,-12 16,2', stroke: '#FFFFFF', 'stroke-width': 4, fill: 'none', opacity: 0.65, 'stroke-linecap': 'round', filter: C.blur(1) });
+      s += el('path', { d: 'M338,338 q6,-14 16,-8 q10,-12 16,2', stroke: '#FFFFFF', 'stroke-width': 4, fill: 'none', opacity: 0.55, 'stroke-linecap': 'round' });
       /* 화분 */
       s += el('path', { d: 'M18,330 L54,330 L48,374 L24,374 Z', fill: C.lin('#E7A98A', '#CE8768', 0, 0, 0, 1) });
       s += el('ellipse', { cx: 30, cy: 316, rx: 16, ry: 11, fill: '#8CBB8B', transform: 'rotate(-28 30 316)' });
@@ -266,7 +266,7 @@ var BGS = [
       var s = '';
       s += el('rect', { x: 0, y: 0, width: 400, height: 480, fill: C.lin('#BFE6F6', '#EAF7F3', 0, 0, 0, 1) });
       s += el('circle', { cx: 318, cy: 78, r: 40, fill: '#FFF4C8' });
-      s += el('circle', { cx: 318, cy: 78, r: 70, fill: '#FFF0B0', opacity: 0.35, filter: C.blur(12) });
+      s += el('circle', { cx: 318, cy: 78, r: 96, fill: C.soft('#FFF3C0', 0.45) });
       /* 구름 */
       s += cloud(70, 74, 1, C) + cloud(212, 46, 0.72, C) + cloud(140, 118, 0.5, C);
       /* 바다 */
@@ -289,8 +289,8 @@ var BGS = [
     draw: function (C) {
       var s = '';
       s += el('rect', { x: 0, y: 0, width: 400, height: 480, fill: C.lin('#2A2050', '#100C24', 0, 0, 0, 1) });
-      s += el('ellipse', { cx: 110, cy: 120, rx: 130, ry: 90, fill: '#7C5CD6', opacity: 0.4, filter: C.blur(30) });
-      s += el('ellipse', { cx: 320, cy: 300, rx: 120, ry: 100, fill: '#3E74C8', opacity: 0.35, filter: C.blur(30) });
+      s += el('ellipse', { cx: 110, cy: 120, rx: 200, ry: 150, fill: C.soft('#7C5CD6', 0.45) });
+      s += el('ellipse', { cx: 320, cy: 300, rx: 190, ry: 160, fill: C.soft('#3E74C8', 0.4) });
       var sts = [[36, 52], [96, 36], [150, 74], [214, 40], [268, 92], [338, 44], [372, 120], [24, 132], [78, 176], [188, 148], [300, 190], [356, 244], [46, 250], [130, 226]];
       for (var i = 0; i < sts.length; i++) {
         var r = 1.3 + (i % 3) * 0.7;
@@ -312,7 +312,7 @@ var BGS = [
       var s = '';
       s += el('rect', { x: 0, y: 0, width: 400, height: 480, fill: C.lin('#D8E7F5', '#F4FAFF', 0, 0, 0, 1) });
       s += el('circle', { cx: 318, cy: 68, r: 34, fill: '#FFFDF2', opacity: 0.85 });
-      s += el('circle', { cx: 318, cy: 68, r: 60, fill: '#FFFFFF', opacity: 0.3, filter: C.blur(14) });
+      s += el('circle', { cx: 318, cy: 68, r: 94, fill: C.soft('#FFFFFF', 0.4) });
       /* 언덕 */
       s += el('path', { d: 'M0,300 Q100,262 200,292 Q300,322 400,286 L400,480 L0,480 Z', fill: C.lin('#EAF3FB', '#D2E4F2', 0, 0, 0, 1) });
       s += el('path', { d: 'M0,352 Q120,320 250,350 Q330,368 400,344 L400,480 L0,480 Z', fill: C.lin('#FBFDFF', '#E0EDF7', 0, 0, 0, 1) });
@@ -378,7 +378,7 @@ function showSparks(list, col, C) {
   var s = '';
   for (var i = 0; i < list.length; i++) {
     s += el('circle', { cx: list[i][0], cy: list[i][1], r: 4, fill: col, opacity: 0.9 });
-    s += el('circle', { cx: list[i][0], cy: list[i][1], r: 13, fill: col, opacity: 0.22, filter: C.blur(4) });
+    s += el('circle', { cx: list[i][0], cy: list[i][1], r: 14, fill: C.soft(col, 0.3) });
   }
   return s;
 }
@@ -406,7 +406,7 @@ var EYES = [
         var x = p[0], y = 179;
         s += el('ellipse', { cx: x, cy: y, rx: 18, ry: 21, fill: '#2A1D22' });
         s += el('ellipse', { cx: x, cy: y + 3, rx: 15, ry: 17, fill: C.g('#6B4331', { cx: 40, cy: 34, r: 70, l0: .3, d0: .45 }) });
-        s += el('ellipse', { cx: x, cy: y + 9, rx: 13, ry: 11, fill: '#8E5B3E', opacity: 0.55, filter: C.blur(2) });
+        s += el('ellipse', { cx: x, cy: y + 9, rx: 13, ry: 11, fill: C.soft('#8E5B3E', 0.6) });
         s += el('circle', { cx: x - 5.5, cy: y - 7, r: 5.6, fill: '#FFFFFF' });
         s += el('circle', { cx: x + 6, cy: y + 6, r: 2.6, fill: '#FFFFFF', opacity: 0.9 });
       });
@@ -569,7 +569,7 @@ var HAIRS = [
       var s = '';
       s += pa('M124,150 C96,160 78,196 86,232 C92,258 112,274 132,266 C116,246 112,216 120,194 Z', C.g(hex));
       s += pa('M276,150 C304,160 322,196 314,232 C308,258 288,274 268,266 C284,246 288,216 280,194 Z', C.g(hex));
-      s += pa('M200,64 C258,64 288,104 288,164 C288,192 284,214 278,230 L122,230 C116,214 112,192 112,164 C112,104 142,64 200,64 Z', C.g(hex));
+      s += pa('M200,64 C262,64 292,106 292,166 C292,204 288,228 280,246 C272,228 270,208 268,192 L132,192 C130,208 128,228 120,246 C112,228 108,204 108,166 C108,106 138,64 200,64 Z', C.g(hex));
       s += el('ellipse', { cx: 116, cy: 160, rx: 12, ry: 9, fill: '#F27E96', transform: 'rotate(-26 116 160)' });
       s += el('ellipse', { cx: 284, cy: 160, rx: 12, ry: 9, fill: '#F27E96', transform: 'rotate(26 284 160)' });
       s += gloss(160, 100, 30, 18, C, 0.18, -18);
@@ -928,7 +928,7 @@ var ACCS = [
     draw: function (C) {
       return pa('M126,112 C130,72 168,54 204,58 C244,62 274,84 272,112 C252,126 148,126 126,112 Z', C.g('#E07A6E')) +
         el('ellipse', { cx: 200, cy: 62, rx: 7, ry: 5, fill: '#C25E55' }) +
-        el('ellipse', { cx: 162, cy: 84, rx: 22, ry: 9, fill: '#FFFFFF', opacity: 0.25, filter: C.blur(4) });
+        el('ellipse', { cx: 162, cy: 84, rx: 24, ry: 11, fill: C.soft('#FFFFFF', 0.3) });
     }
   },
   {
@@ -1002,7 +1002,7 @@ var ACCS = [
     draw: function (C) {
       return el('ellipse', { cx: 200, cy: 34, rx: 44, ry: 13, fill: 'none', stroke: '#FFE9A0', 'stroke-width': 9 }) +
         el('ellipse', { cx: 200, cy: 34, rx: 44, ry: 13, fill: 'none', stroke: '#FFFBDF', 'stroke-width': 3 }) +
-        el('ellipse', { cx: 200, cy: 34, rx: 58, ry: 22, fill: '#FFF0B8', opacity: 0.35, filter: C.blur(9) });
+        el('ellipse', { cx: 200, cy: 34, rx: 74, ry: 34, fill: C.soft('#FFF0B8', 0.42) });
     }
   },
   {
@@ -1073,7 +1073,7 @@ var PROPS = [
     draw: function (C) {
       return st('M262,300 C258,270 270,250 282,236', '#C9A98A', 2.4) +
         el('ellipse', { cx: 286, cy: 208, rx: 28, ry: 33, fill: C.g('#FF9AAE') }) +
-        el('ellipse', { cx: 276, cy: 194, rx: 9, ry: 12, fill: '#FFFFFF', opacity: 0.5, filter: C.blur(3) }) +
+        el('ellipse', { cx: 276, cy: 194, rx: 10, ry: 13, fill: C.soft('#FFFFFF', 0.55) }) +
         pa('M286,240 L281,246 L291,246 Z', '#E4697C');
     }
   },
@@ -1172,8 +1172,8 @@ function figure(st, opt) {
   var body = [];
   body.push('<g class="scene">' + (opt.noBg ? '' : bg.draw(C)) + '</g>');
   /* 바닥 그림자 */
-  body.push(el('ellipse', { cx: 200, cy: 408, rx: 84, ry: 15, fill: '#6B4B33', opacity: 0.22, filter: C.blur(7) }));
-  body.push(el('ellipse', { cx: 200, cy: 406, rx: 54, ry: 9, fill: '#4E3323', opacity: 0.22, filter: C.blur(5) }));
+  body.push(el('ellipse', { cx: 200, cy: 408, rx: 96, ry: 22, fill: C.soft('#6B4B33', 0.28) }));
+  body.push(el('ellipse', { cx: 200, cy: 406, rx: 62, ry: 14, fill: C.soft('#4E3323', 0.26) }));
   /* 뒤판 */
   if (acc.back && acc.drawBack) body.push(acc.drawBack(C));
   body.push('<g class="hair-back">' + hair.back(C, hcol) + '</g>');
