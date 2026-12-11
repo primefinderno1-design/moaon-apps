@@ -171,7 +171,7 @@
   /* ── PICKER ─────────────────────────────── */
   .slots{display:flex;justify-content:center;gap:7px;margin:4px 0 14px}
   .pickgrid{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
-  .pn{aspect-ratio:1;border-radius:50%;font-size:13px;font-weight:800;color:#DCE5F7;
+  .pn{aspect-ratio:1;border-radius:50%;font-size:14px;font-weight:800;color:#DCE5F7;
     background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);
     display:grid;place-items:center;position:relative;transition:transform .08s ease}
   .pn:active{transform:scale(.9)}
@@ -893,7 +893,10 @@ function renderSlots(){
   el.innerHTML = h;
   $$('#pickgrid .pn').forEach(b=>{
     const n = +b.dataset.n;
-    b.classList.toggle('on', S.sel.indexOf(n) >= 0);
+    const on = S.sel.indexOf(n) >= 0;
+    b.classList.toggle('on', on);
+    ['n1','n2','n3','n4','n5'].forEach(c=>b.classList.remove(c));
+    if(on) b.classList.add(ballClass(n));
   });
 }
 function renderPicker(){
