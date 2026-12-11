@@ -197,9 +197,9 @@
     box-shadow:0 0 14px 2px rgba(255,60,70,.2)}
   .pc img{position:relative;width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;
     filter:drop-shadow(0 4px 5px rgba(0,0,0,.45))}
-  /* 실루엣이 판에 묻히지 않게 진영별 발광을 확실히 */
-  .pc.p img{filter:drop-shadow(0 4px 5px rgba(20,10,0,.55)) drop-shadow(0 0 4px rgba(255,255,255,.55)) drop-shadow(0 0 9px rgba(70,140,255,.55))}
-  .pc.e img{filter:drop-shadow(0 4px 5px rgba(20,0,4,.6)) drop-shadow(0 0 4px rgba(255,190,210,.4)) drop-shadow(0 0 9px rgba(230,40,90,.6))}
+  /* 밝은 판 위에서 피규어 윤곽과 진영색이 살짝만 떠오르게 (과한 발광 없이) */
+  .pc.p img{filter:drop-shadow(0 5px 6px rgba(28,18,6,.55)) drop-shadow(0 0 2px rgba(20,12,0,.35)) drop-shadow(0 0 7px rgba(70,130,255,.38))}
+  .pc.e img{filter:drop-shadow(0 5px 6px rgba(20,4,8,.6)) drop-shadow(0 0 2px rgba(12,0,2,.35)) drop-shadow(0 0 7px rgba(220,45,65,.40))}
   .pc.sel img{filter:drop-shadow(0 6px 8px rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(255,215,94,.95))}
   /* 대기 모션 — 살아 숨 쉬는 미세한 상하 호흡(말마다 위상이 달라 판이 살아 움직인다) */
   .pc .idle{animation:pieceIdle 3.4s ease-in-out infinite}
