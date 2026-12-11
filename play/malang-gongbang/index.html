@@ -1994,8 +1994,8 @@ function drawWaxShards(dt){
       s.rest++;
       if(Math.abs(s.vy) < 26){ s.vy = 0; s.vx *= .84; }
     }
-    if(s.rest > 1) s.life -= dt * .55;
-    else s.life -= dt * .10;
+    if(s.rest > 1) s.life -= dt * .26;
+    else s.life -= dt * .05;
     if(s.life <= 0 || s.x < -60 || s.x > W + 60){ waxShards.splice(i, 1); continue; }
     drawOneShard(s);
   }
