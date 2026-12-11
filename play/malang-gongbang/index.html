@@ -19,11 +19,8 @@
   · 도감 12종: 기본 4종 + 누적 만지기 해금 8종, 매일(KST) '오늘의 스페셜' 1종 무료 개방
 -->
 <style>
-  /* ── 토스 인앱 광고 자리 (일반 브라우저에서는 숨김) ── */
-  #adSlot{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;justify-content:center;align-items:center;padding:2px 8px 4px;background:#F7EDDA}
-  #adSlot.on{display:flex}
+  /* ── 토스 앱 안에서만 쓰는 안전 영역 (하단 배너는 2026-12-11 폐지) ── */
   body.in-toss{--safeT:var(--dk-safe-top,env(safe-area-inset-top,0px))}
-  body.in-toss .app{height:calc(100dvh - var(--ad-h))}
 
   :root{
     --ink:#33221A;
@@ -681,8 +678,6 @@
     </div>
   </div>
 </div>
-
-<div id="adSlot"></div>
 
 <script src="toss-adapter.js"></script>
 <script>

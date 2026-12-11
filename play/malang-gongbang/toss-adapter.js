@@ -1,11 +1,10 @@
 (function(){"use strict";const process={env:{},browser:true};const modules={0:[function(module,exports,require){
 // ── 말랑이 공방 · 토스 네이티브 어댑터 ───────────────────────────
 // 토스 호스트 안에서만 동작한다. 일반 브라우저·미리보기에서는 아무 일도 하지 않는다.
-// 광고 그룹 ID는 앱인토스 콘솔 > 미니앱 > 광고에서 발급받아 아래에 넣으면 된다.
+// 2026-12-11: 하단 배너는 수익이 거의 없어(114회 90원) 걷어냈다. 남긴 것은 도감 해금 리워드 광고 하나.
 (function () {
   if (typeof window === 'undefined' || !window.__appsInTossConstants) return;
 
-  var AD_BANNER_ID = 'ait.v2.live.55e70001404b4fad';        // 말랑이공방_하단배너
   var AD_FULLSCREEN_ID = 'ait.v2.live.3908ca94f13e43a7';    // 말랑이공방_말랑이해금 (리워드, 2026-12-11 콘솔 발급)
 
   var sdk = null;
@@ -17,17 +16,6 @@
   }
 
   try { document.body.classList.add('in-toss'); } catch (e) {}
-
-  /* 배너 높이를 재서 --ad-h 로 넘긴다 (앱 높이를 그만큼 줄임) */
-  function measureAd() {
-    try {
-      var el = document.getElementById('adSlot');
-      var h = el && el.classList.contains('on') ? Math.round(el.getBoundingClientRect().height) : 0;
-      document.documentElement.style.setProperty('--ad-h', h + 'px');
-    } catch (e) {}
-  }
-  window.addEventListener('resize', measureAd);
-  window.addEventListener('orientationchange', function () { setTimeout(measureAd, 120); });
 
   var api = {
     inToss: true,
@@ -71,38 +59,6 @@
         .catch(function () { return false; });
     };
   }
-
-  /* ── 하단 배너 광고 ────────────────────── */
-  (function () {
-    var slot = null;
-    function on() { if (slot) slot.classList.add('on'); measureAd(); setTimeout(measureAd, 60); }
-    function off() { if (slot) slot.classList.remove('on'); measureAd(); }
-    function boot() {
-      slot = document.getElementById('adSlot');
-      if (!slot || !AD_BANNER_ID) return;
-      var TossAds = sdk.TossAds;
-      if (!TossAds || !live(TossAds.initialize)) return;
-      try {
-        TossAds.initialize({
-          callbacks: {
-            onInitialized: function () {
-              try {
-                TossAds.attachBanner(AD_BANNER_ID, slot, {
-                  theme: 'light',
-                  tone: 'grey',
-                  variant: 'card',
-                  callbacks: { onAdRendered: on, onAdFailedToRender: off, onNoFill: off }
-                });
-              } catch (e) { off(); }
-            },
-            onInitializationFailed: off
-          }
-        });
-      } catch (e) { off(); }
-    }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-    else boot();
-  })();
 
   /* ── 전면·리워드 광고 (도감 해금) ───────── */
   (function () {

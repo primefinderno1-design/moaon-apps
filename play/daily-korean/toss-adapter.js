@@ -1,11 +1,10 @@
 (function(){"use strict";const process={env:{},browser:true};const modules={0:[function(module,exports,require){
 // ── 오늘의 우리말 한 문제 · 토스 네이티브 어댑터 ─────────────────
 // 토스 호스트 안에서만 동작한다. 일반 브라우저·미리보기에서는 아무 일도 하지 않는다.
-// 광고 그룹 ID는 앱인토스 콘솔 > 미니앱 > 광고에서 발급받아 아래에 넣으면 된다.
+// 2026-12-11: 하단 배너는 수익이 거의 없어(114회 90원) 걷어내고, 결과 직전 전면 광고만 남겼다.
 (function () {
   if (typeof window === 'undefined' || !window.__appsInTossConstants) return;
 
-  var AD_BANNER_ID = 'ait.v2.live.dc1f54918c164f4e';        // 나드리_하단배너
   var AD_FULLSCREEN_ID = 'ait.v2.live.3902346e591f4dd3';    // 나드리_전면
 
   var sdk = null;
@@ -58,38 +57,6 @@
         .catch(function () { return false; });
     };
   }
-
-  /* ── 하단 배너 광고 ────────────────────── */
-  (function () {
-    var slot = null;
-    function on() { if (slot) slot.classList.add('on'); }
-    function off() { if (slot) slot.classList.remove('on'); }
-    function boot() {
-      slot = document.getElementById('adSlot');
-      if (!slot || !AD_BANNER_ID) return;
-      var TossAds = sdk.TossAds;
-      if (!TossAds || !live(TossAds.initialize)) return;
-      try {
-        TossAds.initialize({
-          callbacks: {
-            onInitialized: function () {
-              try {
-                TossAds.attachBanner(AD_BANNER_ID, slot, {
-                  theme: 'light',
-                  tone: 'grey',
-                  variant: 'card',
-                  callbacks: { onAdRendered: on, onAdFailedToRender: off, onNoFill: off }
-                });
-              } catch (e) { off(); }
-            },
-            onInitializationFailed: off
-          }
-        });
-      } catch (e) { off(); }
-    }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-    else boot();
-  })();
 
   /* ── 전면 광고 (연습 결과) ─────────────── */
   (function () {

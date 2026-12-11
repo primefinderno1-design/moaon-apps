@@ -628,9 +628,6 @@ main::-webkit-scrollbar{width:0}
   box-shadow:0 2px 0 #DCC38C, inset 0 1px 0 #FFF6DE;
 }
 
-#adSlot{flex:0 0 auto;display:none;justify-content:center;padding:2px 8px 4px;background:#F7EEDB}
-#adSlot.on{display:flex}
-
 /* ── 공유 시트 ────────────────────────── */
 .sheet-back{
   position:absolute;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;
@@ -689,8 +686,9 @@ main::-webkit-scrollbar{width:0}
   background:#2A2418;color:#FFF6E2;font-size:9px;font-weight:900;letter-spacing:.04em;font-style:normal;
   position:relative;
 }
+.ad-sheet{max-height:calc(100dvh - 30px);overflow-y:auto}
 .ad-sheet .sheet-acts{margin-top:14px;flex-direction:column;gap:8px}
-.ad-sheet .sheet-acts .btn3d{gap:6px;font-size:15px;width:100%}
+.ad-sheet .sheet-acts .btn3d{gap:6px;font-size:15px;width:100%;flex:0 0 auto;height:52px}
 .ad-sheet .sheet-acts .btn3d.plain{height:48px;font-size:13.5px}
 
 /* ── 토스트 ──────────────────────────── */
