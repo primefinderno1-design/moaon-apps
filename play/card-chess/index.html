@@ -169,7 +169,8 @@
   /* 진영 바닥 발광 — 아래(아군)는 푸르게, 위(적군)는 붉게 은은하게 */
   .cells::after{content:'';position:absolute;inset:0;pointer-events:none;
     background:radial-gradient(88% 42% at 50% 102%, rgba(86,148,255,.22) 0%, rgba(86,148,255,0) 70%),
-               radial-gradient(88% 38% at 50% -2%, rgba(255,80,90,.19) 0%, rgba(255,80,90,0) 72%)}
+               radial-gradient(88% 38% at 50% -2%, rgba(255,80,90,.19) 0%, rgba(255,80,90,0) 72%),
+               radial-gradient(128% 128% at 50% 50%, rgba(0,0,0,0) 52%, rgba(0,0,0,.38) 100%)}
   /* 돌판 두 톤 — 짙은 청회색 석판 / 한 단계 밝은 쿨그레이 석판 */
   .cell{position:absolute;border-radius:3px;
     background:
@@ -202,7 +203,7 @@
   .cell.tgt .dot{opacity:1;background:radial-gradient(circle,#fff,var(--tcol,#7FE9FF) 55%,#1A6FA0);
     box-shadow:0 0 16px var(--tcol,#7FE9FF)}
   /* 대상이 아닌 칸은 어둡게 죽여 시선을 대상으로 모은다 */
-  .cell.dim{filter:brightness(.40) saturate(.5)}
+  .cell.dim{filter:brightness(.52) saturate(.62)}
   .cell.last{box-shadow:inset 0 0 0 2px rgba(247,201,72,.28)}
   @keyframes pulseDot{0%,100%{transform:translate(-50%,-50%) scale(.86)}50%{transform:translate(-50%,-50%) scale(1.1)}}
   @keyframes pulseRing{0%,100%{opacity:.55}50%{opacity:1}}
