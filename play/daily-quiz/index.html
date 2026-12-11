@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070B18">
+<title>하루 5문제 · 상식 퀴즈</title>
+<meta name="description" content="매일 0시, 경제·건강·역사·과학·생활 5문제. 콤보와 연속 출석, 분야별 레이더로 내 상식 등급을 확인하세요.">
+<meta property="og:title" content="하루 5문제 상식 퀴즈">
+<meta property="og:description" content="매일 5문제로 두뇌 깨우기 · 분야별 상식 등급">
+<meta property="og:type" content="website">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preload" as="image" href="assets/hero-bg.webp?v=1" fetchpriority="high">
+<link rel="preload" as="image" href="assets/mascot-idle.webp?v=1">
+<link rel="stylesheet" href="assets/app.css?v=1">
+</head>
+<body>
+<div class="app" id="app">
+  <div class="bg" aria-hidden="true">
+    <span class="glow g1"></span><span class="glow g2"></span><span class="grid"></span><span class="noise"></span>
+  </div>
+
+  <main id="main">
+
+    <!-- ══ 오늘 ══════════════════════════════════════ -->
+    <section class="view" id="v-home">
+      <div class="hero">
+        <img class="hero-art" src="assets/hero-bg.webp?v=1" alt="" aria-hidden="true" decoding="async">
+        <div class="hero-shade" aria-hidden="true"></div>
+
+        <div class="hero-top">
+          <div class="brand">
+            <span class="brand-orb" aria-hidden="true"></span>
+            <span class="brand-txt"><b>하루 5문제</b><i>DAILY BRAIN LAB</i></span>
+          </div>
+          <button class="icon-btn glass" id="btnSound" type="button" aria-pressed="true" aria-label="효과음 끄기">
+            <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
+            <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/></svg>
+          </button>
+        </div>
+
+        <div class="hero-copy">
+          <p class="hero-eyebrow"><span class="pulse-dot"></span><span id="todayLabel">12월 11일 금요일</span></p>
+          <h1 class="hero-title">매일 5문제,<br><span>두뇌 깨우기</span></h1>
+          <div class="hero-pills">
+            <span class="pill streak" id="heroStreak"><span class="flame">🔥</span><b>0</b>일째</span>
+            <span class="pill dim">경제 · 건강 · 역사 · 과학 · 생활</span>
+          </div>
+        </div>
+
+        <button class="hero-mascot" id="heroMascot" type="button" aria-label="노바에게 인사하기">
+          <span class="hm-halo" aria-hidden="true"></span>
+          <span class="hm-spark s1" aria-hidden="true"></span>
+          <span class="hm-spark s2" aria-hidden="true"></span>
+          <span class="hm-spark s3" aria-hidden="true"></span>
+          <img src="assets/mascot-idle.webp?v=1" alt="" aria-hidden="true">
+        </button>
+        <span class="hm-bubble" id="heroBubble" aria-live="polite" hidden></span>
+      </div>
+
+      <div class="sheet-body">
+        <div class="today-card" id="todayCard">
+          <div class="tc-head">
+            <div>
+              <p class="tc-kicker" id="todayKicker">오늘의 5문제</p>
+              <h2 class="tc-title" id="todayTitle">5분이면 끝나는 두뇌 점검</h2>
+            </div>
+            <div class="tc-ring" id="todayRing">
+              <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18.5"/><circle class="fill" id="todayRingFill" cx="22" cy="22" r="18.5"/></svg>
+              <span id="todayRingTxt">0/5</span>
+            </div>
+          </div>
+          <ul class="cat-pips" id="catPips"></ul>
+          <button class="cta gold" id="btnStart" type="button">
+            <span id="btnStartTxt">오늘의 5문제 시작</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg>
+          </button>
+          <p class="tc-foot" id="todayFoot">새 문제는 매일 0시에 열려요</p>
+        </div>
+
+        <div class="level-card" id="levelCard">
+          <div class="lv-top">
+            <span class="lv-badge" id="lvBadge">Lv.1</span>
+            <span class="lv-name" id="lvName">두뇌 새싹</span>
+            <span class="lv-age" id="lvAge">상식 나이 <b>24</b></span>
+          </div>
+          <div class="lv-bar"><i id="lvFill"></i></div>
+          <p class="lv-next" id="lvNext">상식 수집가까지 120 XP</p>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat"><b id="stDays">0</b><span>연속 출석</span></div>
+          <div class="stat"><b id="stAcc">-</b><span>정답률</span></div>
+          <div class="stat"><b id="stSolved">0</b><span>푼 문제</span></div>
+        </div>
+
+        <div class="quick">
+          <button class="tile" id="btnPractice" type="button">
+            <span class="tile-ico violet" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4.6"/></svg>
+            </span>
+            <span class="tile-t">무한 연습</span>
+            <span class="tile-s">끝없이 5문제씩</span>
+          </button>
+          <button class="tile" id="btnGoNote" type="button">
+            <span class="tile-ico rose" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.6h9.4L19 9.2v10.2H5z"/><path d="M14.4 4.6v4.6H19"/><path d="M8.6 12.6h6.8M8.6 15.8h4.4"/></svg>
+            </span>
+            <span class="tile-t">오답 노트</span>
+            <span class="tile-s" id="noteTileSub">틀린 문제 복습</span>
+          </button>
+          <button class="tile" id="btnGoRank" type="button">
+            <span class="tile-ico gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5.4a4 4 0 0 1-8 0z"/><path d="M8 5.6H5.2v1.8A3 3 0 0 0 8 10.3M16 5.6h2.8v1.8A3 3 0 0 1 16 10.3"/><path d="M12 13.6V17M9 20h6"/></svg>
+            </span>
+            <span class="tile-t">등급·레이더</span>
+            <span class="tile-s">분야별 실력</span>
+          </button>
+        </div>
+
+        <div class="week-card">
+          <div class="wc-head"><h3>이번 주 출석</h3><span id="weekCount">0 / 7</span></div>
+          <ul class="week-strip" id="weekStrip"></ul>
+        </div>
+
+        <p class="home-note">기록은 이 기기에만 저장돼요</p>
+      </div>
+    </section>
+
+    <!-- ══ 문제 풀기 ═════════════════════════════════ -->
+    <section class="view play" id="v-play" hidden>
+      <div class="play-top">
+        <button class="icon-btn" id="btnQuit" type="button" aria-label="나가기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        <div class="segs" id="segs" role="progressbar" aria-label="진행 상황"></div>
+        <span class="score-chip" id="scoreChip"><b>0</b><i>점</i></span>
+      </div>
+
+      <div class="timer" id="timerWrap" aria-hidden="true"><i id="timerFill"></i></div>
+
+      <div class="qmeta">
+        <span class="cat-chip" id="qCat">경제</span>
+        <span class="q-count" id="qCount">1 / 5</span>
+        <span class="combo-chip" id="comboChip" hidden><span class="flame">🔥</span><b>2</b>연속</span>
+      </div>
+
+      <div class="qcard" id="qcard">
+        <svg class="q-orn tl" viewBox="0 0 48 48" aria-hidden="true"><path d="M2 26C2 12.7 12.7 2 26 2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="26" cy="2" r="1.6" fill="currentColor"/></svg>
+        <svg class="q-orn br" viewBox="0 0 48 48" aria-hidden="true"><path d="M2 26C2 12.7 12.7 2 26 2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="26" cy="2" r="1.6" fill="currentColor"/></svg>
+        <h2 class="qtext" id="qText"></h2>
+        <div class="opts" id="qOpts" role="group" aria-label="보기"></div>
+        <div class="hint-row">
+          <button class="hint-btn" id="btnHint" type="button">
+            <span aria-hidden="true">💡</span> 힌트로 보기 2개 줄이기 <span class="ad-tag">AD</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="play-hint" id="playHint"><span>보기를 고르면 바로 채점돼요</span></p>
+
+      <div class="pbar-wrap" id="pbarWrap" hidden>
+        <div class="pbar"><i id="pbarFill"></i></div>
+        <p class="pbar-txt">연습 나드리 <b id="pbarScore">0</b>문제 정답</p>
+      </div>
+    </section>
+
+    <!-- ══ 결과 ══════════════════════════════════════ -->
+    <section class="view" id="v-result" hidden>
+      <div class="res-hero">
+        <img class="res-mascot" src="assets/mascot-cheer.webp?v=1" alt="" aria-hidden="true">
+        <p class="res-date" id="resDate">12월 11일 · 오늘의 5문제</p>
+        <div class="score-ring" id="scoreRing">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="track" cx="60" cy="60" r="52"/>
+            <circle class="prog" id="ringProg" cx="60" cy="60" r="52"/>
+          </svg>
+          <span class="sr-val"><b id="resScore">0</b><i>/5</i></span>
+        </div>
+        <h2 class="res-tier" id="resTier">두뇌 새싹</h2>
+        <p class="res-sub" id="resSub">상위 42% · 상식 나이 31세</p>
+        <div class="res-chips">
+          <span class="pill streak" id="resStreak"><span class="flame">🔥</span><b>0</b>일째</span>
+          <span class="pill" id="resCombo">최고 3연속</span>
+          <span class="pill" id="resXp">+0 XP</span>
+        </div>
+      </div>
+
+      <div class="radar-card">
+        <div class="rc-head"><h3>오늘의 분야별 성적</h3><span id="radarHint">5개 분야</span></div>
+        <div class="radar-wrap">
+          <div class="radar" id="radarMain"></div>
+          <ul class="cat-rows" id="resCatRows"></ul>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="rv-head"><h3>문제 다시 보기</h3><span id="rvMeta">5문제</span></div>
+        <ul class="rv-list" id="resReview"></ul>
+      </div>
+
+      <button class="cta gold" id="btnShare" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M8 8l4-4 4 4M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
+        결과 카드 공유
+      </button>
+      <div class="duo">
+        <button class="cta ghost" id="btnAgain" type="button">한 번 더 연습</button>
+        <button class="cta ghost" id="btnResHome" type="button">오늘 화면</button>
+      </div>
+      <p class="home-note">새 5문제는 매일 0시에 열려요</p>
+    </section>
+
+    <!-- ══ 기록·등급 ═════════════════════════════════ -->
+    <section class="view" id="v-rank" hidden>
+      <header class="page-head">
+        <h1>기록 · 등급</h1>
+        <p>정답 1개 20XP · 연속 보너스 · 완주 보너스</p>
+      </header>
+
+      <div class="lvl-hero">
+        <div class="lh-top">
+          <span class="lv-badge big" id="rkBadge">Lv.1</span>
+          <div class="lh-txt">
+            <b id="rkName">두뇌 새싹</b>
+            <span id="rkXp">0 XP</span>
+          </div>
+          <span class="lh-age" id="rkAge">상식 나이 <b>24</b></span>
+        </div>
+        <div class="lv-bar tall"><i id="rkFill"></i></div>
+        <p class="lv-next" id="rkNext">상식 수집가까지 120 XP</p>
+      </div>
+
+      <div class="radar-card big">
+        <div class="rc-head"><h3>분야별 레이더</h3><span>누적 정답률</span></div>
+        <div class="radar" id="radarRank"></div>
+        <ul class="legend" id="rankLegend"></ul>
+      </div>
+
+      <div class="stat-grid">
+        <div class="sg"><b id="rgSolved">0</b><span>푼 문제</span></div>
+        <div class="sg"><b id="rgAcc">-</b><span>정답률</span></div>
+        <div class="sg"><b id="rgBest">0</b><span>최고 콤보</span></div>
+        <div class="sg"><b id="rgStreak">0</b><span>최장 출석</span></div>
+      </div>
+
+      <div class="tier-list-card">
+        <div class="rc-head"><h3>지식 등급표</h3><span>XP 기준</span></div>
+        <ul class="tier-list" id="tierList"></ul>
+      </div>
+
+      <div class="recent-card">
+        <div class="rc-head"><h3>최근 7일</h3><span id="recentAvg">-</span></div>
+        <ul class="recent" id="recentList"></ul>
+      </div>
+    </section>
+
+    <!-- ══ 오답 노트 ═════════════════════════════════ -->
+    <section class="view" id="v-note" hidden>
+      <header class="page-head">
+        <h1>오답 노트</h1>
+        <p id="noteSub">틀린 문제는 여기에 모여요</p>
+      </header>
+      <div class="note-tools" id="noteTools" hidden>
+        <button class="cta violet" id="btnReviewAll" type="button">틀린 문제 다시 풀기</button>
+        <button class="mini-btn" id="btnClearNote" type="button">노트 비우기</button>
+      </div>
+      <ul class="note-list" id="noteList"></ul>
+      <div class="empty" id="noteEmpty">
+        <span class="empty-orb" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 12 3z"/><path d="M9.5 22h5"/></svg>
+        </span>
+        <p>아직 틀린 문제가 없어요</p>
+        <span>오늘 5문제로 첫 기록을 만들어 보세요</span>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs" id="tabs" aria-label="메뉴">
+    <button class="tab on" type="button" data-tab="home" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.2 12 4.4l8 6.8"/><path d="M6.4 10v9.2h11.2V10"/><path d="M10 19.2v-5h4v5"/></svg>
+      <span>오늘</span>
+    </button>
+    <button class="tab" type="button" data-tab="practice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4.4"/></svg>
+      <span>연습</span>
+    </button>
+    <button class="tab" type="button" data-tab="rank">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5.4a4 4 0 0 1-8 0z"/><path d="M8 5.6H5.2v1.8A3 3 0 0 0 8 10.3M16 5.6h2.8v1.8A3 3 0 0 1 16 10.3"/><path d="M12 13.6V17M9 20h6"/></svg>
+      <span>기록</span>
+    </button>
+    <button class="tab" type="button" data-tab="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.6h9.4L19 9.2v10.2H5z"/><path d="M14.4 4.6v4.6H19"/><path d="M8.6 12.6h6.8M8.6 15.8h4.4"/></svg>
+      <span id="tabNoteTxt">노트</span>
+    </button>
+  </nav>
+
+  <!-- 전면 광고 안내 시트 (광고가 준비된 토스 빌드에서만) -->
+  <div class="sheet-back" id="adBack" hidden>
+    <div class="sheet ad-sheet" role="dialog" aria-modal="true" aria-labelledby="adTitle">
+      <div class="grab" aria-hidden="true"></div>
+      <p class="sheet-kicker">잠깐 · 광고 안내</p>
+      <h2 id="adTitle">상세 해설과 등급을<br>펼치기 전에 광고 한 편</h2>
+      <p class="sheet-desc">전면 광고 1편(약 5초)이 끝난 뒤 오늘의 해설과 등급 카드가 열려요. 광고 없이 바로 봐도 괜찮아요.</p>
+      <p class="ad-note"><span class="ad-tag">AD</span> 전면 광고 1편 · 약 5초</p>
+      <div class="sheet-acts">
+        <button class="cta gold" id="adGo" type="button"><span class="ad-tag dark">AD</span><span>광고 보고 상세 해설·등급 보기</span></button>
+        <button class="cta ghost" id="adSkip" type="button">광고 없이 보기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 결과 카드 공유 시트 -->
+  <div class="sheet-back" id="shareBack" hidden>
+    <div class="sheet share-sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+      <div class="grab" aria-hidden="true"></div>
+      <button class="sheet-x" id="btnCloseShare" type="button" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <h2 id="shareTitle">오늘의 결과 카드</h2>
+      <div class="share-preview" id="sharePreview"></div>
+      <div class="sheet-acts">
+        <button class="cta gold" id="btnShareNow" type="button">공유하기</button>
+        <button class="cta ghost" id="btnSaveCard" type="button">이미지로 저장</button>
+      </div>
+      <button class="mini-btn wide" id="btnCopyText" type="button">문구만 복사</button>
+    </div>
+  </div>
+
+  <!-- 힌트 광고 안내 -->
+  <div class="sheet-back" id="hintBack" hidden>
+    <div class="sheet ad-sheet" role="dialog" aria-modal="true" aria-labelledby="hintTitle">
+      <div class="grab" aria-hidden="true"></div>
+      <p class="sheet-kicker">힌트 · 광고 안내</p>
+      <h2 id="hintTitle">광고 한 편을 보면<br>보기 2개를 없애 드려요</h2>
+      <p class="sheet-desc">보상형 광고 1편(약 15초)이 끝나면 오답 보기 2개가 사라져요. 광고를 보지 않아도 문제는 그대로 풀 수 있어요.</p>
+      <p class="ad-note"><span class="ad-tag">AD</span> 보상형 광고 1편 · 약 15초</p>
+      <div class="sheet-acts">
+        <button class="cta gold" id="hintGo" type="button"><span class="ad-tag dark">AD</span><span>광고 보고 힌트 받기</span></button>
+        <button class="cta ghost" id="hintSkip" type="button">그냥 풀기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 정답/오답 해설 시트 -->
+  <div class="fb-back" id="fbBack" hidden>
+    <div class="fb-sheet" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+      <div class="grab" aria-hidden="true"></div>
+      <div class="fb-head">
+        <span class="fb-badge ok" id="fbBadge">정답</span>
+        <span class="fb-gain" id="fbGain">+20 XP</span>
+      </div>
+      <h2 class="fb-title" id="fbTitle">정확해요!</h2>
+      <p class="fb-why" id="fbWhy"></p>
+      <p class="fb-tip" id="fbTip"></p>
+      <button class="cta gold" id="btnNext" type="button">다음 문제</button>
+    </div>
+  </div>
+
+  <!-- 연습 부활(보상형) 안내 -->
+  <div class="sheet-back" id="reviveBack" hidden>
+    <div class="sheet ad-sheet" role="dialog" aria-modal="true" aria-labelledby="reviveTitle">
+      <div class="grab" aria-hidden="true"></div>
+      <p class="sheet-kicker">연습 · 부활 안내</p>
+      <h2 id="reviveTitle">하트를 다 썼어요<br>광고 한 편이면 한 번 더</h2>
+      <p class="sheet-desc">보상형 광고 1편(약 15초)을 끝까지 보면 하트 1개가 채워져 연습을 이어갈 수 있어요. 여기서 마쳐도 기록은 남아요.</p>
+      <p class="ad-note"><span class="ad-tag">AD</span> 보상형 광고 1편 · 약 15초</p>
+      <div class="sheet-acts">
+        <button class="cta gold" id="reviveGo" type="button"><span class="ad-tag dark">AD</span><span>광고 보고 이어서 풀기</span></button>
+        <button class="cta ghost" id="reviveStop" type="button">여기서 마치기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+
+<script src="assets/questions.js?v=1"></script>
+<script src="toss-adapter.js?v=1"></script>
+<script src="assets/app.js?v=1"></script>
+</body>
+</html>
