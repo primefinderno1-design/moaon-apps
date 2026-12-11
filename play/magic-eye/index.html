@@ -153,7 +153,7 @@
     box-shadow:0 4px 0 rgba(10,32,54,.36), 0 7px 12px rgba(10,32,54,.26), inset 0 -3px 5px rgba(110,150,190,.28);
     transition:transform .08s, box-shadow .08s}
   .badge .disc img{width:40px;height:40px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.22))}
-  .badge .tag{font-family:var(--round);font-size:10px;line-height:1;color:#fff;white-space:nowrap;
+  .badge .tag{font-family:var(--round);font-size:11.5px;line-height:1;color:#fff;white-space:nowrap;
     background:rgba(10,30,52,.74);padding:4px 8px 5px;border-radius:99px;
     box-shadow:0 2px 0 rgba(6,20,36,.28), inset 0 1px 0 rgba(255,255,255,.22)}
   .badge:active .disc{transform:translateY(3px);box-shadow:0 1px 0 rgba(10,32,54,.36), inset 0 -2px 4px rgba(110,150,190,.28)}
@@ -185,7 +185,7 @@
   .play .ptxt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;text-align:left}
   .play .ptxt b{font-family:var(--round);font-weight:400;font-size:21px;line-height:1.05;color:#fff;
     text-shadow:0 2.5px 0 #0B4A1D, 0 5px 8px rgba(6,44,16,.35);white-space:nowrap}
-  .play .ptxt small{font-family:var(--body);font-weight:700;font-size:11.5px;line-height:1.2;
+  .play .ptxt small{font-family:var(--body);font-weight:700;font-size:12.5px;line-height:1.2;
     color:rgba(255,255,255,.94);text-shadow:0 1px 1px rgba(6,44,16,.5);white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .play .arrow{margin-left:auto;flex:none;width:35px;height:35px;border-radius:50%;
@@ -194,9 +194,9 @@
     display:flex;align-items:center;justify-content:center}
   .play .arrow svg{fill:#22A93C;margin-left:2px}
   .links{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:2px 0 10px;flex:none}
-  .links button{font-family:var(--body);font-weight:700;font-size:11.5px;line-height:1;
-    color:#fff;text-shadow:0 1px 2px rgba(5,22,38,.85);padding:6px 3px}
-  .links i{font-style:normal;color:rgba(255,255,255,.5);font-size:10px}
+  .links button{font-family:var(--body);font-weight:700;font-size:12.5px;line-height:1;
+    color:#fff;text-shadow:0 1px 2px rgba(5,22,38,.85);padding:7px 4px}
+  .links i{font-style:normal;color:rgba(255,255,255,.6);font-size:12px}
 
   /* ── 플레이 ───────────────────────────── */
   #play{display:flex;flex-direction:column;height:100dvh;
@@ -212,7 +212,7 @@
   .phead .no{font-family:var(--round);font-size:17px;line-height:1;color:#fff;
     text-shadow:0 2px 0 rgba(7,26,42,.6), 0 0 10px rgba(7,26,42,.35)}
   .phead .no em{font-style:normal;font-size:12px;opacity:.8}
-  .phead .lv{font-family:var(--round);font-size:11px;line-height:1;padding:5px 9px;border-radius:99px;
+  .phead .lv{font-family:var(--round);font-size:12px;line-height:1;padding:5px 9px;border-radius:99px;
     border:2px solid #fff;box-shadow:0 2px 0 rgba(7,26,42,.3);white-space:nowrap}
   .phead .lv.easy{background:linear-gradient(180deg,#8CF78A,#2FB84C);color:#0B4A1D}
   .phead .lv.mid{background:linear-gradient(180deg,#9BD9FF,#2E8BE0);color:#053056}
@@ -228,7 +228,7 @@
     border:2px solid rgba(255,255,255,.6);box-shadow:0 2.5px 0 rgba(6,20,36,.3)}
   .phead .time span{font-family:var(--round);font-size:16px;line-height:28px;color:#fff;
     text-shadow:0 1.5px 0 rgba(7,24,42,.7)}
-  .phead .time i{font-style:normal;font-family:var(--round);font-size:10px;color:#CFE6FF}
+  .phead .time i{font-style:normal;font-family:var(--round);font-size:11px;color:#CFE6FF}
 
   .frame{position:relative;margin:0 9px;border-radius:20px;overflow:hidden;flex:0 1 auto;min-height:0;
     display:flex;flex-direction:column;background:#fff;
@@ -239,8 +239,8 @@
     box-shadow:0 0 0 2px rgba(255,255,255,.9)}
   .guides i.l{left:calc(50% - var(--period)/2 - 4px)}
   .guides i.r{left:calc(50% + var(--period)/2 - 4px)}
-  .guides .cap{position:absolute;bottom:5px;left:0;right:0;text-align:center;
-    font-family:var(--round);font-size:11px;color:#8A6A2E;letter-spacing:0}
+  .guides .cap{position:absolute;bottom:6px;left:0;right:0;text-align:center;
+    font-family:var(--round);font-size:12.5px;color:#7A5C22;letter-spacing:0}
   .plate{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#CBD9E6;
     display:flex;align-items:center;justify-content:center}
   .plate canvas{display:block;width:auto;height:auto;max-width:100%;max-height:100%}
@@ -281,9 +281,9 @@
   .opt.gone{opacity:.38;filter:saturate(.4)}
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}55%{transform:translateX(3px)}80%{transform:translateX(-2px)}}
 
-  .pmeta{margin:9px 12px 0;font-family:var(--body);font-weight:700;font-size:12px;color:#fff;text-align:center;
+  .pmeta{margin:9px 12px 0;font-family:var(--body);font-weight:700;font-size:12.5px;color:#fff;text-align:center;
     flex:none;text-shadow:0 1.5px 2px rgba(6,24,40,.7);letter-spacing:0}
-  .pmeta b{font-family:var(--round);font-weight:400;font-size:13px;color:#FFE9A8}
+  .pmeta b{font-family:var(--round);font-weight:400;font-size:13.5px;color:#FFE9A8}
   .hintbar{flex:none;display:flex;justify-content:center;padding-top:12px}
   .hint{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:50px;padding:0 22px;
     border-radius:99px;border:2.5px solid #8A5A00;
@@ -292,27 +292,40 @@
     color:#5B3A00;font-family:var(--round);font-size:14px;line-height:1}
   .hint img{width:24px;height:24px;filter:drop-shadow(0 1px 1px rgba(120,70,0,.35))}
   .hint:active{transform:translateY(3px);box-shadow:0 2px 0 #A66A00}
-  .hint .ad{font-family:var(--body);font-size:9px;font-weight:800;letter-spacing:.02em;color:#7A4A00;
+  .hint .ad{font-family:var(--body);font-size:10px;font-weight:800;letter-spacing:.02em;color:#7A4A00;
     background:#FFF3D0;border:1px solid #C99A3A;border-radius:5px;padding:3px 4px}
 
   /* ── 전체화면(집중) ────────────────────── */
   #zoom{position:fixed;inset:0;z-index:60;background:#08111C;display:flex;flex-direction:column;
     padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-  #zoom .zhead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;flex:none}
+  #zoom .zhead{display:flex;align-items:center;justify-content:space-between;padding:8px 14px 4px;flex:none}
   #zoom .zhead b{font-family:var(--round);font-size:13px;color:#AEB6C2}
   #zoom .zhead .t{display:flex;gap:8px}
-  #zoom .zbtn{height:34px;padding:0 13px;border-radius:11px;font-family:var(--round);font-size:12.5px;
+  #zoom .zbtn{height:34px;padding:0 14px;border-radius:11px;font-family:var(--round);font-size:13px;
     color:#EDEFF2;background:#232830;border:1.5px solid #39414D}
-  #zoom .stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+  #zoom .stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;
+    padding:2px 0}
   #zoom .wrap{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    width:100%;transform-origin:center center}
+    width:auto;max-width:100%;transform-origin:center center;flex:none}
+  /* 크기는 JS(fitZoom)가 화면에 맞춰 정한다 — 세로·가로 어디서도 잘리지 않게 */
   #zoom canvas{display:block;width:100%;height:auto}
-  #zoom.rot .wrap{transform:rotate(90deg);width:min(100%,calc(100dvh - 70px))}
-  #zoom .guides2{position:relative;height:44px;width:100%;flex:none}
-  #zoom .guides2 i{position:absolute;top:13px;width:7px;height:7px;border-radius:50%;background:#FFFFFF}
-  #zoom .guides2 i.l{left:calc(50% - var(--period2)/2 - 3.5px)}
-  #zoom .guides2 i.r{left:calc(50% + var(--period2)/2 - 3.5px)}
-  #zoom .ztip{padding:2px 0 16px;text-align:center;font-family:var(--round);font-size:12px;color:#6B7280;flex:none}
+  #zoom.rot .wrap{transform:rotate(90deg)}
+  /* 돌린 뒤에는 점 두 개가 화면 밖으로 밀려나므로 감춘다 */
+  #zoom.rot .guides2{display:none}
+  /* 점 두 개는 그림 위에 얹어 세로 여백을 먹지 않게 한다 */
+  #zoom .guides2{position:absolute;left:0;right:0;top:7px;height:26px;width:100%;z-index:2;pointer-events:none}
+  #zoom .guides2 i{position:absolute;top:4px;width:8px;height:8px;border-radius:50%;background:#FFFFFF;
+    box-shadow:0 0 0 1.5px rgba(4,12,22,.55), 0 0 7px rgba(255,255,255,.7)}
+  #zoom .guides2 i.l{left:calc(50% - var(--period2)/2 - 4px)}
+  #zoom .guides2 i.r{left:calc(50% + var(--period2)/2 - 4px)}
+  #zoom .zfoot{flex:none;display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 14px 14px}
+  #zoom .zrot{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;max-width:340px;
+    height:46px;border-radius:15px;color:#EAF3FF;font-family:var(--round);font-size:14px;
+    background:linear-gradient(180deg,#2A4560,#16304A);border:2px solid #4E779E;
+    box-shadow:0 3px 0 rgba(4,14,24,.7), inset 0 2px 0 rgba(255,255,255,.16)}
+  #zoom .zrot:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(4,14,24,.7)}
+  #zoom .zrot svg{fill:#9FC6E8}
+  #zoom .ztip{text-align:center;font-family:var(--round);font-size:13px;line-height:1.35;color:#8B98A8}
   #zoom.rot .ztip{display:none}
 
   /* ── 시트(게임 패널) ──────────────────── */
@@ -413,7 +426,7 @@
   .gcard{position:relative;background:linear-gradient(180deg,#FFFDF4,#FFF3D6);
     border:3px solid #B5843C;border-radius:24px;padding:18px 18px 20px;
     box-shadow:0 6px 0 rgba(120,80,20,.22), 0 16px 32px rgba(8,28,48,.28)}
-  .gcard .tk{display:inline-block;font-family:var(--round);font-size:11px;line-height:1;color:#8A6B3C;
+  .gcard .tk{display:inline-block;font-family:var(--round);font-size:12px;line-height:1;color:#8A6B3C;
     background:#FFF0C9;border:2px solid #E0C079;border-radius:99px;padding:5px 9px}
   .gcard h2{margin:11px 0 0;font-family:var(--round);font-weight:400;font-size:27px;line-height:1.2;
     color:#5A3D14;letter-spacing:-.01em}
@@ -421,7 +434,7 @@
   .gcard .hr{margin-top:16px;height:2px;background:linear-gradient(90deg,rgba(200,160,90,0),#D9BE86,rgba(200,160,90,0))}
   .gstats{margin-top:14px;display:flex;gap:18px}
   .gstats div{display:flex;flex-direction:column;gap:5px;min-width:0}
-  .gstats span{font-family:var(--body);font-size:11.5px;font-weight:700;color:#8A6B3C}
+  .gstats span{font-family:var(--body);font-size:12.5px;font-weight:700;color:#8A6B3C}
   .gstats b{font-family:var(--round);font-weight:400;font-size:20px;color:#5A3D14;line-height:1}
   .gstats b small{font-size:11px;color:#8A6B3C;margin-left:2px}
   .gnote{margin:14px 0 0;font-family:var(--body);font-size:12.5px;font-weight:600;color:#7A6338;line-height:1.65}
@@ -492,10 +505,10 @@
     .phead{height:40px}
     .guides{height:42px}
     .guides i{top:5px}
-    .guides .cap{font-size:10.5px;bottom:4px}
+    .guides .cap{font-size:12px;bottom:4px}
     .opts{margin-top:9px;gap:8px}
     .opt{min-height:51px;padding:6px 9px;font-size:14.5px}
-    .pmeta{margin-top:7px;font-size:11.5px}
+    .pmeta{margin-top:7px;font-size:12.5px}
     .hintbar{padding-top:6px}
     .hint{height:46px;font-size:13px}
   }
@@ -510,7 +523,7 @@
     .play .ptxt b{font-size:23px}
     .badge .disc{width:62px;height:62px}
     .badge .disc img{width:46px;height:46px}
-    .badge .tag{font-size:11px;padding:5px 9px}
+    .badge .tag{font-size:12px;padding:5px 9px}
     .tile .tn{font-size:24px}
   }
 </style>
@@ -2278,7 +2291,9 @@ window.ME_STAGES = [
       txt(el.pLv, levelLabel(st));
       el.pLv.className = 'lv ' + st.level;
       var r0 = rec(st.key);
-      el.pMeta.innerHTML = '성공률 <b>' + (st.success != null ? st.success + '%</b>' : '–</b>') +
+      /* 예전에는 앱에 박아 둔 '성공률 34%'를 보여 줬다. 실제 집계가 아니라
+         '첫 도전'과 나란히 놓이면 모순으로 읽혀서, 진짜 기준인 3별 목표 시간으로 바꿨다. */
+      el.pMeta.innerHTML = '3별 목표 <b>' + (st.t3 != null ? st.t3 + '초</b>' : '–</b>') +
         (r0 && r0.cleared ? ' · 내 최고 <b>' + fmt(r0.bestTime || 0) + '초</b>' : ' · 첫 도전');
     }
     txt(el.pTime, '0.0');
@@ -2481,8 +2496,9 @@ window.ME_STAGES = [
     }
 
     var btns;
-    /* 전면 광고로 이어지는 '다음 문제'에는 AD 배지를 달아 미리 알린다 */
-    var adTag = '<span class="ad">AD</span>';
+    /* 전면 광고로 이어지는 '다음 문제'에만 AD 배지를 단다 — 광고가 준비돼 있고
+       쿨다운을 지난 뒤에만 실제로 광고가 뜨므로, 그 조건일 때만 배지도 보인다. */
+    var adTag = nextAdDue() ? '<span class="ad">AD</span>' : '';
     if (isEndless) {
       btns = '<button class="btn primary" data-act="next">다음 문제' + adTag + '</button>' +
              '<button class="btn ghost" data-act="quit">그만두기</button>';
@@ -2502,7 +2518,8 @@ window.ME_STAGES = [
       '<div class="rrows">' + rows + '</div>' +
       (isEndless
         ? '<div class="pct">무한 도전 <b>' + r.solved + '문제</b>째 · 끝없이 이어집니다</div>'
-        : '<div class="pct">이 문제 <b>상위 ' + r.pct + '%</b> 속도의 기록입니다</div>') +
+        : '<div class="pct">난이도 <b>' + esc(levelLabel(r.st)) + '</b>' +
+          (r.st.t3 != null ? ' · 3별 목표 <b>' + r.st.t3 + '초</b>' : '') + '</div>') +
       '<div class="btns">' + btns + '</div>';
 
     // 이펙트(코인·콤보)가 먼저 보이도록 결과 패널은 0.42초 뒤에 슬라이드로 올라온다
@@ -2560,8 +2577,12 @@ window.ME_STAGES = [
     var n = parseInt(localStorage.getItem('me_ad_next_at') || '0', 10);
     return isFinite(n) ? n : 0;
   }
+  /* 지금 '다음 문제'를 누르면 정말 광고가 뜨는 상태인가 (배지·안내 시트의 조건) */
+  function nextAdDue() {
+    return nextAdReady() && Date.now() - lastNextAdAt() >= AD_NEXT_GAP;
+  }
   function adThen(go) {
-    if (!nextAdReady() || Date.now() - lastNextAdAt() < AD_NEXT_GAP) { go(); return; }
+    if (!nextAdDue()) { go(); return; }
     var s = sheet(
       '<div class="rtitle" style="text-shadow:2px 0 0 #12344F,-2px 0 0 #12344F,0 2px 0 #12344F,0 -2px 0 #12344F,0 4px 0 rgba(8,28,48,.35)">다음 문제로 갈까요?</div>' +
       '<div class="rsub">짧은 광고 1편을 본 뒤 다음 문제가 열립니다</div>' +
@@ -2641,7 +2662,7 @@ window.ME_STAGES = [
     var on = soundOn();
     var s = sheet(
       '<div class="stitle">설정</div>' +
-      '<div class="ssub">내 눈은 몇 등급? 매직아이 · v7</div>' +
+      '<div class="ssub">내 눈은 몇 등급? 매직아이 · v8</div>' +
       '<div class="rrows" style="margin-top:14px">' +
         '<div class="rrow"><span>효과음</span><b data-act="sound" style="cursor:pointer">' + (on ? '켜짐' : '꺼짐') + '</b></div>' +
         '<div class="rrow"><span>진행 기록 지우기</span><b data-act="reset" style="cursor:pointer;color:#C2410C">지우기</b></div>' +
@@ -2700,7 +2721,7 @@ window.ME_STAGES = [
   }
   function stageShareText(r) {
     return '내 눈은 몇 등급? 매직아이 ' + (r.st.no) + '번 · ' + r.st.answer + '\n' +
-      fmt(r.t) + '초에 봤어요 (별 ' + r.stars + '/3, 상위 ' + r.pct + '% 속도)\n' +
+      fmt(r.t) + '초에 봤어요 (별 ' + r.stars + '/3)\n' +
       '이 매직아이, 너도 보이나요?';
   }
   function endlessShareText(r) {
@@ -2773,32 +2794,53 @@ window.ME_STAGES = [
     box.id = 'zoom';
     box.innerHTML =
       '<div class="zhead"><b>크게 보기</b><div class="t">' +
-        '<button class="zbtn" data-act="rot">가로로 보기</button>' +
         '<button class="zbtn" data-act="close">닫기</button>' +
       '</div></div>' +
       '<div class="stage"><div class="wrap">' +
         '<div class="guides2"><i class="l"></i><i class="r"></i></div>' +
         '<canvas aria-label="입체 그림 크게 보기"></canvas>' +
       '</div></div>' +
-      '<div class="ztip">폰을 가로로 돌리면 더 커집니다</div>';
+      '<div class="zfoot">' +
+        '<button class="zrot" data-act="rot">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 7.7 10h-2.2A5.8 5.8 0 1 1 12 6.2c1.4 0 2.7.5 3.7 1.4h-2.3v2h5.6V4h-2v2.1A7.9 7.9 0 0 0 12 4z"/></svg>' +
+          '<em data-rot style="font-style:normal">가로로 보기 · 더 크게</em>' +
+        '</button>' +
+        '<div class="ztip">점 두 개가 세 개로 보이면 초점이 맞은 거예요</div>' +
+      '</div>';
     document.body.appendChild(box);
     var cv = box.querySelector('canvas');
     if (window.MERender) MERender.paint(cv, st);
-    var setP2 = function () {
+    var stageEl = box.querySelector('.stage');
+    var RATIO = (window.MERender && MERender.W ? MERender.W / MERender.H : 880 / 1020);
+    /* 화면(세로·가로·돌림)에 맞춰 그림 크기를 정한다 — 넘쳐서 잘리지 않게 */
+    function fitZoom() {
+      var W = stageEl.clientWidth, H = stageEl.clientHeight;
+      if (!W || !H) return;
+      var rot = box.classList.contains('rot');
+      var w = rot ? Math.min(H, W * RATIO) : Math.min(W, H * RATIO);
+      cv.style.width = Math.floor(w) + 'px';
+      cv.style.height = Math.floor(w / RATIO) + 'px';
+    }
+    var onResize = function () { fitZoom(); setP2(); };
+    function setP2() {
       var r = cv.getBoundingClientRect();
       var w = box.classList.contains('rot') ? r.height : r.width;
       document.documentElement.style.setProperty('--period2', (w * DMG_PERIOD) + 'px');
-    };
-    setTimeout(setP2, 80);
-    setTimeout(setP2, 420);
+    }
+    fitZoom();
+    setTimeout(onResize, 80);
+    setTimeout(onResize, 420);
+    window.addEventListener('resize', onResize);
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-act]');
       if (!b) return;
-      if (b.dataset.act === 'close') box.remove();
+      if (b.dataset.act === 'close') { window.removeEventListener('resize', onResize); box.remove(); }
       if (b.dataset.act === 'rot') {
         box.classList.toggle('rot');
-        b.textContent = box.classList.contains('rot') ? '세로로 보기' : '가로로 보기';
-        setTimeout(setP2, 240);
+        b.querySelector('[data-rot]').textContent = box.classList.contains('rot')
+          ? '세로로 보기 · 원래 방향' : '가로로 보기 · 더 크게';
+        fitZoom();
+        setTimeout(onResize, 260);
       }
     });
   }
@@ -2872,6 +2914,5 @@ window.ME_STAGES = [
   };
 })();
 </script>
-
 </body>
 </html>
