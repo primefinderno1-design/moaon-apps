@@ -223,9 +223,9 @@ body::after {
   76% { transform: translateY(-9px) scale(.99, 1.02); }
   100% { transform: translateY(0) scale(1, 1); }
 }
-/* 하트 */
-.stage.play-heart .head { animation: csHeartHead 1.1s ease-in-out 2 both !important; }
-@keyframes csHeartHead { 0%, 100% { transform: rotate(0) scale(1); } 45% { transform: rotate(-3deg) scale(1.03); } }
+/* 하트 — 머리 그룹 변형은 일부 기기에서 계단 이음매가 보여 몸 전체로 대신한다 */
+.stage.play-heart .fig { animation: csHeartBody 1.1s ease-in-out 2 both; }
+@keyframes csHeartBody { 0%, 100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-4px) scale(1.012); } }
 /* 춤 */
 .stage.play-dance .fig { animation: csDance 1.05s ease-in-out 3 both; }
 @keyframes csDance {
