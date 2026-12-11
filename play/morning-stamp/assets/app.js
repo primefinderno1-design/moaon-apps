@@ -765,8 +765,8 @@
   /* ── 인증 카드 (Canvas) ─────────────────── */
   var heroImg = null, dawnImg = null;
   function loadImages() {
-    heroImg = new Image(); heroImg.src = 'assets/hero.webp?v=1';
-    dawnImg = new Image(); dawnImg.src = 'assets/dawn-full.webp?v=1';
+    heroImg = new Image(); heroImg.src = 'assets/hero.webp?v=2';
+    dawnImg = new Image(); dawnImg.src = 'assets/dawn-full.webp?v=2';
   }
   function cover(ctx, img, x, y, w, h) {
     if (!img || !img.width) return;
