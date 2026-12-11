@@ -2721,13 +2721,13 @@
       part(lx, ly, '#ffffff', { kind: 'spark', vx: U.rand(-260, 260), vy: U.rand(-260, 120), size: U.rand(1.6, 3.2), life: U.rand(0.3, 0.6) });
     }
     if (byPlayer) {
-      screenFlash(f.light, big ? 0.4 : 0.24);
+      screenFlash(f.light, big ? 0.3 : 0.19);
       shake(big ? 5.2 : 3.2);
       floatText(lx, ly - 6, '점령!', big ? '#fff0b4' : '#c6ffe2', big ? 24 : 19, big ? 54 : 44);
       if (big) TW.Sfx.bigCapture(); else TW.Sfx.capture();
       TW.haptic('success');
     } else {
-      screenFlash(t.owner === 0 ? '#dfe9f5' : F[t.owner].light, 0.14);
+      screenFlash(t.owner === 0 ? '#dfe9f5' : F[t.owner].light, 0.1);
       shake(big ? 4 : 2.2);
       if (wasOwner === 1) {
         floatText(lx, ly - 6, '빼앗김', '#ffb4a8', 17, 40);
@@ -2773,7 +2773,7 @@
       }
       shake(4.5);
       TW.Sfx.boom();
-      screenFlash('#dceaff', 0.22);
+      screenFlash('#dceaff', 0.16);
       t.bounce = 1;
     }
 
@@ -3582,7 +3582,7 @@
     if (G.flash > 0.01) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.fillStyle = U.rgba(G.flashColor, Math.min(0.5, G.flash * 0.5));
+      ctx.fillStyle = U.rgba(G.flashColor, Math.min(0.34, G.flash * 0.4));
       ctx.fillRect(0, 0, W, H);
       ctx.restore();
     }
