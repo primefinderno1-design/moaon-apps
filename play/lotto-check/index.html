@@ -534,7 +534,7 @@
   <div class="grab"></div>
   <h3 id="adTitle">잠깐, 광고 안내</h3>
   <p class="lead" id="adLead">이 화면은 광고를 본 뒤 열립니다. 광고를 보지 않고도 그대로 볼 수 있어요.</p>
-  <div class="adbox">광고는 화면을 가리지 않는 전면 1회만 표시되며, 앱 안에서 자동으로 재생되지 않습니다. 하단 배너 광고는 사용하지 않습니다.</div>
+  <div class="adbox">광고는 결과 화면 직전에 전면 1회만 표시되며, 앱 안에서 자동으로 재생되지 않습니다. 하단 배너 광고는 쓰지 않고, 광고를 보지 않아도 모든 확인 기능을 그대로 쓸 수 있습니다.</div>
   <div class="btns">
     <button class="btn gold wide" id="adGo"><span class="adbadge">AD</span><span id="adGoLabel">광고 보고 확인하기</span></button>
     <button class="btn ghost wide" id="adSkip">광고 없이 확인하기</button>
@@ -1266,7 +1266,7 @@ function pensionResult(g, no){
     '</div>';
 
   // 당첨번호와 내 번호 비교
-  const mine = String(no).split('').map(d=>'<span class="dg small">'+d+'</span>').join('');
+  const mine = String(no).split('').map((d,i)=>'<span class="dg small'+(d===String(p.no)[i]?' hit':'')+'">'+d+'</span>').join('');
   body += '<div style="margin:16px 0 0;text-align:center">'+
     '<div style="font-size:10.5px;color:#8FA0BC;font-weight:700;margin-bottom:7px">당첨번호</div>'+
     '<div class="pg-num"><span class="dg small" style="background:linear-gradient(180deg,#FFE9B8,#EFC263);color:#2B1B00">'+p.g+'조</span><span style="width:5px"></span>'+digitsHTML(p.no,'small',null)+'</div>'+
