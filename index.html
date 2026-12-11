@@ -112,15 +112,27 @@
   .tab.active .n{color:rgba(10,19,34,.62)}
   @media (hover:hover){ .tab:not(.active):hover{border-color:rgba(127,168,255,.4);color:#E6EEFF} }
 
-  /* app grid */
+  /* app grid: 모바일 2열 → 3열 → PC 5열 (토스 15종이 5×3으로 빈칸 없이) */
   .grid{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:8px;
   }
   @media (min-width:560px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px} }
-  @media (min-width:900px){ .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px} }
+  @media (min-width:900px){ .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:11px} }
+  .grid[hidden]{display:none}
   .app[hidden]{display:none!important}
+  /* 홀수로 남은 마지막 카드는 모바일에서 반폭 그대로 가운데로 */
+  @media (max-width:559px){
+    .grid > .solo{grid-column:1 / -1;justify-self:center;width:calc(50% - 4px)}
+  }
+
+  /* 웹 게임 구역 */
+  .websec{margin-top:20px;padding-top:15px;border-top:1px solid rgba(255,255,255,.08)}
+  .websec[hidden]{display:none}
+  .sec-title{margin:0 2px 10px;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--label)}
+  .grid-web{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media (min-width:560px){ .grid-web{grid-template-columns:repeat(3,minmax(0,1fr))} }
 
   .app{
     position:relative;
@@ -192,12 +204,13 @@
   }
   html.test-mode .app{padding-bottom:20px}
 
-  /* bottom links */
+  /* bottom links: 모바일 2열(마지막 가운데) → PC 5열 한 줄 */
   .more{
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
-    margin-top:18px;
+    margin-top:20px;
   }
-  @media (min-width:560px){ .more{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px} }
+  @media (min-width:900px){ .more{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px} }
+  @media (max-width:899px){ .more > .mini:last-child{grid-column:1 / -1;justify-self:center;width:calc(50% - 4px)} }
   .mini{
     display:flex;align-items:center;gap:9px;
     padding:10px 11px;
@@ -255,30 +268,6 @@
       <a class="web" href="./play/giveaway-finder/">웹</a>
     </div>
 
-    <div class="app has-chip" data-cat="quiz">
-      <a class="main" href="https://minion.toss.im/V4dovDVg" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/daily-korean-v2.svg" width="38" height="38" alt="우리말 나드리 아이콘">
-        <span class="txt">
-          <span class="name">우리말 나드리</span>
-          <span class="desc">맞춤법·속담 3문제</span>
-        </span>
-      </a>
-      <span class="chip">NEW</span>
-      <a class="web" href="./play/daily-korean/">웹</a>
-    </div>
-
-    <div class="app has-chip" data-cat="play">
-      <a class="main" href="https://minion.toss.im/NfNrgc0t" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/malang-gongbang.svg" width="38" height="38" alt="말랑이 공방 아이콘">
-        <span class="txt">
-          <span class="name">말랑이 공방</span>
-          <span class="desc">촉감 ASMR 도감 12종</span>
-        </span>
-      </a>
-      <span class="chip">NEW</span>
-      <a class="web" href="./play/malang-gongbang/">웹</a>
-    </div>
-
     <div class="app has-chip" data-cat="life">
       <a class="main" href="https://tossminiapp.com/d/lotto-check-kr" target="_blank" rel="noopener noreferrer">
         <img class="ico" src="icons/lotto-check.webp" width="38" height="38" alt="로또연금 당첨확인 아이콘">
@@ -289,18 +278,6 @@
       </a>
       <span class="chip">NEW</span>
       <a class="web" href="./play/lotto-check/">웹</a>
-    </div>
-
-    <div class="app has-chip" data-cat="quiz">
-      <a class="main" href="https://tossminiapp.com/d/daily-quiz5" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/daily-quiz.webp" width="38" height="38" alt="하루 5문제 상식 퀴즈 아이콘">
-        <span class="txt">
-          <span class="name">하루 5문제 상식 퀴즈</span>
-          <span class="desc">매일 상식 5문제</span>
-        </span>
-      </a>
-      <span class="chip">NEW</span>
-      <a class="web" href="./play/daily-quiz/">웹</a>
     </div>
 
     <div class="app has-chip" data-cat="life">
@@ -315,28 +292,38 @@
       <a class="web" href="./play/morning-stamp/">웹</a>
     </div>
 
-    <div class="app has-chip" data-cat="play">
-      <a class="main" href="https://tossminiapp.com/d/character-studio-kr" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/character-studio.webp" width="38" height="38" alt="캐릭터 꾸미기공방 아이콘">
+    <div class="app" data-cat="life">
+      <a class="main" href="https://tossminiapp.com/d/duredeal" target="_blank" rel="noopener noreferrer">
+        <img class="ico" src="icons/duredeal.webp" width="38" height="38" alt="두레 Deal 아이콘">
         <span class="txt">
-          <span class="name">캐릭터 꾸미기공방</span>
-          <span class="desc">클레이 피규어 꾸미기</span>
+          <span class="name">두레 Deal</span>
+          <span class="desc">함께 살수록 할인</span>
         </span>
       </a>
-      <span class="chip">NEW</span>
-      <a class="web" href="./play/character-studio/">웹</a>
     </div>
 
-    <div class="app has-chip" data-cat="play">
-      <a class="main" href="https://tossminiapp.com/d/moktak-healing-kr" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="play/moktak-healing/assets/icon.webp" width="38" height="38" alt="묵언목탁 염주힐링 아이콘">
+    <div class="app has-chip" data-cat="quiz">
+      <a class="main" href="https://minion.toss.im/V4dovDVg" target="_blank" rel="noopener noreferrer">
+        <img class="ico" src="icons/daily-korean-v2.svg" width="38" height="38" alt="우리말 나드리 아이콘">
         <span class="txt">
-          <span class="name">묵언목탁 염주힐링</span>
-          <span class="desc">목탁·염주 108배</span>
+          <span class="name">우리말 나드리</span>
+          <span class="desc">맞춤법·속담 3문제</span>
         </span>
       </a>
       <span class="chip">NEW</span>
-      <a class="web" href="./play/moktak-healing/">웹</a>
+      <a class="web" href="./play/daily-korean/">웹</a>
+    </div>
+
+    <div class="app has-chip" data-cat="quiz">
+      <a class="main" href="https://tossminiapp.com/d/daily-quiz5" target="_blank" rel="noopener noreferrer">
+        <img class="ico" src="icons/daily-quiz.webp" width="38" height="38" alt="하루 5문제 상식 퀴즈 아이콘">
+        <span class="txt">
+          <span class="name">하루 5문제 상식 퀴즈</span>
+          <span class="desc">매일 상식 5문제</span>
+        </span>
+      </a>
+      <span class="chip">NEW</span>
+      <a class="web" href="./play/daily-quiz/">웹</a>
     </div>
 
     <div class="app" data-cat="quiz">
@@ -372,6 +359,53 @@
       <a class="web" href="./play/fortune-lotto/">웹</a>
     </div>
 
+    <div class="app has-chip" data-cat="quiz">
+      <a class="main" href="https://tossminiapp.com/d/thisweek6" target="_blank" rel="noopener noreferrer">
+        <img class="ico" src="icons/thisweek6.webp" width="38" height="38" alt="이번주6 아이콘">
+        <span class="txt">
+          <span class="name">이번주6</span>
+          <span class="desc">로또 번호 6개 저장</span>
+        </span>
+      </a>
+      <span class="chip age">19</span>
+    </div>
+
+    <div class="app has-chip" data-cat="play">
+      <a class="main" href="https://minion.toss.im/NfNrgc0t" target="_blank" rel="noopener noreferrer">
+        <img class="ico" src="icons/malang-gongbang.svg" width="38" height="38" alt="말랑이 공방 아이콘">
+        <span class="txt">
+          <span class="name">말랑이 공방</span>
+          <span class="desc">촉감 ASMR 도감 12종</span>
+        </span>
+      </a>
+      <span class="chip">NEW</span>
+      <a class="web" href="./play/malang-gongbang/">웹</a>
+    </div>
+
+    <div class="app has-chip" data-cat="play">
+      <a class="main" href="https://tossminiapp.com/d/character-studio-kr" target="_blank" rel="noopener noreferrer">
+        <img class="ico" src="icons/character-studio.webp" width="38" height="38" alt="캐릭터 꾸미기공방 아이콘">
+        <span class="txt">
+          <span class="name">캐릭터 꾸미기공방</span>
+          <span class="desc">클레이 피규어 꾸미기</span>
+        </span>
+      </a>
+      <span class="chip">NEW</span>
+      <a class="web" href="./play/character-studio/">웹</a>
+    </div>
+
+    <div class="app has-chip" data-cat="play">
+      <a class="main" href="https://tossminiapp.com/d/moktak-healing-kr" target="_blank" rel="noopener noreferrer">
+        <img class="ico" src="play/moktak-healing/assets/icon.webp" width="38" height="38" alt="묵언목탁 염주힐링 아이콘">
+        <span class="txt">
+          <span class="name">묵언목탁 염주힐링</span>
+          <span class="desc">목탁·염주 108배</span>
+        </span>
+      </a>
+      <span class="chip">NEW</span>
+      <a class="web" href="./play/moktak-healing/">웹</a>
+    </div>
+
     <div class="app has-chip" data-cat="play">
       <a class="main" href="https://tossminiapp.com/d/drinking-party-kr" target="_blank" rel="noopener noreferrer">
         <img class="ico" src="icons/party.webp" width="38" height="38" alt="술자리게임파티 아이콘">
@@ -384,27 +418,6 @@
       <a class="web" href="./play/drinking-games/">웹</a>
     </div>
 
-    <div class="app" data-cat="life">
-      <a class="main" href="https://tossminiapp.com/d/duredeal" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/duredeal.webp" width="38" height="38" alt="두레 Deal 아이콘">
-        <span class="txt">
-          <span class="name">두레 Deal</span>
-          <span class="desc">함께 살수록 할인</span>
-        </span>
-      </a>
-    </div>
-
-    <div class="app has-chip" data-cat="quiz">
-      <a class="main" href="https://tossminiapp.com/d/thisweek6" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/thisweek6.webp" width="38" height="38" alt="이번주6 아이콘">
-        <span class="txt">
-          <span class="name">이번주6</span>
-          <span class="desc">로또 번호 6개 저장</span>
-        </span>
-      </a>
-      <span class="chip age">19</span>
-    </div>
-
     <div class="app" data-cat="play">
       <a class="main" href="https://tossminiapp.com/d/back-to-born" target="_blank" rel="noopener noreferrer">
         <img class="ico" src="icons/backtoborn.webp" width="38" height="38" alt="빽투더본 아이콘">
@@ -414,6 +427,12 @@
         </span>
       </a>
     </div>
+
+  </div>
+
+  <section class="websec" id="websec">
+    <h2 class="sec-title">웹 게임</h2>
+    <div class="grid grid-web">
 
     <div class="app has-chip" data-cat="play">
       <a class="main" href="./play/territory-war/">
@@ -448,8 +467,8 @@
       <span class="chip web">웹</span>
     </div>
 
-  </div>
-
+    </div>
+  </section>
   <div class="more">
 
     <a class="mini" href="https://seoi-business-hub.primefinder.chatgpt.site/" target="_blank" rel="noopener noreferrer">
@@ -511,10 +530,19 @@
   (function () {
     var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
     var apps = Array.prototype.slice.call(document.querySelectorAll('.app[data-cat]'));
+    var grids = Array.prototype.slice.call(document.querySelectorAll('.grid'));
+    var websec = document.getElementById('websec');
     function apply(filter) {
       apps.forEach(function (el) {
         el.hidden = filter !== 'all' && el.getAttribute('data-cat') !== filter;
       });
+      grids.forEach(function (g) {
+        var vis = Array.prototype.slice.call(g.querySelectorAll('.app')).filter(function (el) { return !el.hidden; });
+        vis.forEach(function (el) { el.classList.remove('solo'); });
+        g.hidden = vis.length === 0;
+        if (vis.length % 2 === 1) vis[vis.length - 1].classList.add('solo');
+      });
+      if (websec) websec.hidden = document.querySelectorAll('.grid-web .app:not([hidden])').length === 0;
     }
     tabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
