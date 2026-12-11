@@ -661,7 +661,7 @@
       <div class="adhead"><span class="adtag">AD</span><span>광고 안내</span></div>
       <canvas class="adblob" id="adBlob" width="276" height="276"></canvas>
       <h2 id="adTitle">말랑이 하나를<br>바로 열어 볼까요?</h2>
-      <p class="adbody" id="adBody">짧은 광고 한 편이 나와요. 광고가 끝나면 <b id="adName">구름 솜사탕</b>이 도감에 영구로 열려요.</p>
+      <p class="adbody" id="adBody"><b id="adName">구름 솜사탕</b> 해금! 짧은 광고 한 편이 나오고, 광고가 끝나면 도감에 영구로 남아요.</p>
       <p class="adnote"><span class="adtag">AD</span><span>리워드 광고 1편 · 끝나면 바로 해금</span></p>
       <div class="adacts">
         <button class="adgo" id="adGo" type="button"><span class="adtag">AD</span><span>광고 보고 바로 해금하기</span></button>
@@ -831,6 +831,7 @@ function specialMat(){
 }
 function isUnlocked(m){
   if(!m.need) return true;
+  if(state.adUnlocked[m.id]) return true;
   if(state.total >= m.need) return true;
   return specialMat().id === m.id;
 }
