@@ -142,6 +142,12 @@
   .me-grid b.num{color:var(--gold-2)}
   .me-grid em{font-style:normal;font-size:13px;color:var(--gold-3);margin-left:5px}
   .me-line{margin:11px 0 0;font-size:15px;line-height:1.72;color:var(--text-2);word-break:keep-all}
+  /* 점수·등급 근거 한 줄 — 오늘 일진 × 내 일간 */
+  .me-why{position:relative;margin:9px 0 0;padding:8px 10px 8px 12px;border-radius:10px;
+    background:rgba(232,197,123,.075);box-shadow:inset 0 0 0 1px rgba(232,197,123,.18);
+    font-size:13.5px;line-height:1.62;color:#EADFC6;word-break:keep-all}
+  .me-why::before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:2.5px;border-radius:2px;background:linear-gradient(180deg,#F2DCA8,#C29F63)}
+  .me-why b{color:var(--gold-2);font-weight:700}
   .me-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
   .me-chips span{font-size:13px;color:var(--gold-3);border:1px solid var(--line);border-radius:999px;padding:3px 8px;background:rgba(232,197,123,.045)}
   .top-edit{
@@ -1074,6 +1080,81 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
 .sheet .sec{display:block;gap:0;margin:0}
 .sheet .sec::before{content:none}
 
+/* ══ 홈 화면 추가 안내 칩 (누르면 시트) ═════════════ */
+.addhome{
+  display:flex;align-items:center;gap:2px;
+  margin:-2px 0 13px;
+  border-radius:13px;
+  border:1.5px solid rgba(255,212,121,.26);
+  background:linear-gradient(180deg, rgba(255,212,121,.11), rgba(255,212,121,.04));
+  box-shadow:0 2px 0 rgba(30,16,6,.45), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.addhome .ah-main{
+  flex:1 1 auto;display:flex;align-items:center;gap:8px;min-width:0;
+  padding:9px 4px 9px 12px;
+  border:0;background:none;cursor:pointer;text-align:left;
+  font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.01em;color:#F1E2C4;
+}
+.addhome .ah-ic{
+  flex:0 0 auto;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;
+  background:rgba(255,212,121,.16);border:1px solid rgba(255,212,121,.34);
+  font-size:11px;font-weight:800;line-height:1;color:#FFD479;
+}
+.addhome .ah-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addhome .ah-x{
+  flex:0 0 auto;width:34px;height:34px;margin-right:3px;
+  border:0;background:none;cursor:pointer;color:#8C7B63;font-size:12px;line-height:1;
+}
+
+/* ══ 7일 출석 스탬프 ════════════════════════════ */
+.attend{
+  margin:16px 0 4px;padding:11px 13px 12px;
+  border-radius:15px;
+  border:1.5px solid rgba(255,212,121,.2);
+  background:linear-gradient(180deg, rgba(255,212,121,.09), rgba(255,212,121,.025));
+  box-shadow:0 2px 0 rgba(30,16,6,.4), inset 0 1px 0 rgba(255,255,255,.07);
+}
+.attend .at-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.attend .at-h b{
+  font-family:var(--round);font-weight:400;font-size:13.5px;letter-spacing:.01em;color:#FFE7AC;
+}
+.attend .at-line{font-size:11.5px;font-weight:800;color:#E6B45F;letter-spacing:-.01em}
+.attend .at-line em{font-style:normal;color:#FFD479}
+.attend .at-days{display:flex;gap:5px;margin-top:9px}
+.attend .at-day{
+  flex:1 1 0;height:30px;border-radius:9px;
+  display:grid;place-items:center;
+  font-size:10.5px;font-weight:800;line-height:1;
+  color:#6C604F;
+  background:rgba(255,255,255,.04);
+  border:1.5px solid rgba(255,255,255,.07);
+}
+.attend .at-day.on{
+  color:#3A2506;
+  background:linear-gradient(180deg,#FFE7A6,#E8B44C 62%,#C98E1C);
+  border-color:#FFD479;
+  box-shadow:0 2px 0 rgba(120,70,10,.55), inset 0 1px 0 rgba(255,255,255,.6);
+}
+.attend .at-day.today{outline:1.5px solid rgba(255,150,110,.6);outline-offset:1px}
+
+/* ══ 친구에게 자랑하고 1세트 더 (선택 버튼) ══════ */
+.share-again{
+  width:100%;margin-top:9px;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  border:1.5px solid rgba(255,212,121,.42);
+  border-radius:16px;padding:12px 14px;
+  background:linear-gradient(180deg, rgba(255,212,121,.15), rgba(255,212,121,.05));
+  box-shadow:0 3px 0 rgba(60,20,30,.42), inset 0 1px 0 rgba(255,255,255,.14);
+  font-family:var(--round);font-weight:400;font-size:15.5px;color:#FFE7AC;
+  cursor:pointer;
+}
+.share-again small{
+  display:block;margin-top:1px;
+  font-family:inherit;font-size:11.5px;font-weight:700;color:#C6B08A;
+}
+.share-again:active{transform:translateY(2px)}
+.share-again[disabled]{opacity:.45}
+
 </style>
 </head>
 <body>
@@ -1094,9 +1175,18 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
     </header>
 
     <div class="hud">
-      <span class="pill"><img src="assets/ico_ticket.webp" alt=""><b id="hudTickets">3</b><em>세트 남음</em></span>
+      <span class="pill"><img src="assets/ico_ticket.webp" alt=""><b id="hudTickets">1</b><em id="hudTicketSub">무료 · 최대 3+1</em></span>
       <span class="pill flame"><img src="assets/ico_flame.webp" alt=""><b id="hudStreak">0</b><em>일 연속</em></span>
       <span class="today-chip" id="hudDate">오늘</span>
+    </div>
+
+    <!-- 홈 화면 추가 안내 (1줄 칩 · 닫을 수 있음) -->
+    <div class="addhome" id="addHomeBar">
+      <button type="button" class="ah-main" id="addHomeChip" aria-label="홈 화면에 추가하는 방법 보기">
+        <span class="ah-ic" aria-hidden="true">⋮</span>
+        <span class="ah-tx">홈 화면에 추가하면 매일 바로 열려요</span>
+      </button>
+      <button type="button" class="ah-x" id="addHomeClose" aria-label="홈 화면 추가 안내 닫기">✕</button>
     </div>
 
     <div class="mascot-stage" id="mascotStage" role="button" tabindex="0" aria-label="운세도사 고양이에게 인사하기">
@@ -1151,7 +1241,7 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
             <b class="num" id="meScore">—</b><em id="meGrade">—</em>
           </div>
         </div>
-        <p class="me-line" id="meLine">—</p>
+        <p class="me-why" id="meWhy">—</p>
         <div class="me-chips" id="meChips"></div>
       </div>
 
@@ -1159,10 +1249,16 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
         <span class="ci" aria-hidden="true"><img src="assets/ico_ticket.webp" alt=""></span>
         <span class="ct">
           <b>오늘의 행운 복권 긁기</b>
-          <small id="ctaSub">하루 1세트 무료 · 광고 보면 최대 3세트</small>
+          <small id="ctaSub">하루 1세트 무료 · 광고 최대 2세트<br>공유 +1세트</small>
         </span>
         <span class="ca" aria-hidden="true">→</span>
       </button>
+    </div>
+
+    <!-- 7일 출석 스탬프 (앱을 열면 자동으로 찍힘) -->
+    <div class="attend" id="attendCard">
+      <div class="at-h"><b>7일 출석 · 매일 한 번</b><span class="at-line" id="atLine">오늘 출석 완료!</span></div>
+      <div class="at-days" id="atDays"></div>
     </div>
 
     <h2 class="sec">내 사주 풀이</h2>
@@ -1462,7 +1558,7 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
   <section class="view hidden" id="viewLotto">
     <div class="vhead">
       <button type="button" class="back" data-back aria-label="메뉴로">←</button>
-      <div class="vt"><h2>행운 복권 &amp; 부적</h2><p>하루 1세트 무료 · 광고 보면 최대 3세트</p></div>
+      <div class="vt"><h2>행운 복권 &amp; 부적</h2><p>하루 1세트 무료 · 광고 최대 2세트 · 공유 +1세트</p></div>
     </div>
     <div class="vbody">
       <div class="ticket" id="ticket">
@@ -1503,7 +1599,10 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
         <span class="arw" aria-hidden="true">↓</span>
       </button>
 
-      <button type="button" class="again" id="againBtn"><span class="ad-badge hidden" id="againAd">AD</span><span id="againLabel">한 번 더 긁기<small id="againSub">광고 한 편 보고 +1장</small></span></button>
+      <button type="button" class="again" id="againBtn"><span class="ad-badge hidden" id="againAd">AD</span><span id="againLabel">한 번 더 긁기<small id="againSub">광고 한 편 보고 +1세트</small></span></button>
+      <button type="button" class="share-again hidden" id="shareBtn">
+        <span><span id="shareLabel">친구에게 자랑하고 1세트 더</span><small id="shareSub">오늘 한 번 · 공유하면 한 세트 더 긁어요</small></span>
+      </button>
       <p class="quota" id="quotaTxt">—</p>
 
       <!-- 결과 근거: 왜 이 번호가 나왔는지 -->
@@ -1544,6 +1643,19 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
     <p class="sub" id="adGateSub">짧은 광고(약 15~30초)를 끝까지 보면 바로 한 세트를 더 긁을 수 있어요. 보기 싫으면 그냥 닫아도 오늘 몫은 그대로 남아 있어요.</p>
     <button type="button" class="ad-go" id="adGateGo"><span class="ad-badge">AD</span><span>광고 보고 행운 번호 1세트 더 받기</span></button>
     <button type="button" class="ad-no" id="adGateNo">광고 없이 그만두기</button>
+  </div>
+</div>
+
+<!-- 홈 화면 추가 안내 시트 -->
+<div class="sheet-wrap hidden" id="homeGate" aria-hidden="true">
+  <div class="sheet-bg" id="homeGateBg"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="homeGateTitle">
+    <div class="grab"></div>
+    <p class="ad-eyebrow">홈 화면</p>
+    <h3 id="homeGateTitle">홈 화면에 추가하면 매일 바로 열 수 있어요</h3>
+    <p class="sub">토스 앱 오른쪽 위 <b>⋮</b> 를 누르고 <b>홈 화면에 추가</b>를 고르면, 오늘의 운세와 새 복권이 00시에 열릴 때 바로 확인할 수 있어요.</p>
+    <button type="button" class="ad-go" id="homeGateOk">알겠어요</button>
+    <button type="button" class="ad-no" id="homeGateNo">다시 보지 않기</button>
   </div>
 </div>
 
@@ -1902,6 +2014,22 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
     if (controls(todayEl, myEl)) return 'gukga';
     return 'aguk';
   }
+  /* 점수·등급이 왜 나왔는지 한 줄로 — 오늘 일진과 내 일간의 관계
+     예) 경신(庚申)일 금 기운, 내 일간 목(木)과 상생(相生)해 87점 · 상길이 나왔어요 */
+  var JOSA = {
+    목: { wa: '과', ul: '을', i: '이' },
+    화: { wa: '와', ul: '를', i: '가' },
+    토: { wa: '와', ul: '를', i: '가' },
+    금: { wa: '과', ul: '을', i: '이' },
+    수: { wa: '와', ul: '를', i: '가' }
+  };
+  var SCORE_WHY = {
+    saenga: function (me, j) { return '내 일간 ' + me + j.wa + ' 상생(相生)해 '; },
+    biga: function (me, j) { return '내 일간도 ' + me + (j.i === '이' ? '이라' : '라') + ' 힘이 겹쳐 '; },
+    seolgi: function (me, j) { return '내 일간 ' + me + j.wa + ' 기운을 나눠 주느라 조금 빠져 '; },
+    gukga: function (me, j) { return '내 일간 ' + me + j.ul + ' 눌러 흐름이 무거워 '; },
+    aguk: function (me, j) { return '내 일간 ' + me + j.i + ' 쥐는 자리라 재물에 유리해 '; }
+  };
   var ADVICE = {
     saenga: [
       '오늘은 하늘이 뒤에서 밀어 주는 날이에요. 미뤄 둔 연락 하나를 지금 보내 보세요. 답이 생각보다 빨리 와요.',
@@ -2152,7 +2280,11 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
         hours: hours,
         caution: CAUTION[rel],
         line: pick(r2, ONELINE),
-        relation: EL_NAME[iljin.element] + ' 기운이 나의 ' + EL_NAME[myEl] + ' 기운을 ' + REL[rel].word + ' 하루'
+        relation: EL_NAME[iljin.element] + ' 기운이 나의 ' + EL_NAME[myEl] + ' 기운을 ' + REL[rel].word + ' 하루',
+        /* 홈 요약 카드: 점수·등급 바로 아래에 붙는 근거 한 줄 */
+        scoreWhy: iljin.text + '(' + iljin.hanja + ')일 ' + EL_NAME[iljin.element] + ' 기운, ' +
+          SCORE_WHY[rel](EL_NAME[myEl] + '(' + EL_HANJA[myEl] + ')', JOSA[EL_NAME[myEl]]) +
+          total + '점 · ' + gradeWord + '이 나왔어요'
       }
     };
   }
@@ -2730,7 +2862,10 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
   var KEY_BIRTH = 'fl_birth';
   var KEY_PARTNER = 'fl_partner';
   var KEY_LOT = 'fl_lot_';
-  var MAX_DRAWS = 3;
+  var BASE_DRAWS = 3;
+  var MAX_DRAWS = BASE_DRAWS;
+  /* 친구에게 공유하고 하루 한 번 더 긁는 보너스 (1일 1회 · 선택) */
+  var KEY_SHARE = 'fl_share_';
 
   var store = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -2805,6 +2940,8 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
       toastEl.style.transform = 'translateX(-50%) translateY(8px)';
     }, 2200);
   }
+  /* 같은 알림을 출석·홈 화면 안내 모듈(retention.js)도 쓴다 */
+  window.FortuneToast = toast;
 
   /* ── 소리 ────────────────────────────────── */
   var audio = { ctx: null, noise: null, dead: false };
@@ -2960,7 +3097,9 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
     $('meIlju').textContent = saju.ok ? saju.pillars[2].text : '—';
     $('meScore').textContent = f.total;
     $('meGrade').textContent = f.gradeWord;
-    $('meLine').textContent = f.detail.line;
+    /* 점수·등급 바로 아래에 왜 그렇게 나왔는지 한 줄 (오늘 일진 × 내 일간) */
+    var whyEl = $('meWhy') || $('meLine');
+    if (whyEl) whyEl.textContent = f.detail.scoreWhy || f.detail.relation;
     $('meChips').innerHTML =
       '<span>행운색 · ' + f.luckyColor + '</span>' +
       '<span>행운수 · ' + f.luckyNumber + '</span>' +
@@ -2972,11 +3111,11 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
     $('rvCompat').textContent = state.partner ? '저장됨' : '';
     var left = MAX_DRAWS - state.draws.length;
     $('rvLotto').textContent = left + '세트';
-    $('ctaSub').textContent = left === 0
-      ? '오늘 3세트 완료 · 내일 00:00에 새로'
+    $('ctaSub').innerHTML = left === 0
+      ? '오늘 ' + MAX_DRAWS + '세트 완료 · 내일 00:00에 새로'
       : state.draws.length === 0
-        ? '1세트 무료 · 광고로 3세트까지'
-        : left + '세트 남음 · 광고로 +1세트';
+        ? '하루 1세트 무료 · 광고 최대 2세트<br>공유 +1세트'
+        : left + '세트 남음 · 광고·공유로 더';
   }
 
   /* ── 뷰 전환 ─────────────────────────────── */
@@ -3446,11 +3585,10 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
     var A = adApi();
     try { return !!(A && typeof A.canReward === 'function' && A.canReward()); } catch (e) { return false; }
   }
-  /* 토스 빌드에서만 [AD] 배지를 붙인다 (일반 브라우저·미니앱은 광고가 없어서 그대로) */
+  /* 토스 빌드에서만 [AD] 배지를 붙인다 (일반 브라우저·미니앱은 광고가 없어서 그대로)
+     · 배지 표시 여부는 updateAgainBtn 이 버튼 상태와 함께 정한다(오늘 몫을 다 채우면 숨긴다) */
   function paintAdBadges() {
     var on = adCanReward();
-    var b = $('againAd');
-    if (b) b.classList.toggle('hidden', !on);
     document.body.classList.toggle('has-reward-ad', on);
     updateAgainBtn();
   }
@@ -4148,6 +4286,12 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
     var rec = readJSON(KEY_LOT + key);
     state.draws = rec && Array.isArray(rec.draws) ? rec.draws : [];
     state.key = key;
+    MAX_DRAWS = sharedToday(key) ? BASE_DRAWS + 1 : BASE_DRAWS;
+  }
+
+  /* 오늘 친구에게 공유해 1세트를 더 받았는지 */
+  function sharedToday(key) {
+    return store.get(KEY_SHARE + (key || state.key)) === '1';
   }
 
   function saveDraw(res) {
@@ -4174,15 +4318,19 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
     var left = MAX_DRAWS - state.draws.length;
     var label = $('againLabel');
     var reward = adCanReward();
+    var badge = $('againAd');
     if (state.draws.length >= MAX_DRAWS) {
       btn.disabled = true;
       btn.classList.remove('hidden');
       label.innerHTML = '오늘 ' + MAX_DRAWS + '세트를 다 받았어요<small>내일 00:00에 새 복권이 열려요</small>';
       $('quotaTxt').textContent = '오늘 ' + MAX_DRAWS + '세트 완료 · 내일 00:00에 다시';
+      /* 지금은 광고로 열 것이 없다 — 비활성 버튼에 AD 표기를 남기지 않는다 */
+      if (badge) badge.classList.add('hidden');
     } else if (!state.revealed) {
       btn.disabled = true;
       btn.classList.add('hidden');
       $('quotaTxt').textContent = '복권을 다 긁으면 오늘 ' + MAX_DRAWS + '세트까지 한 세트 더 열 수 있어요';
+      if (badge) badge.classList.add('hidden');
     } else {
       btn.disabled = false;
       btn.classList.remove('hidden');
@@ -4190,6 +4338,81 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
         ? '광고 보고 행운 번호 1세트 더<span class="dim"><small id="againSub">광고를 끝까지 봐야 지급 · 남은 ' + left + '세트</small></span>'
         : '한 번 더 긁기<small>+1세트 (남은 ' + left + '세트)</small>';
       $('quotaTxt').textContent = '오늘 ' + MAX_DRAWS + '세트 중 ' + left + '세트 남음';
+      if (badge) badge.classList.toggle('hidden', !reward);
+    }
+    updateShareBtn();
+  }
+
+  /* ── 친구에게 자랑하고 1세트 더 ───────────────
+     · 결과를 다 긁은 뒤에만 보인다(긁는 중인 복권을 잃지 않도록).
+     · 광고 보기와 별개로 하루 한 번만, 공유해도 되고 안 해도 되는 선택 버튼.
+     · 공유를 끝내고 돌아왔을 때만 1세트를 준다. */
+  function updateShareBtn() {
+    var btn = $('shareBtn');
+    if (!btn) return;
+    var show = !!state.revealed && !sharedToday();
+    btn.classList.toggle('hidden', !show);
+    var sub = $('shareSub');
+    if (sub) sub.textContent = '오늘 한 번 · 공유하면 한 세트 더 긁어요';
+  }
+
+  function shareDrawMessage() {
+    var d = state.draws.length ? state.draws[state.draws.length - 1] : null;
+    var head = '[공짜사주복권] 오늘의 행운 복권';
+    if (d) {
+      head = '[공짜사주복권] 오늘 내 행운 번호는 ' + d.grade + ' ' +
+        d.numbers.map(function (n) { return pad2(n); }).join(' ') + ' ';
+    }
+    return head + '\n생년월일만 넣으면 만세력으로 오늘의 사주와 행운 복권을 무료로 봐요.';
+  }
+
+  function grantShareDraw() {
+    store.set(KEY_SHARE + state.key, '1');
+    MAX_DRAWS = BASE_DRAWS + 1;
+    updateAgainBtn();
+    renderHomeValues();
+    startTicket(true);
+    try { window.dispatchEvent(new Event('fortune:hud')); } catch (e) { /* 옛 브라우저 */ }
+    toast('공유 고마워요! 행운 번호 1세트를 더 열었어요');
+  }
+
+  function runShareDraw() {
+    var loader = $('loader'), txt = $('loaderTxt');
+    if (txt) txt.textContent = '공유 창을 여는 중이에요…';
+    if (loader) loader.classList.remove('hidden');
+
+    var done = false;
+    function finish(ok) {
+      if (done) return;
+      done = true;
+      if (loader) loader.classList.add('hidden');
+      if (ok) grantShareDraw();
+      else toast('공유가 취소됐어요. 다음에 다시 해도 괜찮아요.');
+    }
+
+    var B = window.TossBridge;
+    if (B && typeof B.share === 'function') {
+      try {
+        B.share(shareDrawMessage()).then(
+          function () { finish(true); },
+          function () { deviceShare(); }
+        );
+        setTimeout(function () { finish(false); }, 120000);
+        return;
+      } catch (e) { /* 아래 기기 공유로 */ }
+    }
+    deviceShare();
+
+    /* 토스 밖(일반 브라우저·미리보기) — 기기 공유 시트 */
+    function deviceShare() {
+      if (navigator && typeof navigator.share === 'function') {
+        try {
+          navigator.share({ text: shareDrawMessage() }).then(function () { finish(true); }, function () { finish(false); });
+          setTimeout(function () { finish(false); }, 120000);
+          return;
+        } catch (e) { /* 아래로 */ }
+      }
+      finish(false);
     }
   }
 
@@ -4273,11 +4496,11 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
   function renderHomeValues() {
     var left = MAX_DRAWS - state.draws.length;
     $('rvLotto').textContent = left + '세트';
-    $('ctaSub').textContent = left === 0
-      ? '오늘 3세트 완료 · 내일 00:00에 새로'
+    $('ctaSub').innerHTML = left === 0
+      ? '오늘 ' + MAX_DRAWS + '세트 완료 · 내일 00:00에 새로'
       : state.draws.length === 0
-        ? '1세트 무료 · 광고로 3세트까지'
-        : left + '세트 남음 · 광고로 +1세트';
+        ? '하루 1세트 무료 · 광고 최대 2세트<br>공유 +1세트'
+        : left + '세트 남음 · 광고·공유로 더';
   }
 
   /* ── 날짜 변경 ───────────────────────────── */
@@ -4440,6 +4663,10 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
     $('adGateNo').addEventListener('click', closeAdGate);
     $('adGateBg').addEventListener('click', closeAdGate);
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeAdGate(); });
+    $('shareBtn').addEventListener('click', function () {
+      if (sharedToday()) { updateShareBtn(); return; }
+      runShareDraw();
+    });
     $('saveTalisman').addEventListener('click', saveTalisman);
 
     document.addEventListener('visibilitychange', function () {
@@ -4464,7 +4691,7 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
 (function () {
   'use strict';
 
-  var MAX_DRAWS = 3;
+  var BASE_DRAWS = 3;
   var KEY_LOT = 'fl_lot_';
 
   function $(id) { return document.getElementById(id); }
@@ -4480,28 +4707,65 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
     } catch (e) { return null; }
   }
 
-  /* 오늘 남은 복권 + 연속 출석일 */
-  function readStats() {
-    var today = new Date();
-    var draws = stored(keyOf(today));
-    var left = Math.max(0, MAX_DRAWS - (draws ? draws.length : 0));
+  /* 오늘 쓸 수 있는 세트 수 — 친구 공유 보너스를 받은 날은 4세트 */
+  function capOf(key) {
+    try {
+      return localStorage.getItem('fl_share_' + key) === '1' ? BASE_DRAWS + 1 : BASE_DRAWS;
+    } catch (e) {
+      return BASE_DRAWS;
+    }
+  }
 
+  /* 복권을 긁은 날 기준 연속일(출석 모듈이 없을 때만 쓰는 예비 계산) */
+  function drawStreak() {
     var streak = 0;
-    var d = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    if (!stored(keyOf(d))) d = new Date(d.getTime() - 86400000); // 오늘 아직 안 긁었으면 어제까지
+    var d = new Date();
+    d = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    if (!stored(keyOf(d))) d = new Date(d.getTime() - 86400000);
     for (var i = 0; i < 400; i++) {
       var rec = stored(keyOf(d));
       if (rec && rec.length) { streak++; d = new Date(d.getTime() - 86400000); }
       else break;
     }
-    return { left: left, streak: streak };
+    return streak;
+  }
+
+  /* 오늘 남은 복권 + 연속 출석일
+     · 하루 기본은 무료 1세트 + 광고 2세트 = 3세트, 공유하면 +1세트(최대 4)
+     · 첫 화면에서 '3세트 남음'을 '3세트 무료'로 오해하지 않도록 무료/광고 몫을 나눠 돌려준다 */
+  function readStats() {
+    var today = new Date();
+    var key = keyOf(today);
+    var cap = capOf(key);
+    var draws = stored(key);
+    var used = draws ? draws.length : 0;
+    var left = Math.max(0, cap - used);
+    var freeLeft = used === 0 && left > 0 ? 1 : 0;
+    var adLeft = Math.max(0, left - freeLeft);
+    var shared = false;
+    try { shared = localStorage.getItem('fl_share_' + key) === '1'; } catch (e) { /* 저장이 막힌 화면 */ }
+
+    /* 연속일은 '매일 출석' 도장(retention.js)을 기준으로 센다 */
+    var streak = 0;
+    if (window.FortuneCheck && typeof window.FortuneCheck.streak === 'function') {
+      streak = window.FortuneCheck.streak();
+    } else {
+      streak = drawStreak();
+    }
+    return { left: left, freeLeft: freeLeft, adLeft: adLeft, shared: shared, streak: streak };
   }
 
   function paintHud() {
     var s = readStats();
     var t = $('hudTickets');
+    var sub = $('hudTicketSub');
     var k = $('hudStreak');
-    if (t) t.textContent = String(s.left);
+    if (t) t.textContent = String(s.left === 0 ? 0 : (s.freeLeft ? 1 : s.adLeft));
+    if (sub) {
+      sub.textContent = s.left === 0
+        ? '오늘 완료'
+        : s.freeLeft ? '무료 · 최대 3+1' : (s.shared ? '공유 보너스' : '광고로 더');
+    }
     if (k) k.textContent = String(s.streak);
     var dt = $('hudDate');
     if (dt) {
@@ -4635,10 +4899,181 @@ body.has-ad .wrap{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
 
     // 자정이 지나면 남은 복권 표시도 새로
     setInterval(paintHud, 60000);
+
+    /* 다른 모듈(공유 보너스 등)이 남은 세트를 바꿨을 때 바로 다시 그린다 */
+    window.addEventListener('fortune:hud', paintHud);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+</script>
+<script>
+/**
+ * 공짜사주복권 — 무료 재방문 2종 (화면 몫)
+ *
+ *   ② 홈 화면 추가 안내 — 상단 1줄 칩. 누르면 '토스 ⋮ → 홈 화면에 추가' 시트가 열리고,
+ *      '다시 보지 않기'를 고르면 그 뒤로는 뜨지 않는다(localStorage).
+ *   ③ 7일 출석 스탬프 — 앱을 열면 하루 한 번 자동으로 찍힌다(localStorage).
+ *      상단 HUD 의 '연속' 숫자도 이 도장을 기준으로 센다(hud.js 가 window.FortuneCheck 를 읽는다).
+ *
+ *   ① 친구에게 공유하고 1세트 더 는 복권 화면(ui.js)에 있고, 보상 지급도 그쪽에서 한다.
+ *
+ *   · 광고 없음 · 앱 내 재화 없음. '포인트' 같은 이름을 쓰지 않는다(토스 포인트와 혼동 방지).
+ *   · 공유·출석은 모두 선택이고, 하지 않아도 오늘의 운세와 복권은 그대로 쓸 수 있다.
+ */
+(function () {
+  'use strict';
+
+  var CHECK_KEY = 'fl_check_';    // fl_check_YYYY-MM-DD = '1'
+  var HIDE_KEY = 'fl_addhome_hide';
+  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  var DAY = 86400000;
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function keyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 저장이 막힌 화면 */ } }
+
+  function today0() {
+    var n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+
+  function checked(d) { return get(CHECK_KEY + keyOf(d)) === '1'; }
+
+  /* 오늘 도장이 없으면 찍는다. 새로 찍었으면 true. */
+  function stamp() {
+    var t = today0();
+    if (checked(t)) return false;
+    set(CHECK_KEY + keyOf(t), '1');
+    return true;
+  }
+
+  /* 오늘(아직 안 찍었으면 어제)부터 거꾸로 이어진 날 수 */
+  function streak() {
+    var d = today0();
+    if (!checked(d)) d = new Date(d.getTime() - DAY);
+    var n = 0;
+    for (var i = 0; i < 400; i++) {
+      if (!checked(d)) break;
+      n++;
+      d = new Date(d.getTime() - DAY);
+    }
+    return n;
+  }
+
+  /* hud.js 가 읽는 공개 인터페이스 */
+  window.FortuneCheck = {
+    streak: streak,
+    checked: checked,
+    keyOf: keyOf,
+    today: today0
+  };
+
+  /* 화면보다 먼저 도장을 찍어 두어야 HUD 의 연속일이 바로 맞는다 */
+  stamp();
+
+  function say(msg) {
+    if (typeof window.FortuneToast === 'function') window.FortuneToast(msg);
+  }
+
+  function renderAttend() {
+    var box = $('atDays');
+    var line = $('atLine');
+    if (!box) return;
+
+    var today = today0();
+    var html = '';
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(today.getTime() - i * DAY);
+      var on = checked(d);
+      html += '<span class="at-day' + (on ? ' on' : '') + (i === 0 ? ' today' : '') +
+        '" title="' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + WEEK[d.getDay()] + '">' +
+        (on ? '✓' : WEEK[d.getDay()]) + '</span>';
+    }
+    box.innerHTML = html;
+
+    var s = streak();
+    if (line) {
+      line.innerHTML = s >= 7
+        ? '7일 연속 출석! <em>' + s + '일째</em>'
+        : '오늘 출석 완료! <em>' + s + '일 연속</em>';
+    }
+  }
+
+  /* ── 홈 화면 추가 안내 ─────────────────────── */
+  var gate = null;
+  var gateOpen = false;
+
+  function openGate() {
+    gate = gate || $('homeGate');
+    if (!gate) return;
+    gate.classList.remove('hidden');
+    gate.setAttribute('aria-hidden', 'false');
+    gateOpen = true;
+    requestAnimationFrame(function () { gate.classList.add('open'); });
+  }
+
+  function closeGate() {
+    if (!gate || !gateOpen) return;
+    gate.classList.remove('open');
+    gate.setAttribute('aria-hidden', 'true');
+    gateOpen = false;
+    setTimeout(function () { if (!gateOpen && gate) gate.classList.add('hidden'); }, 320);
+  }
+
+  function hideBar() {
+    var bar = $('addHomeBar');
+    if (bar) bar.classList.add('hidden');
+    set(HIDE_KEY, '1');
+  }
+
+  function bind() {
+    renderAttend();
+
+    var bar = $('addHomeBar');
+    if (bar && get(HIDE_KEY) === '1') bar.classList.add('hidden');
+
+    var chip = $('addHomeChip');
+    if (chip) chip.addEventListener('click', openGate);
+
+    var x = $('addHomeClose');
+    if (x) {
+      x.addEventListener('click', function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        hideBar();
+      });
+    }
+
+    var ok = $('homeGateOk');
+    if (ok) ok.addEventListener('click', closeGate);
+
+    var bg = $('homeGateBg');
+    if (bg) bg.addEventListener('click', closeGate);
+
+    var no = $('homeGateNo');
+    if (no) {
+      no.addEventListener('click', function () {
+        closeGate();
+        hideBar();
+        say('이 안내는 다시 뜨지 않아요');
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
+
+  /* 자정이 지나 앱을 다시 보면 도장·연속일을 새로 */
+  setInterval(function () {
+    if (document.visibilityState === 'visible') {
+      stamp();
+      renderAttend();
+    }
+  }, 60000);
 })();
 
 </script>
