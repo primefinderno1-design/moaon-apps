@@ -1895,10 +1895,10 @@
     },
     /* 화면 좌표(라벨·부대·파티클·조준) */
     overlay: function (ctx, G, time) {
-      drawLabels(ctx, G.world, time);
       drawBolts(ctx, G.sim);
       drawSquads(ctx, G.world, G.sim, time);
       drawParticles(ctx, G.sim);
+      drawLabels(ctx, G.world, time);      // 병력 숫자는 유닛 떼에 가리지 않게 맨 위에
       drawSelection(ctx, G, time);
       drawAim(ctx, G, time);
       drawHintFinger(ctx, G, time);
