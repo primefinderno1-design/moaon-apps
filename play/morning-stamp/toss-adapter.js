@@ -5,7 +5,7 @@
 (function () {
   if (typeof window === 'undefined' || !window.__appsInTossConstants) return;
 
-  // 콘솔에서 '기상일력_리포트'(전면) · '기상일력_도장해금'(리워드) 지면을 발급받아 아래에 넣는다.
+  // 콘솔에서 전면·보상형 겸용 광고 지면 1개를 발급받아 아래에 넣는다.
   // 비어 있으면 토스 안에서도 광고를 열지 않고 기능만 그대로 동작한다.
   var AD_FULLSCREEN_ID = '';
 

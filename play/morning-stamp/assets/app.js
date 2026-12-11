@@ -381,9 +381,11 @@
     if (has) {
       var sk = skinById(rec.skin || state.skin);
       el.stampBtn.style.color = sk.color;
-      el.stampCta.disabled = true;
-      el.stampCta.querySelector('.cta-sun').textContent = '✓';
-      el.stampCtaTxt.textContent = '오늘 도장 완료';
+      el.stampCta.disabled = false;
+      el.stampCta.classList.add('gold');
+      el.stampCta.classList.remove('red');
+      el.stampCta.querySelector('.cta-sun').textContent = '↗';
+      el.stampCtaTxt.textContent = '인증 카드 저장';
       el.stampCtaTime.textContent = rec.t;
       el.photoStamp.hidden = false;
       el.photoStamp.style.color = sk.color;
@@ -398,6 +400,8 @@
     } else {
       el.stampBtn.style.color = '';
       el.stampCta.disabled = false;
+      el.stampCta.classList.add('red');
+      el.stampCta.classList.remove('gold');
       el.stampCta.querySelector('.cta-sun').textContent = '☀';
       el.stampCtaTxt.textContent = '기상 도장 찍기';
       el.stampCtaTime.textContent = nowHM();
@@ -1103,7 +1107,11 @@
     el.confirmNo.addEventListener('click', function () { confirmCb = null; closeSheet('confirmBack'); });
 
     el.stampBtn.addEventListener('click', stampNow);
-    el.stampCta.addEventListener('click', stampNow);
+    el.stampCta.addEventListener('click', function () {
+      var rec = state.records[todayKey];
+      if (rec) openShare(today, rec);
+      else stampNow();
+    });
     el.btnGoal.addEventListener('click', openGoal);
     el.btnOpenGoal2.addEventListener('click', openGoal);
     el.btnOpenSettings2.addEventListener('click', openSettings);
