@@ -1217,24 +1217,34 @@
       var n = Math.min(5, Math.max(2, Math.round(Math.sqrt(s.count) * 0.9)));
       var spread = 5.2;
 
-      // 잔상
+      // 잔상 + 비행 꼬리
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      for (var tr = 1; tr <= 3; tr++) {
-        var tp = bez(s, Math.max(0, s.t - tr * 0.045));
-        ctx.fillStyle = U.rgba(f.light, 0.1 / tr);
-        ctx.beginPath(); ctx.arc(tp.x, tp.y, 5 - tr, 0, 6.3); ctx.fill();
+      for (var tr = 1; tr <= 5; tr++) {
+        var tp = bez(s, Math.max(0, s.t - tr * 0.038));
+        ctx.fillStyle = U.rgba(f.light, 0.16 / tr);
+        ctx.beginPath(); ctx.arc(tp.x, tp.y, 8 - tr * 1.1, 0, 6.3); ctx.fill();
       }
+      var tail = bez(s, Math.max(0, s.t - 0.16));
+      var gl = ctx.createLinearGradient(tail.x, tail.y, p.x, p.y);
+      gl.addColorStop(0, U.rgba(f.light, 0));
+      gl.addColorStop(1, U.rgba(f.light, 0.45));
+      ctx.strokeStyle = gl;
+      ctx.lineWidth = 3.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(tail.x, tail.y); ctx.lineTo(p.x, p.y); ctx.stroke();
       ctx.restore();
 
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(ang);
+      ctx.shadowColor = U.rgba(f.light, 0.85);
+      ctx.shadowBlur = 9;
       for (var k = 0; k < n; k++) {
         var row = Math.floor(k / 2), side = k % 2 ? 1 : -1;
         if (k === 0) { row = 0; side = 0; }
         var offx = -row * spread * 1.25, offy = side * spread * (0.55 + row * 0.2);
-        drawDart(ctx, offx, offy, 6.4, f, s.owner);
+        drawDart(ctx, offx, offy, 8.2, f, s.owner);
       }
       ctx.restore();
 
@@ -1247,8 +1257,8 @@
       roundRect(ctx, bx - cw / 2, by - 8, cw, 16, 8);
       ctx.fillStyle = 'rgba(4,12,22,.72)';
       ctx.fill();
-      ctx.strokeStyle = U.rgba(f.light, 0.45);
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = U.rgba(f.light, 0.75);
+      ctx.lineWidth = 1.4;
       ctx.stroke();
       ctx.fillStyle = '#fff';
       ctx.fillText('' + Math.round(s.count), bx, by + 0.5);
