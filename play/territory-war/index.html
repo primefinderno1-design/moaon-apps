@@ -198,7 +198,7 @@
 
   /* ── hint ─────────────────────────────── */
   .hint{
-    position:absolute;left:50%;bottom:calc(112px + var(--safe-bottom));
+    position:absolute;left:50%;bottom:calc(164px + var(--safe-bottom));
     transform:translate(-50%, 6px);
     padding:9px 16px;border-radius:14px;
     font-size:13px;font-weight:800;letter-spacing:-.01em;color:#fff;
@@ -227,6 +227,30 @@
   .camBadge svg{width:15px;height:15px}
   .camBadge:active{transform:scale(.94)}
   .camBadge.atDefault{color:#9db6d6;border-color:rgba(150,190,255,.18)}
+
+  /* ── 줌 컨트롤(한 손 조작) ─────────── */
+  .zoomCtl{
+    position:absolute;right:12px;
+    bottom:calc(112px + var(--safe-bottom));
+    display:flex;gap:7px;z-index:7;
+    opacity:0;transform:translateY(6px);pointer-events:none;
+    transition:opacity .26s ease, transform .26s ease;
+  }
+  .app.playing .zoomCtl{opacity:1;transform:none;pointer-events:auto}
+  .zbtn{
+    width:40px;height:40px;padding:0;border-radius:13px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:inherit;font-size:23px;font-weight:800;line-height:1;color:#e6f0ff;
+    background:linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.03)), rgba(7,17,28,.62);
+    border:1px solid rgba(160,200,255,.3);
+    box-shadow:0 6px 16px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.26);
+    -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+    touch-action:none;
+    transition:transform .09s ease, opacity .18s ease, border-color .18s;
+  }
+  .zbtn:active{transform:scale(.92)}
+  .zbtn.off{opacity:.34;border-color:rgba(160,200,255,.14)}
+  .zbtn svg{width:21px;height:21px}
 
   /* ── screens ──────────────────────────── */
   .screen{
@@ -437,9 +461,17 @@
       </div>
     </div>
 
-    <div class="hint" id="hint">내 땅에서 끌어 출격 · 지나는 내 땅은 함께 출격</div>
+    <div class="hint" id="hint">내 땅에서 끌어 출격 · 두 손가락으로 확대·이동</div>
 
     <button class="camBadge atDefault" id="camBadge" aria-label="화면 원위치"></button>
+
+    <div class="zoomCtl" id="zoomCtl">
+      <button class="zbtn" id="zoomIn" aria-label="확대">+</button>
+      <button class="zbtn" id="zoomOut" aria-label="축소">−</button>
+      <button class="zbtn" id="camReset" aria-label="전체 보기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5.6A1.6 1.6 0 0 0 4 5.6V9"/><path d="M15 4h3.4A1.6 1.6 0 0 1 20 5.6V9"/><path d="M20 15v3.4a1.6 1.6 0 0 1-1.6 1.6H15"/><path d="M4 15v3.4A1.6 1.6 0 0 0 5.6 20H9"/></svg>
+      </button>
+    </div>
 
     <button class="skill" id="skill" aria-label="공수부대 투하">
       <span class="ring" id="skillRing"></span>
@@ -463,7 +495,7 @@
         <button class="btn3d gold" id="btnStart">전투 시작</button>
         <button class="btn3d ghost" id="btnStages">스테이지 선택</button>
       </div>
-      <div class="titleFoot">내 땅에서 끌어 출격 · 내 땅에 놓으면 병력 지원 · 두 손가락 확대</div>
+      <div class="titleFoot">내 땅에서 끌어 출격 · 두 손가락 확대·이동 · 오른쪽 +/− 버튼</div>
     </section>
 
     <section id="scrStages" class="screen">
@@ -740,7 +772,7 @@
   var TW = window.TW, U = TW.U;
   TW.MapData = window.__MAPDATA__;
 
-  var ZOOM_MIN = 0.30, ZOOM_MAX = 4.5;
+  var ZOOM_MIN = 0.4, ZOOM_MAX = 3.5;
 
   function pointInRings(x, y, rings) {
     var inside = false;
@@ -909,6 +941,8 @@
   /* 지도가 화면에서 사라지지 않을 만큼만 이동 허용(축소·확대 어느 쪽에서도 넉넉) */
   World.prototype.clampCam = function () {
     var b = this.fit || this.stage.bounds, cam = this.cam;
+    /* 기본 배율(1x) 이하에서는 지도가 화면에 다 들어오므로 중앙 고정 — 두 손가락으로도 흔들지 않는다 */
+    if ((cam.zoom || 1) <= 1.0005) { cam.x = this.defCam.x; cam.y = this.defCam.y; return; }
     var s = (this.baseScale || 1) * (cam.zoom || 1);
     if (!isFinite(s) || s <= 0) s = 1;
     var vw = this.w / s, vh = this.h / s;
@@ -929,6 +963,16 @@
     return Math.abs(c.zoom - 1) < 0.02 && Math.abs(c.x - d.x) < 1.2 && Math.abs(c.y - d.y) < 1.2;
   };
 
+  /* 1x 바로 위에서는 중앙 고정 → 핀치 추적을 부드럽게 연결(입력 1회당 한 번만 적용) */
+  World.prototype.centerBlend = function () {
+    var cam = this.cam, z = cam.zoom || 1;
+    if (z <= 1.0005) { cam.x = this.defCam.x; cam.y = this.defCam.y; return; }
+    var b = Math.min(1, (z - 1) / 0.18);
+    if (b >= 1) return;
+    cam.x = this.defCam.x + (cam.x - this.defCam.x) * b;
+    cam.y = this.defCam.y + (cam.y - this.defCam.y) * b;
+  };
+
   /* 화면 좌표 기준 확대/축소: 그 점 아래 월드 좌표를 고정 */
   World.prototype.zoomAt = function (sx, sy, zoom) {
     var cam = this.cam;
@@ -939,6 +983,7 @@
     this.scale = this.baseScale * cam.zoom;
     cam.x = wpt.x - (sx - this.midX) / this.scale;
     cam.y = wpt.y - (sy - this.midY) / this.scale;
+    this.centerBlend();
     this.applyCam();
     return true;
   };
@@ -950,6 +995,7 @@
     this.scale = this.baseScale * cam.zoom;
     cam.x = anchorW.x - (midX - this.midX) / this.scale;
     cam.y = anchorW.y - (midY - this.midY) / this.scale;
+    this.centerBlend();
     this.applyCam();
   };
 
@@ -2291,7 +2337,7 @@
   var FLIGHT_SPEED = 92;          // 비행 속도(화면 px/초) — 전황을 보며 역공/지원을 판단할 수 있게
   var PROD_PLAYER = 1.08;         // 아군 땅 1기 생산 간격(초) — v5: 0.85 → 1.08
   var PROD_AI = 1.19;             // AI 땅 1기 생산 간격(초) — 플레이어보다 약간 느리게
-  var ZOOM_MIN = 0.30, ZOOM_MAX = 4.5;
+  var ZOOM_MIN = 0.4, ZOOM_MAX = 3.5;
 
   /* 효과음·햅틱 게이트는 배속과 무관한 실제 시간으로 센다 */
   function rt() { return performance.now() / 1000; }
@@ -2366,11 +2412,48 @@
     G.camDirty = false;
   }
   function resetCamera(quiet) {
+    zoomAnimCancel();
     G.world.resetCam();
     layoutLabels();
     G.bakeDirty = true;
     if (!quiet) { TW.Sfx.zoom(); TW.haptic('light'); }
     updateCamBadge(true);
+  }
+
+  /* ── 줌 버튼: 화면 중앙을 고정한 채 부드럽게 확대·축소 ── */
+  var zoomAnim = 0;
+  function zoomAnimCancel() {
+    if (zoomAnim) { cancelAnimationFrame(zoomAnim); zoomAnim = 0; }
+  }
+  function animateZoomTo(target, dur) {
+    var from = camZoom();
+    var to = U.clamp(target, G.world.zoomMin, G.world.zoomMax);
+    if (Math.abs(to - from) < 0.002) return false;
+    var t0 = performance.now();
+    dur = dur || 190;
+    zoomAnimCancel();
+    function step(now) {
+      var k = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - k, 3);
+      G.world.zoomAt(W / 2, H / 2, from + (to - from) * e);
+      camChanged();
+      updateCamBadge();
+      if (k < 1) zoomAnim = requestAnimationFrame(step);
+      else { zoomAnim = 0; layoutLabels(); G.bakeDirty = true; }
+    }
+    zoomAnim = requestAnimationFrame(step);
+    return true;
+  }
+  function zoomStep(mul) {
+    if (G.state !== 'playing') return;
+    if (animateZoomTo(camZoom() * mul, 180)) { TW.Sfx.zoom(); TW.haptic('light'); }
+  }
+  function updateZoomBtns() {
+    var zi = $('zoomIn'), zo = $('zoomOut');
+    if (!zi || !zo) return;
+    var z = camZoom();
+    zi.classList.toggle('off', z >= G.world.zoomMax - 0.005);
+    zo.classList.toggle('off', z <= G.world.zoomMin + 0.005);
   }
 
   /* ── 지도 베이크(정적 지도를 화면 캐시에 한 번 그림) ── */
@@ -3180,6 +3263,7 @@
     var t = z + '%';                      // 매 프레임 innerHTML 재생성 없이 텍스트만 교체
     if (camBadgeTxt.textContent !== t) camBadgeTxt.textContent = t;
     el.classList.toggle('atDefault', def);
+    updateZoomBtns();
   }
 
   function soundIcon() {
@@ -3324,7 +3408,8 @@
   function startPinch() {
     var list = ptrList();
     if (list.length < 2) return;
-    G.aim.active = false; G.aim.sources = []; G.aim.target = null;
+    /* 두 손가락이 닿는 순간 진행 중이던 출격 드래그는 깨끗이 취소(오발사 방지) */
+    G.aim.active = false; G.aim.sources = []; G.aim.target = null; G.aim.hover = null;
     var a = list[0], b = list[1];
     var mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     gst.mode = 'pinch';
@@ -3333,6 +3418,8 @@
     gst.zoom0 = camZoom();
     gst.mid0 = mid;
     gst.lastMid = mid;
+    zoomAnimCancel();
+    haptic('light');
   }
 
   function updatePinch() {
@@ -3342,8 +3429,8 @@
     var d = Math.hypot(a.x - b.x, a.y - b.y);
     var mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     var ratio = Math.max(0.05, d / gst.d0);
-    // 벌린 비율에 바로 붙되, 조금 더 민감하게(1.15승)
-    var z = gst.zoom0 * Math.pow(ratio, 1.15);
+    // 벌린 비율에 옹근하게 붙는다(1.08승)
+    var z = gst.zoom0 * Math.pow(ratio, 1.08);
     z = U.clamp(z, G.world.zoomMin, G.world.zoomMax);
     // 직전 중심점 아래 월드 좌표를 지금 중심점 아래로 → 흔들림 없이 핀치+팬
     var anchor = G.world.screenToWorld(gst.lastMid.x, gst.lastMid.y);
@@ -3359,9 +3446,21 @@
     var p = evPos(e);
     ptrs[e.pointerId] = { x: p.x, y: p.y, x0: p.x, y0: p.y, type: e.pointerType };
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    if (e.pointerType === 'touch') { try { e.preventDefault(); } catch (err) {} }
     var list = ptrList();
     if (list.length >= 2) { startPinch(); return; }
-    if (e.pointerType === 'touch') { try { e.preventDefault(); } catch (err) {} }
+
+    /* PC 보조: 가운데·오른쪽 버튼 드래그로만 지도 이동(왼쪽 드래그는 어디서든 출격/탭 전용) */
+    if (e.pointerType === 'mouse' && (e.button === 1 || e.button === 2)) {
+      try { e.preventDefault(); } catch (err) {}
+      gst.mode = 'pan';
+      gst.moved = false;
+      gst.x0 = p.x; gst.y0 = p.y;
+      gst.camX = G.world.cam.x; gst.camY = G.world.cam.y;
+      G.aim.active = false;
+      G.aim.target = null;
+      return;
+    }
 
     var tol = tolFor(e);
 
@@ -3396,11 +3495,10 @@
       G.hint.active = false;
       $('hint').classList.remove('on');
     } else {
-      // 그 외 → 지도 이동(팬)
-      gst.mode = 'pan';
+      /* 한 손가락으로는 지도가 절대 움직이지 않는다 — 탭(선택/해제)만 받는다 */
+      gst.mode = 'tap';
       gst.moved = false;
       gst.x0 = p.x; gst.y0 = p.y;
-      gst.camX = G.world.cam.x; gst.camY = G.world.cam.y;
       G.aim.active = false;
       G.aim.target = null;
     }
@@ -3455,12 +3553,15 @@
         G.aim.lockAt = G.time;
         if (G.aim.target) { TW.Sfx.tick(); haptic('light'); }
       }
+    } else if (gst.mode === 'tap') {
+      /* 지도는 고정 — 손가락이 꽤 움직였으면 탭으로 치지 않는다 */
+      if (Math.hypot(p.x - gst.x0, p.y - gst.y0) > 8) gst.moved = true;
     } else if (gst.mode === 'pan') {
       if (Math.hypot(p.x - gst.x0, p.y - gst.y0) > 5) gst.moved = true;
       if (gst.moved) {
-        var s = G.world.scale || 1;
-        G.world.cam.x = gst.camX - (p.x - gst.x0) / s;
-        G.world.cam.y = gst.camY - (p.y - gst.y0) / s;
+        var s2 = G.world.scale || 1;
+        G.world.cam.x = gst.camX - (p.x - gst.x0) / s2;
+        G.world.cam.y = gst.camY - (p.y - gst.y0) / s2;
         G.world.applyCam();
         G.camDirty = false;
         G.bakeDirty = true;
@@ -3531,7 +3632,7 @@
       gst.mode = null;
       return;
     }
-    if (gst.mode === 'pan' && !gst.moved) tapTerritory(p, tol);
+    if ((gst.mode === 'tap' || gst.mode === 'pan') && !gst.moved) tapTerritory(p, tol);
     if (!list.length) gst.mode = null;
   }
 
@@ -3649,6 +3750,9 @@
     if (TW.Sfx.on) { TW.Sfx.resume(); TW.Sfx.tap(); }
   });
   bind('camBadge', function (ev) { ev.stopPropagation(); resetCamera(false); });
+  bind('zoomIn', function () { zoomStep(1.5); });
+  bind('zoomOut', function () { zoomStep(1 / 1.5); });
+  bind('camReset', function () { resetCamera(false); });
   bind('btnSpeed', function () { applySpeed(G.speed === 2 ? 1 : 2, false); });
 
   $('skill').addEventListener('click', function (e) {
@@ -3702,8 +3806,12 @@
     if (e.key === 'Escape') {
       if (G.state === 'playing') $('btnPause').click();
       else if (G.state === 'paused') $('btnResume').click();
-    } else if (e.key === '0' && G.state === 'playing') {
+    } else if ((e.key === '0' || e.key === 'Home') && G.state === 'playing') {
       resetCamera(false);
+    } else if ((e.key === '+' || e.key === '=') && G.state === 'playing') {
+      zoomStep(1.5);
+    } else if ((e.key === '-' || e.key === '_') && G.state === 'playing') {
+      zoomStep(1 / 1.5);
     }
   });
 
