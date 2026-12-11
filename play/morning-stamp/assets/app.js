@@ -1234,7 +1234,14 @@
     el.btnSound.setAttribute('aria-pressed', state.sound ? 'true' : 'false');
     setInterval(refreshDates, 20000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshDates(); });
-    if (MS && document.body) document.body.classList.add('in-toss');
+    if (MS && document.body) {
+      document.body.classList.add('in-toss');
+      MS.onBack = function () {
+        var open = document.querySelector('.sheet-back:not([hidden])');
+        if (open) { closeAllSheets(); return true; }
+        return false;
+      };
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
