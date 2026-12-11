@@ -15,7 +15,8 @@
   · 번들 8개로 시작하고, 시작할 때 원격 spot-diff/stages.json 을 읽어 새 스테이지를 더한다
     (src/remote.js). 피클 미니앱 빌드는 통신이 막혀 있어 같은 목록을 빌드 시점에 넣는다.
   · 광고: window.SpotAds 가 있을 때만(토스 앱 안). 없으면 아무 일도 없이 진행.
-     하단 배너가 그려지면 ads.js 가 높이를 재서 --ad-h 에 넣고, 화면 바닥을 그만큼 비운다.
+     하단 배너는 쓰지 않고, 전면 광고만 힌트·다음 그림 앞에서 AD 배지와 안내 시트로 알린 뒤 띄운다.
+     (2026-12-11 정훈 님 지시: "하단배너 없앨까 별로잖아" → 배너 제거, 전면 중심)
 -->
 <style>
   @font-face{font-family:'GameRound';src:url('assets/game.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
@@ -34,7 +35,6 @@
     --green2:#1F9E38;
     --red:#FF5C5C;
     --teal:#3FC9D8;
-    --ad-h:0px;
     --round:'GameRound','Jua','Pretendard','-apple-system','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
     --body:'Pretendard','-apple-system','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
   }
@@ -249,13 +249,12 @@
   .zbtn.on{color:#3D2400;background:linear-gradient(180deg,#FFE08A 0%,#FFC23C 42%,#F09A05 100%);
     border-color:#7B4A05;box-shadow:0 3px 0 #7B4A05, inset 0 2px 0 rgba(255,255,255,.7)}
   .pfoot .tip{flex:1 1 auto;min-width:0;text-align:left;line-height:1.32;font-size:10.5px;white-space:normal}
-  /* 남는 아래 공간을 채우는 탐정 강아지 (광고 배너가 있으면 숨김) */
+  /* 남는 아래 공간을 채우는 탐정 강아지 */
   .peek{display:none;position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:96px;z-index:1;
     opacity:.96;pointer-events:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5));
     animation:peekBob 3.8s ease-in-out infinite}
   @keyframes peekBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
   .board.roomy .peek{display:block}
-  body.has-ad .peek{display:none}
   .board.tight .pfoot,.board.tight .peek{display:none}
   @media (min-aspect-ratio:1/1){.peek{display:none}}
   .seam{height:5px;margin:3px 1px;border-radius:99px;flex:none;
@@ -334,6 +333,13 @@
   .btn.ghost{color:#54708C;background:linear-gradient(180deg,#FFFFFF,#EFF4F8);
     border-color:#B9CBD9;box-shadow:0 3px 0 #C3D3DF}
   .btn.ghost:active{box-shadow:0 1px 0 #C3D3DF}
+  /* 광고로 이어지는 버튼의 AD 배지 — 예고 없이 전면 광고가 뜨지 않도록 항상 보이게 둔다 */
+  .btn.adgo{padding-left:40px;padding-right:40px}
+  .btn > .ad{position:absolute;right:7px;top:50%;transform:translateY(-50%);
+    font-family:var(--round);font-size:8.5px;line-height:1;letter-spacing:.06em;
+    color:#FFF3D2;background:#0D4A1D;border-radius:5px;padding:3px 4px 3.5px}
+  .btn.ghost > .ad{color:#FFF6DC;background:#54708C}
+  .btn > .ad[hidden]{display:none}
   .row2{display:flex;gap:8px}
   .row2 .btn{flex:1}
   .big-stars{display:flex;justify-content:center;gap:8px;margin:12px 0 2px}
@@ -435,14 +441,6 @@
     z-index:50;background:rgba(9,26,44,.94);border:2px solid rgba(255,255,255,.22);border-radius:12px;
     padding:9px 14px;font-size:12px;font-weight:700;color:#FFF6DC;white-space:nowrap;animation:toastIn .22s ease}
   @keyframes toastIn{from{opacity:0;transform:translate(-50%,7px)}to{opacity:1;transform:translate(-50%,0)}}
-  .adslot{position:fixed;left:0;right:0;bottom:0;z-index:15;display:none;
-    padding:0 8px calc(4px + env(safe-area-inset-bottom));background:transparent}
-  .adslot.on{display:block}
-  body.has-ad{--ad-h:calc(110px + env(safe-area-inset-bottom))}
-  body.has-ad #play{padding-bottom:calc(var(--ad-h) + 8px)}
-  body.has-ad #home{padding-bottom:calc(var(--ad-h) + 6px)}
-  body.has-ad .dpanel{padding-bottom:calc(var(--ad-h) + 14px)}
-  body.has-ad .toast{bottom:calc(var(--ad-h) + 18px)}
 
   /* ── 넓은 화면 ─────────────────────────── */
   @media (min-aspect-ratio:1/1){
@@ -613,11 +611,26 @@
       <div class="cell"><b id="clBest">0:00</b><span>최고 기록</span></div>
     </div>
     <div class="actions">
-      <button id="nextBtn" class="btn">다음 그림</button>
+      <button id="nextBtn" class="btn">다음 그림<span id="nextAd" class="ad" hidden>AD</span></button>
       <div class="row2">
         <button id="againBtn" class="btn ghost">다시</button>
         <button id="homeBtn" class="btn ghost">목록</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 다음 그림 전면 광고 안내 (광고가 있는 토스 빌드에서만 뜸) ══ -->
+<div id="nextCta" class="ov" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="nextCtaTitle">
+    <button id="nextCtaX" class="xbtn" aria-label="닫기">✕</button>
+    <span class="eyebrow">NEXT STAGE · AD</span>
+    <h2 id="nextCtaTitle">다음 그림으로 갈까요?</h2>
+    <p class="body">짧은 전면 광고 한 편을 본 뒤, 바로 다음 그림이 시작돼요.</p>
+    <div class="cta-ad"><img src="assets/ico_trophy.webp" style="width:15px;height:15px" alt="">전면 광고 1회</div>
+    <div class="actions">
+      <button id="nextCtaGo" class="btn">광고 보고 다음 그림</button>
+      <button id="nextCtaNo" class="btn ghost">광고 없이 다음 그림</button>
     </div>
   </div>
 </div>
@@ -684,8 +697,6 @@
     <div class="actions"><button class="btn" data-close="setSheet">닫기</button></div>
   </div>
 </div>
-
-<div id="adSlot" class="adslot"></div>
 
 <script>
 /* ─────────────────────────────────────────────────────────────
@@ -1617,6 +1628,7 @@
 
   function showHome() {
     closeHintCta();
+    closeNextCta();
     stopTimer();
     st.paused = false;
     st.running = false;
@@ -1637,6 +1649,7 @@
 
   function startStage(i) {
     closeHintCtaAll();
+    closeNextCta();
     if (i < 0 || i >= SC.length) i = 0;
     st.idx = i;
     st.found = []; st.mistakes = 0; st.hintUsed = false; st.combo = 0;
@@ -1851,6 +1864,7 @@
       }
       $('clTime').textContent = fmt(ms);
       $('clBest').textContent = fmt(best);
+      paintAdBadge();
       $('clear').hidden = false;
       paintHome();
     }, 620);
@@ -2085,7 +2099,7 @@
   $('homeBtn').addEventListener('click', function () { showHome(); });
   $('retryBtn').addEventListener('click', function () { startStage(st.idx); });
   $('againBtn').addEventListener('click', function () { startStage(st.idx); });
-  $('nextBtn').addEventListener('click', function () { startStage((st.idx + 1) % SC.length); });
+  $('nextBtn').addEventListener('click', function () { requestNext(); });
   $('dwClose').addEventListener('click', function () { closeDrawer(); });
   drawer.addEventListener('click', function (e) { if (e.target === drawer) closeDrawer(); });
 
@@ -2148,16 +2162,52 @@
   if ($('hintCtaX')) $('hintCtaX').addEventListener('click', closeHintCta);
   if (hintCta) hintCta.addEventListener('click', function (e) { if (e.target === hintCta) closeHintCta(); });
 
+  /* ── 다음 그림 전면 광고 안내 ───────────────────
+   * 클리어 화면의 '다음 그림' 버튼에 AD 배지를 달고, 누르면 먼저 확인 시트로 묻는다.
+   * 광고가 준비되지 않았거나 일반 브라우저면 시트 없이 바로 다음 그림으로 간다.
+   * (2026-12-11: 하단 배너 삭제 후 전면 광고 노출을 이 지점으로 넓혔다) */
+  var nextCta = $('nextCta');
+  function closeNextCta() { if (nextCta) nextCta.hidden = true; }
+  function nextFromCta() {
+    var n = nextCta ? parseInt(nextCta.getAttribute('data-next') || '', 10) : NaN;
+    return isNaN(n) ? 0 : n;
+  }
+  function requestNext() {
+    var next = (st.idx + 1) % SC.length;
+    if (!adsReady() || !nextCta) { startStage(next); return; }
+    nextCta.setAttribute('data-next', String(next));
+    nextCta.hidden = false;
+  }
+  function goNext(withAd) {
+    var next = nextFromCta();
+    closeNextCta();
+    if (!withAd) { startStage(next); return; }
+    if (window.SpotAds && typeof window.SpotAds.next === 'function') {
+      window.SpotAds.next(function () { startStage(next); paintAdBadge(); });
+    } else {
+      startStage(next);
+    }
+  }
+  if ($('nextCtaGo')) $('nextCtaGo').addEventListener('click', function () { goNext(true); });
+  if ($('nextCtaNo')) $('nextCtaNo').addEventListener('click', function () { goNext(false); });
+  if ($('nextCtaX')) $('nextCtaX').addEventListener('click', closeNextCta);
+  if (nextCta) nextCta.addEventListener('click', function (e) { if (e.target === nextCta) closeNextCta(); });
+
   function paintAdBadge() {
+    var ready = !!(window.SpotAds && typeof window.SpotAds.ready === 'function' && window.SpotAds.ready());
     var b = $('hintAd');
-    if (!b) return;
-    b.hidden = !(window.SpotAds && typeof window.SpotAds.ready === 'function');
+    if (b) b.hidden = !ready;
+    /* '다음 그림'에도 같은 배지를 달아 전면 광고가 뜰 수 있음을 미리 알린다 */
+    var nb = $('nextAd');
+    if (nb) nb.hidden = !ready;
+    var nbtn = $('nextBtn');
+    if (nbtn) nbtn.classList.toggle('adgo', ready);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintAdBadge);
   else paintAdBadge();
 
   /* ── 화면에 맞춰 사진 크기 정하기 ───────────────
-   * 세로 공간이 모자라면(하단 광고 배너·짧은 화면) 사진을 조금 줄여
+   * 세로 공간이 모자라면(짧은 화면) 사진을 조금 줄여
    * 아래 버튼과 겹치지 않게 한다. 공간이 넉넉하면 폭 100% 그대로. */
   var boardEl = document.querySelector('.board');
   var pipsEl = $('dots');
@@ -2280,6 +2330,6 @@
 })();
 
 </script>
-<script type="module" src="/assets/ads.js"></script>
+
 </body>
 </html>
