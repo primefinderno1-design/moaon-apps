@@ -120,6 +120,10 @@
   }
   @media (min-width:560px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px} }
   @media (min-width:900px){ .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:11px} }
+  @media (min-width:900px){
+    .grid[data-fill="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .grid[data-fill="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
   .grid[hidden]{display:none}
   .app[hidden]{display:none!important}
   /* 홀수로 남은 마지막 카드는 모바일에서 반폭 그대로 가운데로 */
@@ -529,6 +533,7 @@
     var apps = Array.prototype.slice.call(document.querySelectorAll('.app[data-cat]'));
     var grids = Array.prototype.slice.call(document.querySelectorAll('.grid'));
     var websec = document.getElementById('websec');
+    var current = 'all';
     function apply(filter) {
       apps.forEach(function (el) {
         el.hidden = filter !== 'all' && el.getAttribute('data-cat') !== filter;
@@ -538,6 +543,9 @@
         vis.forEach(function (el) { el.classList.remove('solo'); });
         g.hidden = vis.length === 0;
         if (vis.length % 2 === 1) vis[vis.length - 1].classList.add('solo');
+        var n = vis.length;
+        var fill = n <= 5 ? n : (n % 5 === 0 ? 5 : (n % 4 === 0 ? 4 : (n % 3 === 0 ? 3 : 5)));
+        g.setAttribute('data-fill', String(fill));
       });
       if (websec) websec.hidden = document.querySelectorAll('.grid-web .app:not([hidden])').length === 0;
     }
@@ -548,10 +556,12 @@
           t.classList.toggle('active', on);
           t.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
-        apply(tab.getAttribute('data-filter'));
+        current = tab.getAttribute('data-filter');
+        apply(current);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
+    window.addEventListener('resize', function () { apply(current); });
     apply('all');
   })();
 </script>
