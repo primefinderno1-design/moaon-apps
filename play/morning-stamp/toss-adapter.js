@@ -7,7 +7,7 @@
 
   // 콘솔에서 전면·보상형 겸용 광고 지면 1개를 발급받아 아래에 넣는다.
   // 비어 있으면 토스 안에서도 광고를 열지 않고 기능만 그대로 동작한다.
-  var AD_FULLSCREEN_ID = '';
+  var AD_FULLSCREEN_ID = 'ait.v2.live.ad92dd9d5d674eaf';
 
   var sdk = null;
   try { sdk = require('@apps-in-toss/web-framework'); } catch (e) { return; }

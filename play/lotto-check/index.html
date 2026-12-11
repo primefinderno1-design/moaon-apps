@@ -60,7 +60,7 @@
   .brand .dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(180deg,var(--gold-2),var(--gold-3));box-shadow:0 0 12px rgba(242,193,92,.85)}
   .hero h1{margin:14px 0 0;font-size:28px;line-height:1.22;letter-spacing:-.02em;font-weight:800;text-shadow:0 2px 18px rgba(0,0,0,.55)}
   .hero h1 em{font-style:normal;background:linear-gradient(100deg,#FFE9B4 0%,#F2C15C 42%,#D79E33 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero .sub{margin:9px 0 0;font-size:13px;color:#D6DDEC;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+  .hero .sub{margin:9px 0 0;font-size:12.5px;color:#D6DDEC;text-shadow:0 1px 10px rgba(0,0,0,.6);word-break:keep-all}
   .chips{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
   .chip{font-size:11px;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);
     background:rgba(15,22,38,.55);backdrop-filter:blur(6px);color:#DCE4F4;letter-spacing:.01em}
@@ -71,7 +71,7 @@
   .strip .s{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:15px;
     background:linear-gradient(165deg, rgba(31,44,72,.95), rgba(13,20,36,.95));
     border:1px solid rgba(255,255,255,.09);box-shadow:0 8px 20px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.09)}
-  .strip .k{font-size:10.5px;letter-spacing:.06em;color:#9EB0CC}
+  .strip .k{font-size:10.5px;letter-spacing:.06em;color:#9EB0CC;word-break:keep-all}
   .strip .v{font-size:12.5px;font-weight:700}
   .strip .t{font-size:11px;color:var(--gold-2);font-weight:700}
 
@@ -241,9 +241,9 @@
   .taxout{margin-top:14px;border-top:1px solid var(--line2);padding-top:12px}
   .trow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;font-size:13px;color:#AEBBD1}
   .trow b{font-size:14.5px;color:#E9EFFB;font-weight:800;font-variant-numeric:tabular-nums}
-  .trow.hi{margin-top:6px;padding:12px 13px;border-radius:14px;background:linear-gradient(100deg,rgba(242,193,92,.16),rgba(242,193,92,.05));border:1px solid rgba(242,193,92,.3)}
+  .trow.hi{margin-top:6px;padding:12px 13px;border-radius:14px;background:linear-gradient(100deg,rgba(242,193,92,.16),rgba(242,193,92,.05));border:1px solid rgba(242,193,92,.3);flex-direction:column;align-items:flex-start;gap:1px}
   .trow.hi span{color:#FFE3A6;font-weight:700}
-  .trow.hi b{color:#FFE9B8;font-size:20px}
+  .trow.hi b{color:#FFE9B8;font-size:23px;letter-spacing:-.01em;line-height:1.2}
 
   /* ── LUCKY ──────────────────────────────── */
   .lucky-art{position:relative;border-radius:20px;overflow:hidden;margin-bottom:14px}
@@ -251,7 +251,7 @@
   .lucky-art .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,22,.05),rgba(7,11,22,.82) 88%)}
   .lucky-art .cap{position:absolute;left:14px;right:14px;bottom:11px}
   .lucky-art .cap b{display:block;font-size:15px;font-weight:800}
-  .lucky-art .cap span{font-size:11.5px;color:#C6D2E6}
+  .lucky-art .cap span{font-size:11.5px;color:#C6D2E6;word-break:keep-all}
   .free{position:absolute;top:11px;right:11px;font-size:10.5px;font-weight:800;color:#2B1B00;
     background:linear-gradient(180deg,#FFEAC0,#F0BE59);padding:5px 9px;border-radius:999px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
   .lset{padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line2);margin-top:8px}
@@ -740,6 +740,7 @@ function closeSheets(){
   $$('.sheet').forEach(s=>{ s.classList.remove('on'); s.setAttribute('aria-hidden','true'); });
 }
 $('#veil').addEventListener('click', closeSheets);
+$('#resClose').addEventListener('click', closeSheets);
 
 /* ══════ 광고 게이트 ══════ */
 let adCb = null;
