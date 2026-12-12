@@ -13,8 +13,8 @@ DATA = json.loads((ROOT / 'data' / 'benefits.json').read_text(encoding='utf-8'))
 PAGE = ROOT / 'index.html'
 html = PAGE.read_text(encoding='utf-8')
 compact = json.dumps(DATA, ensure_ascii=False, separators=(',', ':'))
-new, n = re.subn(r'var FALLBACK_DATA = /\*__FALLBACK_JSON__\*/.*?;',
-                 'var FALLBACK_DATA = ' + compact + ';', html, count=1, flags=re.S)
+new, n = re.subn(r'var FALLBACK_DATA = .*?;\nvar REMOTE_DATA_URL',
+                 'var FALLBACK_DATA = ' + compact + ';\nvar REMOTE_DATA_URL', html, count=1, flags=re.S)
 if n != 1:
     raise SystemExit('fallback marker not found')
 PAGE.write_text(new, encoding='utf-8')
