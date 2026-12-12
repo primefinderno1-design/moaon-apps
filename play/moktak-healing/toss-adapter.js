@@ -1,11 +1,11 @@
 (function(){"use strict";const process={env:{},browser:true};const modules={0:[function(module,exports,require){
 // ── 목탁·염주 108배 힐링 · 토스 네이티브 어댑터 ──────────────────
 // 토스 호스트 안에서만 동작한다. 일반 브라우저·미리보기에서는 아무 일도 하지 않는다.
-// 하단 배너·전면 광고 없이 리워드 광고 1개만 쓴다(마음 처방전·목탁 스킨 해금).
+// 하단 배너 없음 · 전면 광고(새 글귀) + 리워드 광고(마음 처방전·목탁 스킨 해금).
 (function () {
   if (typeof window === 'undefined' || !window.__appsInTossConstants) return;
 
-  var AD_FULLSCREEN_ID = '';                              // 전면 광고 없음
+  var AD_FULLSCREEN_ID = 'ait.v2.live.8b41aab2b16e4aae';   // 목탁_전면 (2026-12-12 콘솔 발급 · 구글 반영 중)
   var AD_REWARD_ID     = 'ait.v2.live.bf90d2f8569549b8';   // 목탁염주_마음처방전 (리워드)
 
   var sdk = null;
@@ -63,7 +63,7 @@
     };
   }
 
-  /* ── 전면 광고 (결과 직전) ─────────────── */
+  /* ── 전면 광고 (새 글귀) ─────────────────── */
   (function () {
     var loaded = false, loading = false;
     function preload() {
@@ -104,7 +104,7 @@
     else preload();
   })();
 
-  /* ── 보상형 광고 (힌트 · 연습 부활) ────── */
+  /* ── 보상형 광고 (마음 처방전 · 스킨 해금) ────── */
   (function () {
     var loaded = false, loading = false;
     var GM = sdk.GoogleAdMob || null;

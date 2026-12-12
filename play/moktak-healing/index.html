@@ -104,14 +104,30 @@
     100%{transform:translate(-50%,-50%) scale(.62)}
   }
 
+  .topinfo{
+    position:absolute;z-index:6;left:0;right:0;top:4px;
+    display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;
+  }
+  .topinfo>*{pointer-events:auto}
   .quote{
-    position:absolute;z-index:5;left:0;right:0;top:4px;margin:0;
+    margin:0;width:100%;
     text-align:center;font-size:12px;line-height:1.45;letter-spacing:.06em;
     color:#DCCBAA;text-shadow:0 2px 12px rgba(0,0,0,.95);
     padding:0 26px;background:none;border:0;font-family:inherit;
-    opacity:.9;transition:opacity .45s ease;cursor:pointer;width:100%;
+    opacity:.9;transition:opacity .45s ease;cursor:pointer;
   }
   .quote:active{opacity:.6}
+  .fresh{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:5px 11px;border-radius:99px;
+    border:1px solid rgba(231,190,114,.3);
+    background:rgba(20,15,10,.44);backdrop-filter:blur(7px);
+    color:#E4CFA6;font-family:inherit;font-size:10.5px;letter-spacing:.05em;
+    box-shadow:0 3px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,232,190,.08);
+    cursor:pointer;transition:opacity .3s ease,transform .12s ease;
+  }
+  .fresh:active{transform:scale(.96);opacity:.7}
+  .fresh[aria-disabled="true"]{opacity:.45}
   .quote .moodtag{
     display:inline-block;margin-right:4px;padding:1px 5px;border-radius:6px;
     font-size:9px;letter-spacing:.01em;color:#E9C583;
@@ -235,6 +251,7 @@
     font-size:9px;font-weight:800;letter-spacing:.04em;color:#2a1c07;
     background:linear-gradient(180deg,#F7E3AE,#D9AE60);vertical-align:1px;
   }
+  .adtag[hidden]{display:none}
 
   /* ---------- 시트 ---------- */
   .scrim{position:fixed;inset:0;z-index:40;background:rgba(4,3,2,.72);
@@ -369,7 +386,10 @@
     <canvas id="fxb"></canvas>
     <canvas id="gl"></canvas>
     <canvas id="fxf"></canvas>
-    <button class="quote serif" id="quote" type="button">숨을 고르면 마음도 고요해집니다</button>
+    <div class="topinfo">
+      <button class="quote serif" id="quote" type="button">숨을 고르면 마음도 고요해집니다</button>
+      <button class="fresh" id="btnFresh" type="button"><span class="adtag" id="freshAdTag" hidden>AD</span><span id="freshTxt">새 글귀 보기</span></button>
+    </div>
     <div class="hint" id="hint">목탁을 두드려 보세요</div>
     <div class="tbar" id="tbar"><i id="tbarFill"></i></div>
     <div class="badge-streak" id="streakBadge">연속 <b id="streakNum">1</b>일</div>
@@ -790,6 +810,7 @@ void main(){
     date: dayKey(), count: 0, total: 0, streak: 1, history: [],
     skin: 0, unlocked: {}, sound: true, tempo: 60, rounds: 0, mode: 0,
     rxDay: '', bloomed: '', taps: 0, mood: '', moodAsked: false,
+    qText: '', qFresh: 0,
     mix: { forest: 70, rain: 0, bowl: 35, master: 80 },
     haptic: true
   };
@@ -856,16 +877,32 @@ void main(){
     for (var i = 0; i < MOODS.length; i++) if (MOODS[i].id === S.mood) return MOODS[i];
     return null;
   }
+  var GENQ = ['숨을 고르면 마음도 고요해집니다', '비우는 만큼 가벼워집니다',
+    '지금 이 소리 하나면 충분합니다', '붙잡지 않으면 흘러갑니다',
+    '마음은 두드릴수록 맑아집니다', '지나간 일은 이미 지나갔습니다'];
   function currentPhrase() {
+    if (S.qText) return S.qText;
     var m = moodObj();
     if (m) {
       var i = Math.floor(S.count / 27) % m.lines.length;
       return m.lines[i];
     }
-    var gen = ['숨을 고르면 마음도 고요해집니다', '비우는 만큼 가벼워집니다',
-      '지금 이 소리 하나면 충분합니다', '붙잡지 않으면 흘러갑니다',
-      '마음은 두드릴수록 맑아집니다', '지나간 일은 이미 지나갔습니다'];
-    return gen[Math.floor(S.count / 27) % gen.length];
+    return GENQ[Math.floor(S.count / 27) % GENQ.length];
+  }
+  /* 새 글귀 — 광고를 본 뒤 지금 마음에 맞는 글귀 하나를 골라 즉시 보여 준다.
+     다음 자연 전환(9·27번째 두드림)이나 마음 변경 때 원래 흐름으로 돌아간다. */
+  function freshPhrase() {
+    var m = moodObj();
+    var pool = (m ? m.lines.slice() : GENQ.slice());
+    var cur = currentPhrase();
+    var rest = pool.filter(function (t) { return t !== cur; });
+    if (!rest.length) rest = (m ? GENQ : pool).slice();
+    S.qText = rest[Math.floor(Math.random() * rest.length)];
+    S.qFresh = (S.qFresh || 0) + 1;
+    save();
+    updateQuote(true);
+    AudioKit.bowl(false, 0.5);
+    buzz(10);
   }
 
   /* ============================================================
@@ -1449,6 +1486,21 @@ void main(){
         return;
       }
       done(false);
+    },
+    /* 전면 광고 — 지금 재생할 광고가 실제로 준비돼 있을 때만 true */
+    canFullscreen: function () {
+      var b = this.bridge();
+      if (ADTEST) return true;
+      if (!b || typeof b.showResultAd !== 'function' || typeof b.resultAdReady !== 'function') return false;
+      try { return !!b.resultAdReady(); } catch (e) { return false; }
+    },
+    fullscreen: function (done) {
+      var b = this.bridge();
+      if (ADTEST) { fakeAd(done); return; }
+      if (b && typeof b.showResultAd === 'function') {
+        try { b.showResultAd(function () { done(); }); return; } catch (e) {}
+      }
+      done();
     }
   };
   var fakeEl = $('#adplay'), fakeProg = $('#adprog');
@@ -1477,6 +1529,7 @@ void main(){
     shBody: $('#shBody'), shChips: $('#shChips'), shList: $('#shList'), shMix: $('#shMix'), shBtns: $('#shBtns'),
     bloom: $('#bloom'), bloomPhrase: $('#bloomPhrase'), bloomSub: $('#bloomSub'),
     lotus: $('#lotusSvg'), btnRxOpen: $('#btnRxOpen'), btnBloomClose: $('#btnBloomClose'),
+    btnFresh: $('#btnFresh'), freshAdTag: $('#freshAdTag'), freshTxt: $('#freshTxt'),
     stage: $('#stage'), toast: $('#toast'), breath: $('#breath'), tbar: $('#tbar'), tbarFill: $('#tbarFill')
   };
   var AUTO = { on: false, timer: null };
@@ -1552,9 +1605,11 @@ void main(){
       AudioKit.bowl(false, 0.8);
       FX.burst(c.x, c.y, 16, 5.0, 1.3);
       FX.ring(c.x, c.y, { r0: 30, r1: 190, dur: 1.2, w: 2.2, a: 0.4 });
+      S.qText = '';
       updateQuote(false);
       toast('연꽃잎 ' + (S.count / 27) + '장이 피었습니다');
     } else if (S.count % 9 === 0) {
+      S.qText = '';
       updateQuote(false);
     }
     if (S.count >= 108) onComplete();
@@ -1643,6 +1698,28 @@ void main(){
     });
   }
 
+  /* ---------- 새 글귀 (전면 광고) ----------
+     버튼에 AD 배지가 붙어 있고, 누르면 별도 안내 시트 없이 곱바로 전면 광고가 재생된 뒤
+     새 글귀가 열린다(공짜 우회 버튼 없음). 광고가 없거나 일반 브라우저면 바로 새 글귀가 열린다. */
+  var freshBusy = false;
+  function syncFresh() {
+    if (!el.btnFresh) return;
+    var ad = Ads.canFullscreen();
+    el.freshAdTag.hidden = !ad;
+    el.freshTxt.textContent = ad ? '광고 보고 새 글귀' : '새 글귀 보기';
+  }
+  function requestFresh() {
+    if (freshBusy) return;
+    ensureAudio();
+    if (!Ads.canFullscreen()) { freshPhrase(); syncFresh(); return; }
+    freshBusy = true;
+    Ads.fullscreen(function () {
+      freshBusy = false;
+      setTimeout(function () { freshPhrase(); syncFresh(); }, 120);
+    });
+  }
+  setInterval(syncFresh, 1500);
+
   /* ---------- 마음 처방전 ---------- */
   function openRx() {
     var rx = pickByDate(RX, 3);
@@ -1687,7 +1764,7 @@ void main(){
         desc: m.lines[0].slice(0, 24),
         sel: S.mood === m.id,
         onTap: function () {
-          S.mood = m.id; S.moodAsked = true; save();
+          S.mood = m.id; S.moodAsked = true; S.qText = ''; save();
           updateQuote(true);
           closeSheet();
           toast('오늘의 마음 · ' + m.name);
@@ -1906,6 +1983,9 @@ void main(){
   }
 
   el.stage.addEventListener('pointerdown', function (e) {
+    /* 글귀·새 글귀처럼 스테이지 위에 놓인 버튼은 탭을 그대로 받아야 한다
+       (포인터 캡처가 버튼 클릭을 가로채지 않도록 여기서 빠진다). */
+    if (e.target && e.target.closest && e.target.closest('button')) return;
     ensureAudio();
     pointerDown = true; moved = 0; dragAccum = 0;
     lastX = e.clientX; lastY = e.clientY;
@@ -2027,6 +2107,7 @@ void main(){
   el.btnTimer.addEventListener('click', function () { ensureAudio(); openTimerSheet(); });
   el.btnSkin.addEventListener('click', function () { ensureAudio(); openSkinSheet(); });
   el.quote.addEventListener('click', function () { ensureAudio(); openMoodList(); });
+  el.btnFresh.addEventListener('click', requestFresh);
   el.btnRxOpen.addEventListener('click', function () { closeBloom(); setTimeout(requestRx, 260); });
   el.btnBloomClose.addEventListener('click', closeBloom);
 
@@ -2093,6 +2174,7 @@ void main(){
   applyMode(S.mode || 0, false);
   el.hint.textContent = (S.mode === 1) ? '염주를 굴려 보세요' : '목탁을 두드려 보세요';
   syncSoundBtn();
+  syncFresh();
   updateQuote(false);
   render(false);
   FX.resize(); Scene.resize(); buildLotus();
@@ -2116,7 +2198,7 @@ void main(){
             name: m.icon + ' ' + m.name,
             desc: m.lines[0].slice(0, 22) + '…',
             onTap: function () {
-              S.mood = m.id; S.moodAsked = true; save();
+              S.mood = m.id; S.moodAsked = true; S.qText = ''; save();
               updateQuote(false); closeSheet(); ensureAudio();
             }
           };
