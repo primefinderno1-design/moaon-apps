@@ -1182,7 +1182,7 @@
 
     el.btnReport.addEventListener('click', function () {
       /* 콘솔 광고 그룹이 리워드 1지면뿐이다. 리워드 지면을 전면처럼 열지 않기 위해
-         월간 리포트는 광고 없이 곷바로 연다(SDK 규격: 전면·보상형 구분은 adGroupId가 정한다). */
+         월간 리포트는 광고 없이 곧바로 연다(SDK 규격: 전면·보상형 구분은 adGroupId가 정한다). */
       openReport();
       if (state.sound) Sfx.tick();
       vibrate(8);
