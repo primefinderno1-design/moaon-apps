@@ -447,8 +447,13 @@
       hint.querySelector('span').textContent = P.i === P.qs.length - 1
         ? (P.mode === 'practice' ? '해설을 읽고 연습을 마칠까요' : '해설을 읽고 오늘의 결과를 볼까요')
         : '해설을 읽고 다음 걸음으로';
-      next.querySelector('span').textContent =
+      next.querySelector('#nextTxt').textContent =
         P.i === P.qs.length - 1 ? (P.mode === 'practice' ? '연습 마치기' : '결과 보기') : '다음 걸음';
+      /* 결과 보기 버튼 자체에 AD 배지 + 아래 한 줄 안내 — 누르면 곧바로 전면 광고가 나온다는 것을
+         미리 알린다(우회 버튼은 없다). 광고가 준비되지 않았으면 배지도 띄우지 않는다. */
+      var adGate = P.i === P.qs.length - 1 && P.mode !== 'practice' && adReady();
+      $('#nextAdTag').hidden = !adGate;
+      if (adGate) hint.querySelector('span').textContent = '광고 1편을 본 뒤 오늘의 결과가 열려요';
     } else {
       $('#qExplain').hidden = true;
       next.hidden = true;
@@ -537,9 +542,10 @@
     showView('result');
   }
 
-  /* ── 전면 광고 안내 ───────────────────────
-     결과 화면을 열기 전에 "광고가 나온다"는 것을 먼저 알리고 동의를 받는다.
-     (예고 없이 전면 광고가 뜨면 토스 심사에서 반려된다) */
+  /* ── 전면 광고 ───────────────────────────
+     결과 보기 버튼에 AD 배지와 "광고 1편을 본 뒤…" 안내가 붙어 있고, 누르면 안내 시트 없이
+     곧바로 전면 광고가 재생된 뒤 결과가 열린다. (2026-12-12: '광고 없이 결과 보기' 우회 시트 제거)
+     광고가 없거나 일반 브라우저면 바로 결과로 넘어간다. */
   var pendingReveal = null;
   function adReady() {
     if (FORCE_GATE) return true;
@@ -548,17 +554,25 @@
   }
   function revealOrAd(data, promo) {
     if (!adReady()) { revealResult(data, promo); return; }
-    pendingReveal = function () { revealResult(data, promo); };
-    var back = $('#adBack');
-    back.hidden = false;
-    try { $('#adGo').focus(); } catch (e) {}
-  }
-  function closeAdGate(doReveal) {
-    $('#adBack').hidden = true;
-    var fn = pendingReveal;
+    var go = function () { revealResult(data, promo); };
     pendingReveal = null;
-    if (doReveal && fn) fn();
+    if (Nat && typeof Nat.showResultAd === 'function') {
+      try { Nat.showResultAd(go); return; } catch (e) {}
+    }
+    setTimeout(go, 900);   // 미리보기(adtip=1): 광고 자리만 잠깐 보여 주고 결과로
   }
+
+  /* 광고가 늦게 준비돼도 결과 보기 버튼의 AD 배지가 실제 상태를 따르게 한다 */
+  function refreshNextAd() {
+    var tag = $('#nextAdTag');
+    if (!tag) return;
+    if (!P || P.mode === 'practice' || P.i !== P.qs.length - 1 || $('#btnNext').hidden) {
+      tag.hidden = true;
+      return;
+    }
+    tag.hidden = !adReady();
+  }
+  setInterval(refreshNextAd, 1400);
 
   function finishPractice() {
     var got = P.okArr.filter(Boolean).length;
@@ -701,15 +715,7 @@
 
   $('#btnShare').addEventListener('click', function () { Snd.tap(); openShare(); });
 
-  /* ── 전면 광고 안내 시트 ──────────────── */
-  $('#adGo').addEventListener('click', function () {
-    Snd.tap();
-    var runAd = adReady() && Nat && Nat.showResultAd;
-    closeAdGate(true);
-    if (runAd) { try { Nat.showResultAd(function () {}); } catch (e) {} }
-  });
-  $('#adSkip').addEventListener('click', function () { Snd.tap(); closeAdGate(true); });
-  $('#adBack').addEventListener('click', function (e) { if (e.target === $('#adBack')) closeAdGate(true); });
+  /* ── 전면 광고 = 결과 보기 버튼 (별도 안내 시트 없음) ── */
   $('#btnCloseShare').addEventListener('click', closeShare);
   $('#shareBack').addEventListener('click', function (e) { if (e.target === $('#shareBack')) closeShare(); });
   $('#btnCopy').addEventListener('click', function () {
@@ -845,7 +851,6 @@
   /* ── 뒤로가기 ─────────────────────────── */
   if (Nat && Nat.onBack) {
     Nat.onBack(function () {
-      if (!$('#adBack').hidden) { closeAdGate(true); return true; }
       if (!$('#shareBack').hidden) { closeShare(); return true; }
       if (!$('#view-play').hidden || !$('#view-result').hidden) { P = null; renderHome(); showView('home'); return true; }
       if (tab !== 'home') { setTab('home'); return true; }
@@ -854,7 +859,6 @@
   }
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (!$('#adBack').hidden) { closeAdGate(true); return; }
     if (!$('#shareBack').hidden) closeShare();
   });
 

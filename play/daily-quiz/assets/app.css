@@ -519,6 +519,11 @@ main{position:relative;z-index:1;flex:1 1 auto;min-height:0;display:flex;flex-di
 }
 .fb-tip::before{content:"한 줄";font-size:9px;font-weight:800;letter-spacing:.04em;color:#0F1424;background:#F6C86B;border-radius:4px;padding:2px 4px}
 .fb-sheet .cta{margin-top:16px}
+/* 결과 보기 버튼의 AD 배지 아래 한 줄 — 광고가 나온다는 것을 미리 알린다 */
+.next-adnote{
+  display:flex;align-items:center;justify-content:center;gap:6px;margin:9px 2px 2px;
+  font-size:11px;font-weight:700;line-height:1.4;color:#B9A78A;word-break:keep-all;text-align:center;
+}
 
 /* ── 결과 ─────────────────────────────────────────────── */
 #v-result{padding:calc(18px + var(--st)) calc(16px + var(--sr)) calc(24px + var(--sb)) calc(16px + var(--sl))}

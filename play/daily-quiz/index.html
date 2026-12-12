@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="assets/icon.png">
 <link rel="preload" as="image" href="assets/hero-bg.webp?v=1" fetchpriority="high">
 <link rel="preload" as="image" href="assets/mascot-idle.webp?v=1">
-<link rel="stylesheet" href="assets/app.css?v=4">
+<link rel="stylesheet" href="assets/app.css?v=5">
 </head>
 <body>
 <div class="app" id="app">
@@ -296,21 +296,6 @@
     </button>
   </nav>
 
-  <!-- 전면 광고 안내 시트 (광고가 준비된 토스 빌드에서만) -->
-  <div class="sheet-back" id="adBack" hidden>
-    <div class="sheet ad-sheet" role="dialog" aria-modal="true" aria-labelledby="adTitle">
-      <div class="grab" aria-hidden="true"></div>
-      <p class="sheet-kicker">잠깐 · 광고 안내</p>
-      <h2 id="adTitle">상세 해설과 등급을<br>펼치기 전에 광고 한 편</h2>
-      <p class="sheet-desc">전면 광고 1편(약 5초)이 끝난 뒤 오늘의 해설과 등급 카드가 열려요. 광고 없이 바로 봐도 괜찮아요.</p>
-      <p class="ad-note"><span class="ad-tag">AD</span> 전면 광고 1편 · 약 5초</p>
-      <div class="sheet-acts">
-        <button class="cta gold" id="adGo" type="button"><span class="ad-tag dark">AD</span><span>광고 보고 상세 해설·등급 보기</span></button>
-        <button class="cta ghost" id="adSkip" type="button">광고 없이 보기</button>
-      </div>
-    </div>
-  </div>
-
   <!-- 결과 카드 공유 시트 -->
   <div class="sheet-back" id="shareBack" hidden>
     <div class="sheet share-sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
@@ -355,6 +340,7 @@
       <p class="fb-why" id="fbWhy"></p>
       <p class="fb-tip" id="fbTip" hidden></p>
       <button class="cta gold" id="btnNext" type="button">다음 문제</button>
+      <p class="next-adnote" id="nextAdNote" hidden>광고 1편을 본 뒤 해설·등급이 열려요</p>
     </div>
   </div>
 
@@ -378,6 +364,6 @@
 
 <script src="assets/questions.js?v=1"></script>
 <script src="toss-adapter.js?v=1"></script>
-<script src="assets/app.js?v=4"></script>
+<script src="assets/app.js?v=5"></script>
 </body>
 </html>

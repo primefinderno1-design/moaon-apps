@@ -91,6 +91,8 @@
           },
           onError: once
         });
+        /* 안전장치: 이벤트가 오지 않아도 결과 화면이 막히지 않게 한다 */
+        setTimeout(once, 45000);
       } catch (e) { once(); }
     };
     api.preloadAd = preload;

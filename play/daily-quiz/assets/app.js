@@ -223,7 +223,7 @@
     if (UI.sheet === id) UI.sheet = null;
   }
   function hideSheets() {
-    ['#adBack', '#shareBack', '#hintBack', '#reviveBack', '#fbBack'].forEach(function (id) { hide(id); });
+    ['#shareBack', '#hintBack', '#reviveBack', '#fbBack'].forEach(function (id) { hide(id); });
   }
   function openSheet(id) {
     if (id === '#fbBack') { show(id); return; }
@@ -792,10 +792,32 @@
     $('#fbTip').textContent = q.tip || '';
     $('#fbTip').hidden = !q.tip;
     var last = SS.idx >= SS.ids.length - 1;
-    $('#btnNext').innerHTML = last
-      ? '결과 보기 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg>'
-      : '다음 문제 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg>';
+    paintNextBtn();
     show('#fbBack');
+  }
+
+  /* 결과 보기 / 다음 문제 버튼의 표시 — 마지막 문제(오늘의 5문제)에서 광고가 준비돼 있으면
+     AD 배지와 한 줄 안내를 붙인다. 누르면 안내 시트 없이 곧바로 전면 광고가 재생된다. */
+  var nextAdShown = null;
+  function paintNextBtn() {
+    var btn = $('#btnNext'), note = $('#nextAdNote');
+    if (!btn) return;
+    var last = !!SS && SS.idx >= SS.ids.length - 1;
+    var adGate = last && SS.mode === 'daily' && resultAdDue();
+    nextAdShown = adGate;
+    btn.innerHTML = last
+      ? (adGate ? '<span class="ad-tag dark">AD</span> 결과 보기' : '결과 보기') +
+        ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg>'
+      : '다음 문제 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg>';
+    if (note) note.hidden = !adGate;
+  }
+  /* 광고가 늦게 준비돼도 해설 시트의 AD 배지가 실제 상태를 따르게 한다 */
+  function refreshNextAd() {
+    if (!SS || SS.mode !== 'daily' || SS.idx < SS.ids.length - 1) return;
+    if ($('#fbBack').hidden) return;
+    var on = resultAdDue();
+    if (on === nextAdShown) return;
+    paintNextBtn();
   }
 
   function burst(x, y) {
@@ -855,10 +877,9 @@
       }
       sfxFinish();
       haptic('success');
-      /* 전면 광고 사전 안내 → 결과 */
-      if (forceGate() || (Nat && Nat.resultAdReady && Nat.resultAdReady())) {
-        UI.pendingResult = true;
-        openSheet('#adBack');
+      /* 결과 보기 버튼이 곧 전면 광고 — 안내 시트 없이 바로 광고 후 결과 */
+      if (resultAdDue()) {
+        runResultAd();
       } else {
         showResult();
       }
@@ -872,6 +893,20 @@
   }
 
   function forceGate() { return FORCE_GATE; }
+
+  /* 결과 보기 직전 전면 광고 — 배지가 붙은 버튼을 누르면 곧바로 재생되고, 닫으면 결과가 열린다.
+     (2026-12-12: '광고 없이 보기' 우회 시트 제거) */
+  function resultAdDue() {
+    if (FORCE_GATE) return true;
+    return !!(Nat && Nat.resultAdReady && Nat.resultAdReady());
+  }
+  function runResultAd() {
+    var go = function () { showResult(); };
+    if (Nat && typeof Nat.showResultAd === 'function') {
+      try { Nat.showResultAd(go); return; } catch (e) {}
+    }
+    setTimeout(go, 900);   // 미리보기(adtip=1): 광고 자리만 잠깐 보여 주고 결과로
+  }
 
   /* ── 결과 ─────────────────────────────────────────────── */
   function showResultOfDay(day) {
@@ -966,32 +1001,7 @@
   }
 
   /* ── 광고 게이트 ──────────────────────────────────────── */
-  $('#adGo').addEventListener('click', function () {
-    sfxTap();
-    var run = Nat && Nat.showResultAd;
-    if (run) {
-      hide('#adBack');
-      try {
-        Nat.showResultAd(function () { showResult(); });
-      } catch (e) { showResult(); }
-    } else {
-      /* 미리보기: 광고 자리 표시 후 결과 */
-      var b = this;
-      b.disabled = true;
-      b.innerHTML = '<span class="ad-tag dark">AD</span><span>광고 재생 중…</span>';
-      setTimeout(function () {
-        b.disabled = false;
-        b.innerHTML = '<span class="ad-tag dark">AD</span><span>광고 보고 상세 해설·등급 보기</span>';
-        hide('#adBack');
-        showResult();
-      }, 1200);
-    }
-  });
-  $('#adSkip').addEventListener('click', function () {
-    sfxTap();
-    hide('#adBack');
-    showResult();
-  });
+  /* (2026-12-12) 안내 시트·'광고 없이 보기' 삭제 — 배지가 붙은 '결과 보기'가 곧 광고 지점 */
 
   /* ── 힌트(보상형) ─────────────────────────────────────── */
   $('#btnHint').addEventListener('click', function () {
@@ -1348,7 +1358,8 @@
     else if (tab === 'note') goNote();
     else if (tab === 'practice') startPractice(null);
 
-    if (FORCE_GATE) { /* 미리보기에서는 결과 직전 시트를 강제 */ }
+    if (FORCE_GATE) { /* 미리보기(adtip=1)에서는 결과 보기 버튼에 AD 배지를 강제 */ }
+    setInterval(refreshNextAd, 1400);
   }
 
   /* hex + alpha */
@@ -1360,7 +1371,6 @@
   }
 
   /* 시트 바깥 탭 닫기 */
-  $('#adBack').addEventListener('click', function (e) { if (e.target === this) { hide('#adBack'); showResult(); } });
   $('#hintBack').addEventListener('click', function (e) { if (e.target === this) hide('#hintBack'); });
   $('#reviveBack').addEventListener('click', function (e) { if (e.target === this) hide('#reviveBack'); });
 
