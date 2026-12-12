@@ -24,7 +24,7 @@ MODULE0 = r'''// ── 내숨은복지찾기 · 토스 네이티브 어댑터 �
   if (typeof window === 'undefined' || !window.__appsInTossConstants) return;
 
   /* 광고 그룹 ID (미설정이면 광고 없이 결과가 바로 열립니다) */
-  var AD_INTERSTITIAL_ID = '';
+  var AD_INTERSTITIAL_ID = 'ait.v2.live.92979343818b43be';
 
   var sdk = null;
   try { sdk = require('@apps-in-toss/web-framework'); } catch (e) { return; }
