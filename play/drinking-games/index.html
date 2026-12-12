@@ -1519,7 +1519,15 @@
     }
     adBusy = true;
     try { Sound.tick(); } catch (e) {}
-    ads.showInterstitial(function () { adBusy = false; go(name); paintAdBadges(); });
+    var opened = false;
+    function open() {
+      if (opened) return;
+      opened = true;
+      adBusy = false; go(name); paintAdBadges();
+    }
+    try { ads.showInterstitial(open); } catch (e) { open(); }
+    /* 광고 콜백이 오지 않아 게임이 영영 막히지 않도록 안전장치(광고 길이보다 넉넉히) */
+    setTimeout(open, 60000);
   }
   paintAdBadges();
 
