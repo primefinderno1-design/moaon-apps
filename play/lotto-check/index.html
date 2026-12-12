@@ -770,13 +770,48 @@ $('#adSkip').addEventListener('click', function(){
 });
 
 /* ══════ 탭 ══════ */
+/* 탭을 누르면 히어로(맨 위)로 튀어 내용이 안 보이던 문제 수정.
+   · 처음 여는 탭은 그 탭 내용의 맨 위에서 시작하고,
+   · 이미 보던 탭으로 돌아오면 그 탭에서 보던 자리로 되돌아간다.
+   · 이동은 애니메이션 없이 즉시(behavior:'auto') 해서 화면이 흔들리지 않는다. */
+const tabScroll = {lotto:0, pension:0, tax:0, lucky:0};
+let tabSeq = 0;
+function docTop(el){
+  if(!el) return 0;
+  const y = window.pageYOffset || document.documentElement.scrollTop || 0;
+  return Math.max(0, Math.round(el.getBoundingClientRect().top + y));
+}
+function goTab(t){
+  if(S.tab === t) return;
+  const prev = document.getElementById('tab-'+S.tab);
+  const y0 = window.pageYOffset || document.documentElement.scrollTop || 0;
+  if(prev) tabScroll[S.tab] = Math.max(0, Math.round(y0 - docTop(prev)));
+  S.tab = t;
+  $$('.nav button').forEach(x=>x.classList.toggle('on', x.dataset.tab === t));
+  $$('.tab').forEach(s=>s.classList.toggle('on', s.id === 'tab-'+t));
+  const now = document.getElementById('tab-'+t);
+  if(!now) return;
+  const y = docTop(now) + (tabScroll[t] || 0);
+  window.scrollTo({top:y, left:0, behavior:'auto'});
+  /* 글꼴·이미지 등으로 높이가 한 번 더 잡히면 같은 자리를 다시 맞춘다(튐 방지) */
+  const seq = ++tabSeq;
+  requestAnimationFrame(function(){
+    if(seq !== tabSeq || S.tab !== t) return;
+    const yw = docTop(now) + (tabScroll[t] || 0);
+    if(Math.abs((window.pageYOffset||0) - yw) > 2) window.scrollTo({top:yw, left:0, behavior:'auto'});
+  });
+}
 $$('.nav button').forEach(b=>{
   b.addEventListener('click', function(){
     const t = b.dataset.tab;
-    S.tab = t;
-    $$('.nav button').forEach(x=>x.classList.toggle('on', x===b));
-    $$('.tab').forEach(s=>s.classList.toggle('on', s.id === 'tab-'+t));
-    window.scrollTo({top:0, behavior:'smooth'});
+    const same = (S.tab === t);
+    goTab(t);
+    if(same){
+      /* 같은 탭을 다시 누르면 그 탭 맨 위로 (히어로로 올라가지 않는다) */
+      tabScroll[t] = 0;
+      const now = document.getElementById('tab-'+t);
+      if(now) window.scrollTo({top:docTop(now), left:0, behavior:'auto'});
+    }
     SFX.pop();
   });
 });

@@ -726,27 +726,27 @@
     };
     el.adTitle.innerHTML = '도장을 열기 전에<br>짧은 광고가 한 편 나와요';
     el.adBody.textContent = '광고를 끝까지 보면 이 도장이 내 것이 돼요. 중간에 닫으면 열리지 않아요.';
-    el.adNote.textContent = '보상형 광고 1편 · 끝까지 봐야 열려요';
+    el.adNote.textContent = '리워드 광고 1편 · 끝까지 봐야 열려요';
     el.adGoTxt.textContent = '광고 보고 도장 열기';
     $('adSkip').textContent = '다음에';
     openSheet('adBack');
   }
 
-  /* ── 광고 ───────────────────────────────── */
-  function requestAd(allowNoAd) {
+  /* ── 광고 ─────────────────────────────── */
+  /* 리워드 지면 하나만 쓴다. 보상 지급은 userEarnedReward를 받았을 때만(onWatch(true)).
+     광고를 못 불러와도 화면 이동을 막지 않고 안내만 한다(SDK 권장 사항). */
+  function requestRewardAd() {
+    var ctx = adCtx;
+    function done(ok) { if (ctx && ctx.onWatch) ctx.onWatch(ok); }
     if (MS && MS.inToss) {
-      if (MS.adReady && MS.adReady()) {
-        MS.showRewardAd(function (ok) { adCtx && adCtx.onWatch(ok); });
-        return;
-      }
-      if (ADTEST) { fakeAd(function (ok) { adCtx && adCtx.onWatch(ok); }); return; }
-      toast(allowNoAd ? '지금은 광고 없이 바로 열게요' : '광고를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요');
-      adCtx && adCtx.onWatch(!!allowNoAd);
+      if (MS.adReady && MS.adReady()) { MS.showRewardAd(done); return; }
+      if (ADTEST) { fakeAd(done); return; }
+      toast('지금은 광고를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요');
+      if (MS.preloadAd) MS.preloadAd();
       return;
     }
-    if (ADTEST) { fakeAd(function (ok) { adCtx && adCtx.onWatch(ok); }); return; }
-    toast(allowNoAd ? '광고는 토스 앱에서 나와요. 지금은 바로 열게요' : '토스 앱에서 광고를 보면 이 도장을 열 수 있어요');
-    adCtx && adCtx.onWatch(!!allowNoAd);
+    if (ADTEST) { fakeAd(done); return; }
+    toast('광고는 토스 앱에서 볼 수 있어요. 잠시 뒤 다시 눌러 주세요');
   }
   function fakeAd(done) {
     var left = 5;
@@ -1181,20 +1181,15 @@
     });
 
     el.btnReport.addEventListener('click', function () {
-    adCtx = {
-      allowNoAd: true,
-      onWatch: function () { openReport(); }, onSkip: function () { openReport(); }
-    };
-      el.adTitle.innerHTML = '리포트를 펼치기 전에<br>짧은 광고가 한 편 나와요';
-      el.adBody.textContent = '전면 광고 1편(약 5초)이 나온 뒤 리포트가 열려요. 광고를 보지 않고 바로 봐도 괜찮아요.';
-      el.adNote.textContent = '전면 광고 1편 · 약 5초';
-      el.adGoTxt.textContent = '광고 보고 리포트 보기';
-      $('adSkip').textContent = '광고 없이 보기';
-      openSheet('adBack');
+      /* 콘솔 광고 그룹이 리워드 1지면뿐이다. 리워드 지면을 전면처럼 열지 않기 위해
+         월간 리포트는 광고 없이 곷바로 연다(SDK 규격: 전면·보상형 구분은 adGroupId가 정한다). */
+      openReport();
+      if (state.sound) Sfx.tick();
+      vibrate(8);
     });
     el.adGo.addEventListener('click', function () {
       closeSheet('adBack');
-      requestAd(adCtx && adCtx.allowNoAd);
+      requestRewardAd();
     });
     $('adSkip').addEventListener('click', function () {
       closeSheet('adBack');

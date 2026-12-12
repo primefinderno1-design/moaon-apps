@@ -1,13 +1,18 @@
 (function(){"use strict";const process={env:{},browser:true};const modules={0:[function(module,exports,require){
 // ── 아침 기상 인증 일력 · 토스 네이티브 어댑터 ───────────────────
 // 토스 호스트 안에서만 동작한다. 일반 브라우저·미리보기에서는 아무 일도 하지 않는다.
-// 하단 배너는 넣지 않는다. 남긴 것은 월간 리포트 전면 광고와 스페셜 도장 해금 리워드 광고 두 가지.
+// 하단 배너는 넣지 않는다. 광고는 리워드 1지면(스페셜 도장 해금)만 쓴다.
+//
+// 앱인토스 SDK 규격(4.0.0-beta.0): 전면형·보상형 모두 같은 API(loadFullScreenAd → showFullScreenAd)를
+// 쓰고, 광고 유형은 adGroupId로 정해진다. 보상형 지면이면 시청 완료 시 `userEarnedReward`가 오고,
+// 보상 지급은 그 이벤트에서만 해야 한다(dismissed로는 지급 금지).
+// 콘솔의 이 앱 광고 그룹은 `아침일력_보상`(리워드) 하나뿐이므로, 코드도 리워드 지점에만 호출한다.
 (function () {
   if (typeof window === 'undefined' || !window.__appsInTossConstants) return;
 
-  // 콘솔에서 전면·보상형 겸용 광고 지면 1개를 발급받아 아래에 넣는다.
+  // 콘솔 > 인앱 광고 > 광고 그룹에서 발급받은 리워드 지면 ID.
   // 비어 있으면 토스 안에서도 광고를 열지 않고 기능만 그대로 동작한다.
-  var AD_FULLSCREEN_ID = 'ait.v2.live.ad92dd9d5d674eaf';
+  var AD_REWARD_ID = 'ait.v2.live.ad92dd9d5d674eaf';
 
   var sdk = null;
   try { sdk = require('@apps-in-toss/web-framework'); } catch (e) { return; }
@@ -25,7 +30,9 @@
     haptic: function () {},
     copy: null,
     onBack: null,
-    showResultAd: null
+    showRewardAd: null,
+    adReady: null,
+    preloadAd: null
   };
 
   /* ── 안전 영역 ─────────────────────────── */
@@ -62,15 +69,15 @@
     };
   }
 
-  /* ── 전면·리워드 광고 (도감 해금) ───────── */
+  /* ── 리워드 광고 (도장 스킨 해금) ───────── */
   (function () {
     var loaded = false, loading = false;
     function preload() {
-      if (loaded || loading || !AD_FULLSCREEN_ID || api.adBlocked || !live(sdk.loadFullScreenAd)) return;
+      if (loaded || loading || !AD_REWARD_ID || api.adBlocked || !live(sdk.loadFullScreenAd)) return;
       loading = true;
       try {
         sdk.loadFullScreenAd({
-          options: { adGroupId: AD_FULLSCREEN_ID },
+          options: { adGroupId: AD_REWARD_ID },
           onEvent: function (e) { loading = false; if (e && e.type === 'loaded') loaded = true; },
           onError: function (e) { loading = false; loaded = false; noteErr(e); }
         });
@@ -79,7 +86,7 @@
     /* 광고가 준비돼 있는지 (버튼 활성 표시용) */
     api.adBlocked = false;
     api.adReady = function () {
-      return !!(AD_FULLSCREEN_ID && !api.adBlocked && loaded && live(sdk.showFullScreenAd));
+      return !!(AD_REWARD_ID && !api.adBlocked && loaded && live(sdk.showFullScreenAd));
     };
     function noteErr(e) {
       try {
@@ -90,7 +97,7 @@
     /* 리워드 광고: userEarnedReward 를 받았을 때만 done(true), 못 떴거나 중간에 닫혔으면 done(false) */
     api.showRewardAd = function (cb) {
       var done = typeof cb === 'function' ? cb : function () {};
-      if (!loaded || !AD_FULLSCREEN_ID || api.adBlocked || !live(sdk.showFullScreenAd)) { done(false); preload(); return; }
+      if (!loaded || !AD_REWARD_ID || api.adBlocked || !live(sdk.showFullScreenAd)) { done(false); preload(); return; }
       var called = false;
       var earned = false;
       var once = function (ok) {
@@ -101,10 +108,10 @@
       };
       try {
         sdk.showFullScreenAd({
-          options: { adGroupId: AD_FULLSCREEN_ID },
+          options: { adGroupId: AD_REWARD_ID },
           onEvent: function (e) {
             var t = e && e.type;
-            if (t === 'userEarnedReward') earned = true;
+            if (t === 'userEarnedReward') earned = true;   /* 보상 지급 가능 신호 */
             else if (t === 'dismissed') once(earned);
             else if (t === 'failedToShow') once(false);
           },
@@ -112,11 +119,7 @@
         });
       } catch (e) { once(false); }
     };
-    /* 예전 이름(연습 결과) 호환 */
-    api.showResultAd = function (cb) {
-      var done = typeof cb === 'function' ? cb : function () {};
-      api.showRewardAd(function () { done(); });
-    };
+    /* 전면형 지면이 없으므로 결과 화면용 전면 호출은 두지 않는다(리워드 지면을 전면처럼 쓰지 않는다). */
     api.preloadAd = preload;
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preload);
     else preload();
