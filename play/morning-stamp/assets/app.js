@@ -208,11 +208,11 @@
     'pageCard','photoStamp','pathTitle','pathCount','pathTrack','pathNote','todayFoot',
     'statStreak','statMonth','statAvg','calTitle','calGrid','calPrev','calNext','weekGoal','weekChart',
     'recHeroSub','reportBtn','skinGrid','skinCurrent','bookList','bookCount','miniGoal',
-    'sharePreview','goalInput','quickTimes','adTitle','adBody','adNote','adGoTxt','adPlay','adCount',
+    'sharePreview','goalInput','quickTimes','adPlay','adCount',
     'dayKicker','dayTitle','dayStamp','dayLine','setGoal','setSound','setHaptic','repGrid','repDays',
     'repHighlight','reportKicker','reportTitle','reportLead','toast','stampZone',
     'btnOpenGoal2','btnOpenSettings2','btnGoRecord','btnSettings','btnSound','btnShare','btnShareDay',
-    'btnShareNow','btnDownload','btnShareFromReport','setGoalRow','setReStamp','setReset','adGo','adSkip',
+    'btnShareNow','btnDownload','btnShareFromReport','setGoalRow','setReStamp','setReset',
     'btnBookFilter','btnReport','btnGoal','goalSave','stampVerdict',
     'confirmTitle','confirmBody','confirmYes','confirmNo','confirmKicker'
   ].forEach(function (id) { el[id] = $(id); });
@@ -721,15 +721,12 @@
         renderBook();
         if (state.sound) Sfx.chime();
         toast(sk.name.split(' · ')[0] + ' 도장이 열렸어요');
-      },
-      onSkip: function () { toast('광고를 보면 이 도장을 열 수 있어요'); }
+      }
     };
-    el.adTitle.innerHTML = '도장을 열기 전에<br>짧은 광고가 한 편 나와요';
-    el.adBody.textContent = '광고를 끝까지 보면 이 도장이 내 것이 돼요. 중간에 닫으면 열리지 않아요.';
-    el.adNote.textContent = '리워드 광고 1편 · 끝까지 봐야 열려요';
-    el.adGoTxt.textContent = '광고 보고 도장 열기';
-    $('adSkip').textContent = '다음에';
-    openSheet('adBack');
+    /* 2026-12-12: '광고 없이 보기' 우회 시트를 없앴다.
+       잠긴 도장 카드(=AD 배지)를 누르면 안내 시트 없이 바로 리워드 광고가 나오고,
+       끝까지 봤을 때만(userEarnedReward) 도장이 열린다. */
+    requestRewardAd();
   }
 
   /* ── 광고 ─────────────────────────────── */
@@ -1186,14 +1183,6 @@
       openReport();
       if (state.sound) Sfx.tick();
       vibrate(8);
-    });
-    el.adGo.addEventListener('click', function () {
-      closeSheet('adBack');
-      requestRewardAd();
-    });
-    $('adSkip').addEventListener('click', function () {
-      closeSheet('adBack');
-      if (adCtx && adCtx.onSkip) adCtx.onSkip();
     });
 
     el.btnBookFilter.addEventListener('click', function () {

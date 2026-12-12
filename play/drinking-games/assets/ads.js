@@ -2043,7 +2043,7 @@ const ur = /* @__PURE__ */ function() {
     const o = typeof c == "function" ? c : function() {
     };
     if (!s()) {
-      o(!1);
+      o(!1), r();
       return;
     }
     let l = !1;

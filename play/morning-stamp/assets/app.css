@@ -664,11 +664,6 @@ h1,h2,h3,p{margin:0}
 .quick-time.on{background:rgba(188,63,44,.10);border-color:rgba(188,63,44,.28);color:var(--red)}
 .sheet-acts{display:flex;flex-direction:column;gap:8px;margin-top:18px}
 .sheet-acts .btn3d{height:55px;font-size:16.5px}
-.ad-sheet .sheet-acts{flex-direction:column}
-.ad-eyebrow{font-size:13.5px;font-weight:800;letter-spacing:.1em;color:var(--red)}
-.ad-note{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:13.5px;color:var(--ink-3)}
-.ad-sheet h2{font-size:24px}
-.sheet .ad-note .ad-tag{background:rgba(188,63,44,.10)}
 
 .share-preview{
   margin-top:14px;border-radius:14px;overflow:hidden;

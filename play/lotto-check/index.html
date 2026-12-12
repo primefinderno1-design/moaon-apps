@@ -287,8 +287,9 @@
   .grab{width:44px;height:4px;border-radius:2px;background:rgba(255,255,255,.22);margin:2px auto 14px}
   .sheet h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em}
   .sheet .lead{margin:8px 0 0;font-size:13px;color:var(--sub);line-height:1.55}
-  .adbox{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line2);font-size:11.5px;color:#93A3BE;line-height:1.5}
   .sheet .btns{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+  /* 광고가 붙은 버튼 아래 한 줄 — 누르기 전에 광고가 나온다는 걸 알린다 */
+  .adcap{margin:7px 0 0;text-align:center;font-size:12.5px;color:#8FA0BC;line-height:1.45}
   .adbadge{display:inline-block;font-size:9.5px;font-weight:900;letter-spacing:.05em;color:#2B1B00;
     background:linear-gradient(180deg,#FFE7B0,#E7B24B);padding:2px 5px;border-radius:5px;margin-right:7px;vertical-align:1px}
 
@@ -381,7 +382,8 @@
 
       <div class="sets" id="setList"></div>
 
-      <button class="btn gold big wide" id="btnCheck" style="margin-top:16px">당첨 확인하기</button>
+      <button class="btn gold big wide" id="btnCheck" style="margin-top:16px"><span class="adbadge">AD</span>당첨 확인하기</button>
+      <p class="adcap">짧은 광고 1편이 끝나면 당첨 결과가 열려요</p>
       <p class="linkbtn">당첨번호 확인 및 세후 실수령액 계산 · <b>재미용 참고 서비스</b></p>
     </div>
 
@@ -425,7 +427,8 @@
       </div>
       <button class="btn ghost sm wide" id="pClear" style="margin-top:8px">입력 비우기</button>
       <div class="sets" id="pSetList"></div>
-      <button class="btn gold big wide" id="pCheck" style="margin-top:16px">당첨 확인하기</button>
+      <button class="btn gold big wide" id="pCheck" style="margin-top:16px"><span class="adbadge">AD</span>당첨 확인하기</button>
+      <p class="adcap">짧은 광고 1편이 끝나면 당첨 결과가 열려요</p>
     </div>
 
     <div class="card tight">
@@ -528,18 +531,6 @@
 </nav>
 
 <div class="veil" id="veil"></div>
-
-<!-- 광고 안내 시트 -->
-<div class="sheet" id="adSheet" aria-hidden="true">
-  <div class="grab"></div>
-  <h3 id="adTitle">잠깐, 광고 안내</h3>
-  <p class="lead" id="adLead">이 화면은 광고를 본 뒤 열립니다. 광고를 보지 않고도 그대로 볼 수 있어요.</p>
-  <div class="adbox">광고는 결과 화면 직전에 전면 1회만 표시되며, 앱 안에서 자동으로 재생되지 않습니다. 하단 배너 광고는 쓰지 않고, 광고를 보지 않아도 모든 확인 기능을 그대로 쓸 수 있습니다.</div>
-  <div class="btns">
-    <button class="btn gold wide" id="adGo"><span class="adbadge">AD</span><span id="adGoLabel">광고 보고 확인하기</span></button>
-    <button class="btn ghost wide" id="adSkip">광고 없이 확인하기</button>
-  </div>
-</div>
 
 <!-- 결과 시트 -->
 <div class="sheet" id="resSheet" aria-hidden="true">
@@ -742,32 +733,21 @@ function closeSheets(){
 $('#veil').addEventListener('click', closeSheets);
 $('#resClose').addEventListener('click', closeSheets);
 
-/* ══════ 광고 게이트 ══════ */
-let adCb = null;
-function adGate(opts){
-  $('#adTitle').textContent = opts.title || '잠깐, 광고 안내';
-  $('#adLead').textContent = opts.lead || '이 화면은 광고를 본 뒤 열립니다. 광고를 보지 않고도 그대로 볼 수 있어요.';
-  $('#adGoLabel').textContent = opts.cta || '광고 보고 확인하기';
-  adCb = opts.done;
-  openSheet('#adSheet');
-}
-$('#adGo').addEventListener('click', function(){
-  const cb = adCb; adCb = null;
-  closeSheets(); buzz([12, 40, 12]); SFX.pop();
+/* ══════ 전면 광고 ══════ */
+/* 2026-12-12 정훈 님 지시: '광고 없이 확인하기' 우회를 없앴다.
+   [AD] 배지가 붙은 버튼을 누르면 안내 시트 없이 곧바로 전면 광고가 나오고,
+   광고가 끝나면(닫히면) 다음 단계(결과)가 열린다.
+   광고를 못 불러와도 확인 기능은 막지 않는다(SDK 권장). */
+function showAdThen(done){
   let fired = false;
-  const finish = ()=>{ if(fired) return; fired = true; if(cb) cb(); };
+  const finish = ()=>{ if(fired) return; fired = true; if(done) done(); };
   const guard = setTimeout(finish, 6000);
   try{
     if(window.LottoAds && LottoAds.show){
       LottoAds.show('result', function(){ clearTimeout(guard); finish(); });
     }else{ clearTimeout(guard); finish(); }
   }catch(e){ clearTimeout(guard); finish(); }
-});
-$('#adSkip').addEventListener('click', function(){
-  const cb = adCb; adCb = null;
-  closeSheets(); SFX.pop();
-  if(cb) cb();
-});
+}
 
 /* ══════ 탭 ══════ */
 /* 탭을 누르면 히어로(맨 위)로 튀어 내용이 안 보이던 문제 수정.
@@ -1115,12 +1095,8 @@ function run645Check(){
 
 $('#btnCheck').addEventListener('click', function(){
   if(S.sel.length !== 6 && !S.my645.length){ toast('번호 6개를 선택하거나 저장해 주세요'); return; }
-  adGate({
-    title:'당첨 확인',
-    lead:'제'+curRound().r+'회 당첨번호와 내 번호를 대조합니다. 광고를 보면 바로 확인할 수 있어요.',
-    cta:'광고 보고 당첨 확인',
-    done: run645Check
-  });
+  buzz([12, 40, 12]); SFX.pop();
+  showAdThen(run645Check);
 });
 
 /* ══════ 번호 통계 ══════ */
@@ -1341,14 +1317,10 @@ function pensionResult(g, no){
 }
 $('#pCheck').addEventListener('click', function(){
   if(S.pdigits.indexOf('') >= 0){ toast('조와 6자리를 모두 입력해 주세요'); return; }
-  adGate({
-    title:'연금복권 당첨 확인',
-    lead:'제'+curPension().r+'회 1등 번호·보너스 번호와 내 번호를 대조합니다.',
-    cta:'광고 보고 당첨 확인',
-    done: function(){
-      const res = pensionResult(S.pg, S.pdigits.join(''));
-      showResult(res.html, res.win);
-    }
+  buzz([12, 40, 12]); SFX.pop();
+  showAdThen(function(){
+    const res = pensionResult(S.pg, S.pdigits.join(''));
+    showResult(res.html, res.win);
   });
 });
 
@@ -1513,12 +1485,9 @@ $('#genBtn').addEventListener('click', ()=>generate(1));
 $('#gen5Btn').addEventListener('click', ()=>generate(5));
 $('#exClear').addEventListener('click', ()=>{ S.ex = []; renderEx(); SFX.pop(); });
 $('#rewardBtn').addEventListener('click', function(){
-  adGate({
-    title:'행운 번호 5세트 더',
-    lead:'광고를 보면 행운 번호 5세트를 더 받을 수 있어요. 광고 없이 기본 뽑기는 언제든 무료입니다.',
-    cta:'광고 보고 5세트 받기',
-    done: function(){ generate(5); toast('5세트를 받았어요'); }
-  });
+  /* [AD] 배지가 붙은 버튼 — 누르면 바로 광고 1편, 끝나면 5세트를 더 뽑아 준다 */
+  SFX.pop();
+  showAdThen(function(){ generate(5); toast('5세트를 받았어요'); });
 });
 
 /* ══════ 최신 회차 실시간 갱신 ══════ */

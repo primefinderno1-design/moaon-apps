@@ -169,6 +169,9 @@
   .mi-t{min-width:0}
   .mi-t b{display:block;font-family:var(--round);font-weight:400;font-size:17.5px;line-height:1.2;
     color:#182B49;letter-spacing:-.02em;word-break:keep-all}
+  /* 게임 카드의 [AD] 배지 — 누르는 순간 전면 광고가 나온다는 걸 미리 알린다(2026-12-12) */
+  .mi-ad{margin-left:6px;vertical-align:2px}
+  .mi-ad[hidden]{display:none}
   .mi-t i{display:block;font-style:normal;font-size:12.5px;color:#5F7086;margin-top:2px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mi-go{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
@@ -397,25 +400,9 @@
     box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7)}
   .hintline{margin:7px 2px 0;font-size:12.5px;color:#FFEEDA;text-align:center;text-shadow:0 1.5px 2px rgba(30,12,40,.6)}
 
-  /* ── 전면 광고 안내 시트 (토스 전용, 하단 배너는 2026-12-11 폐지) ── */
-  .adback{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;
-    background:rgba(14,8,30,.66);backdrop-filter:blur(3px);animation:fade .2s ease both}
-  .adback[hidden]{display:none}
-  .adsheet{position:relative;width:100%;max-width:460px;margin:0 10px 10px;padding:10px 18px calc(18px + env(safe-area-inset-bottom));
-    border-radius:26px;border:3px solid rgba(255,255,255,.5);text-align:center;color:#1E2B44;
-    background:linear-gradient(180deg,#FFFDF6 0%,#FFF1D9 100%);
-    box-shadow:0 -4px 0 rgba(26,50,78,.28), 0 18px 34px rgba(10,6,26,.5), inset 0 2px 0 #fff;
-    animation:sheetUp .28s cubic-bezier(.2,1.1,.4,1) both}
-  @keyframes sheetUp{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
-  .ad-grab{width:40px;height:4px;border-radius:99px;background:rgba(90,70,40,.25);margin:0 auto 10px}
-  .ad-eye{margin:0 0 4px;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:#A86E00}
-  .adsheet h2{margin:0 0 8px;font-family:var(--round);font-weight:400;font-size:20px;line-height:1.4;color:#2A2350;letter-spacing:-.01em}
-  .ad-body{margin:0 0 10px;font-size:12.5px;line-height:1.55;color:#5B6B84;word-break:keep-all}
-  .ad-note{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 13px;font-size:12.5px;font-weight:700;color:#7A6320}
+  /* ── [AD] 배지 (하단 배너는 2026-12-11 폐지 · 안내 시트는 2026-12-12 폐지) ── */
   .ad-tag{display:inline-block;font-size:12.5px;font-weight:900;line-height:1.35;letter-spacing:.02em;color:#FFF6DC;
     background:#2C2118;border-radius:6px;padding:1px 6px 2px;vertical-align:1px}
-  #adGo{display:flex;align-items:center;justify-content:center;gap:7px}
-  .adsheet .btn-ghost{width:100%;margin-top:8px;font-size:15px}
 </style>
 </head>
 <body>
@@ -449,31 +436,31 @@
       <button class="mi" data-go="roulette" style="--a:#FF7A8A;--a2:#E23A56">
         <span class="mi-num">01</span>
         <span class="mi-ico"><img src="assets/ico_roulette.webp" alt=""></span>
-        <span class="mi-t"><b>술자리 룰렛</b><i>돌려서 벌칙 뽑기</i></span>
+        <span class="mi-t"><b>술자리 룰렛<span class="ad-tag mi-ad" hidden>AD</span></b><i>돌려서 벌칙 뽑기</i></span>
         <span class="mi-go">›</span>
       </button>
       <button class="mi" data-go="bomb" style="--a:#FFA35C;--a2:#EF6A1E">
         <span class="mi-num">02</span>
         <span class="mi-ico"><img src="assets/ico_bomb.webp" alt=""></span>
-        <span class="mi-t"><b>시한폭탄 돌리기</b><i>넘기다 터지면 벌칙</i></span>
+        <span class="mi-t"><b>시한폭탄 돌리기<span class="ad-tag mi-ad" hidden>AD</span></b><i>넘기다 터지면 벌칙</i></span>
         <span class="mi-go">›</span>
       </button>
       <button class="mi" data-go="bottle" style="--a:#5FD98A;--a2:#1E9E50">
         <span class="mi-num">03</span>
         <span class="mi-ico"><img src="assets/ico_bottle.webp" alt=""></span>
-        <span class="mi-t"><b>소주병 돌리기</b><i>병이 가리킨 사람</i></span>
+        <span class="mi-t"><b>소주병 돌리기<span class="ad-tag mi-ad" hidden>AD</span></b><i>병이 가리킨 사람</i></span>
         <span class="mi-go">›</span>
       </button>
       <button class="mi" data-go="cards" style="--a:#FFC663;--a2:#E08A00">
         <span class="mi-num">04</span>
         <span class="mi-ico"><img src="assets/ico_cards.webp" alt=""></span>
-        <span class="mi-t"><b>벌칙·미션 카드</b><i>한 번 누르면 다음 카드</i></span>
+        <span class="mi-t"><b>벌칙·미션 카드<span class="ad-tag mi-ad" hidden>AD</span></b><i>한 번 누르면 다음 카드</i></span>
         <span class="mi-go">›</span>
       </button>
       <button class="mi" data-go="balance" style="--a:#A98BFF;--a2:#6A46D8">
         <span class="mi-num">05</span>
         <span class="mi-ico"><img src="assets/ico_balance.webp" alt=""></span>
-        <span class="mi-t"><b>밸런스·눈치</b><i>의견 갈리는 질문</i></span>
+        <span class="mi-t"><b>밸런스·눈치<span class="ad-tag mi-ad" hidden>AD</span></b><i>의견 갈리는 질문</i></span>
         <span class="mi-go">›</span>
       </button>
     </nav>
@@ -686,19 +673,6 @@
     </div>
   </section>
 
-</div>
-
-<!-- 전면 광고 안내 시트 (광고가 준비된 토스 빌드에서만 뜸) -->
-<div class="adback" id="adBack" hidden>
-  <div class="adsheet" role="dialog" aria-modal="true" aria-labelledby="adTitle">
-    <div class="ad-grab"></div>
-    <p class="ad-eye">잠깐 · 광고 안내</p>
-    <h2 id="adTitle">게임을 시작하기 전에<br>짧은 광고가 한 편 나와요</h2>
-    <p class="ad-body">전면 광고 1편(약 5초)이 재생된 뒤 이어서 시작돼요. 광고를 보지 않고 바로 시작해도 괜찮아요.</p>
-    <p class="ad-note"><span class="ad-tag">AD</span><span>전면 광고 1편 · 약 5초</span></p>
-    <button class="btn-main" id="adGo" type="button"><span class="ad-tag">AD</span><span>광고 보고 시작하기</span></button>
-    <button class="btn-ghost" id="adSkip" type="button">광고 없이 시작하기</button>
-  </div>
 </div>
 
 <script>
@@ -1070,14 +1044,13 @@
   document.querySelectorAll('[data-home]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       Sound.tick();
-      closeAdSheet();
       stopBomb(true);
       if (historyOK && history.state && history.state.v) history.back();
       else go('home', true);
     });
   });
   window.addEventListener('popstate', function () {
-    if (adPending) { closeAdSheet(); return; }
+    if (adBusy) return;
     if (cur !== 'home') { stopBomb(true); go('home', true); }
   });
   document.addEventListener('visibilitychange', function () {
@@ -1517,43 +1490,38 @@
     if (bomb.run) passBomb();
   });
 
-  /* ══ 전면 광고 — 게임으로 들어가는 순간에만, [AD] 안내 시트로 먼저 묻는다 ══
-     2026-12-11: 하단 배너 삭제. 예고 없이 광고가 뜨면 심사 반려 사유라서
-     '광고 보고 시작하기 / 광고 없이 시작하기'를 유저가 직접 고르게 했다. */
-  var adBack = $('adBack');
-  var adPending = null;      // 시트를 연 뒤 시작할 게임 이름
-  var gameEntries = 0;       // 첫 입장은 광고 없이 (이탈 방지)
+  /* ══ 전면 광고 — 게임 카드를 누르면 바로 한 편(2026-12-12) ══
+     정훈 님 지시("광고 없이 같은 버튼은 없애")로 '광고 없이 시작하기' 우회 시트를 없앴다.
+     대신 게임 카드 제목에 [AD] 배지를 붙여 광고가 나온다는 걸 누르기 전에 알리고,
+     누르면 안내 시트 없이 곧바로 전면 광고 → 게임 시작으로 이어진다.
+     첫 입장만 광고 없이 시작한다(이탈 방지) — 그때는 배지도 거짓말하지 않게 숨긴다. */
+  var gameEntries = 0;       // 이 앱에서 게임으로 들어온 횟수 (1회째는 광고 없이)
+  var adBusy = false;        // 전면 광고가 떠 있는 동안 중복 진입 방지
 
   function adReady() {
     var ads = window.GameAds;
     try { return !!(ads && ads.isReady && ads.isReady()); } catch (e) { return false; }
   }
-  function closeAdSheet() {
-    if (adBack) adBack.hidden = true;
-    adPending = null;
+  function adDue() { return gameEntries >= 1 && adReady(); }
+  function paintAdBadges() {
+    var on = adDue();
+    document.querySelectorAll('[data-go]').forEach(function (btn) {
+      var chip = btn.querySelector('.mi-ad');
+      if (chip) chip.hidden = !on;
+    });
   }
   function enterGame(name) {
+    if (adBusy) return;
     gameEntries++;
-    if (gameEntries === 1 || !adReady() || !adBack) { go(name); return; }
-    adPending = name;
-    adBack.hidden = false;
-    try { $('adSkip').focus(); } catch (e) {}
-  }
-  function startPending(withAd) {
-    var name = adPending;
-    closeAdSheet();
-    if (!name) return;
-    if (!withAd) { go(name); return; }
     var ads = window.GameAds;
-    if (ads && typeof ads.showInterstitial === 'function') {
-      ads.showInterstitial(function () { go(name); });
-    } else { go(name); }
+    if (gameEntries === 1 || !adDue() || !ads || typeof ads.showInterstitial !== 'function') {
+      go(name); paintAdBadges(); return;
+    }
+    adBusy = true;
+    try { Sound.tick(); } catch (e) {}
+    ads.showInterstitial(function () { adBusy = false; go(name); paintAdBadges(); });
   }
-  if (adBack) {
-    $('adGo').addEventListener('click', function () { Sound.tick(); startPending(true); });
-    $('adSkip').addEventListener('click', function () { Sound.tick(); startPending(false); });
-    adBack.addEventListener('click', function (e) { if (e.target === adBack) closeAdSheet(); });
-  }
+  paintAdBadges();
 
   /* ══ 03 소주병 ═════════════════════════ */
   var BT_MISSIONS = [
