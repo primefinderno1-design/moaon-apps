@@ -1238,8 +1238,9 @@ function applyGrabs(h){
       var dA = ang - ANG[i];
       dA = Math.atan2(Math.sin(dA), Math.cos(dA));
       var ad = dA < 0 ? -dA : dA;
-      if(ad > 1.65) continue;
-      var w = Math.exp(-(ad * ad));
+      if(ad > 1.2) continue;
+      /* 손가락은 국소적으로 — 멀리 있는 골(하트 홈·별 골)까지 끌려오면 모양이 뭉개진다 */
+      var w = Math.exp(-(ad * 1.95) * (ad * 1.95));
       var rx = restX(i), ry = restY(i);
       var ox = (p.x - rx) * prox, oy = (p.y - ry) * prox;
       var m = Math.sqrt(ox * ox + oy * oy);
