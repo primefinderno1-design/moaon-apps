@@ -210,7 +210,7 @@
   .dock{
     position:absolute;left:0;right:0;bottom:0;z-index:6;
     padding:0 11px calc(var(--safeB) + 11px);
-    display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;
+    display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;
   }
   .hint{
     font-size:12.5px;font-weight:900;letter-spacing:-.02em;color:#4B2E18;
@@ -274,6 +274,30 @@
   }
   .chip.more{font-size:12px;font-weight:900;color:var(--ink2);letter-spacing:-.03em;flex-direction:column;line-height:1}
   .chip.more span{font-size:12px;font-weight:800;opacity:.7;margin-top:1px}
+
+  /* ── 모양 고르기 (동글·네모·세모·별·하트·물방울·구름) ── */
+  .shaperow{
+    display:flex;align-items:center;gap:4px;width:100%;max-width:100%;
+    padding:0 12px;pointer-events:auto;
+  }
+  .schip{
+    position:relative;flex:1 1 0;min-width:0;height:50px;border-radius:14px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,247,238,.5));
+    border:1px solid rgba(255,255,255,.72);
+    box-shadow:0 7px 13px -10px rgba(70,40,14,.9),inset 0 1px 0 rgba(255,255,255,.95);
+    transition:transform .22s cubic-bezier(.2,1.2,.4,1),box-shadow .22s,background .28s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .schip canvas{width:24px;height:24px;display:block;flex:0 0 auto}
+  .schip .sl{font-size:12.5px;font-weight:900;letter-spacing:-.045em;line-height:1;color:var(--ink2);white-space:nowrap}
+  .schip:active{transform:translateY(1px) scale(.96)}
+  .schip.on{
+    transform:translateY(-3px);
+    background:linear-gradient(180deg,#fff,rgba(255,250,244,.95));
+    box-shadow:0 9px 16px -10px rgba(70,40,14,.85),0 0 0 2px #fff,0 0 0 3.4px var(--ac);
+  }
+  .schip.on .sl{color:#0F6E90}
 
   .tools{
     display:flex;gap:6px;width:100%;max-width:346px;pointer-events:auto;
@@ -538,6 +562,14 @@
     .hint{font-size:12.5px;padding:5px 11px 4px}
     .switcher .chip{width:35px;height:35px;border-radius:11px}
     .switcher .chip canvas{width:31px;height:31px}
+    .schip{height:46px;border-radius:12px}
+    .schip canvas{width:21px;height:21px}
+  }
+  @media (max-height:600px){
+    .schip{height:33px;border-radius:11px}
+    .schip canvas{display:none}
+    .schip .sl{font-size:12.5px}
+    .dock{gap:5px}
   }
   @media (prefers-reduced-motion:reduce){
     .fever-aura,.gauge.fever .g-fill,.gauge.hot .g-shine,.gauge.fever .g-ico{animation:none}
@@ -598,6 +630,9 @@
 
   <div class="dock">
     <div class="hint" id="hint">도구를 골라 말랑이를 즐겨 보세요</div>
+    <div class="shaperow" id="shapeRow" role="group" aria-label="말랑이 모양 고르기">
+      <div class="schips" id="shapeChips" style="display:flex;flex:1 1 auto;gap:4px;min-width:0"></div>
+    </div>
     <div class="switcher" id="switcher"></div>
     <div class="tools" id="tools">
       <button class="tool on" data-tool="touch" aria-label="쭈욱 만지기">
@@ -795,6 +830,7 @@ var state = {
   matId: LS.get('mg_mat', MATS[0].id),
   sound: LS.get('mg_sound','1') !== '0',
   tool: TOOLS.indexOf(LS.get('mg_tool','touch')) >= 0 ? LS.get('mg_tool','touch') : 'touch',
+  shape: LS.get('mg_shape','round'),
   counts: {}, feverN: Math.max(0, parseInt(LS.get('mg_fever','0'),10) || 0)
 };
 MATS.forEach(function(m){
@@ -861,6 +897,7 @@ var app = $('#app'), cv = $('#stage'), ctx = cv.getContext('2d');
 var tintA = $('#tintA'), tintB = $('#tintB');
 var elName = $('#matName'), elCount = $('#touchCount'), elPill = $('#specialPill');
 var elBadge = $('#dexBadge'), elHint = $('#hint'), elSwitcher = $('#switcher');
+var elShapeChips = $('#shapeChips'), elShapeRow = $('#shapeRow');
 var elTools = $('#tools'), elTopbar = $('#topbar'), elUndoTop = $('#undoTop'), elClearTop = $('#clearTop');
 var sheetWrap = $('#sheetWrap'), scrim = $('#scrim'), sheet = $('#sheet');
 var dexGrid = $('#dexGrid'), dexSub = $('#dexSub'), dbarFill = $('#dbarFill');
@@ -951,6 +988,164 @@ var W = 360, H = 780, DPR = 1, cx = 180, cy = 400, R = 130;
 var SQY = 0.90;
 var tintFlip = false;
 
+/* ═══════════════════════════════════════
+   4-b. 모양 프로파일 — 동글·네모·세모·별·하트·물방울·구름
+   · 모든 모양을 '방향별 반지름 r(각도)' 하나로 표현한다.
+     그래서 2D 물리(표면 변위장)·3D 젤리 메시·왹스 껍질·토핑·그림자가
+     같은 함수 하나로 같이 찌그러지고 같이 튕긴다.
+   ═══════════════════════════════════════ */
+var SHPES = [
+  {id:'round',  name:'동글',   k:1.00, emo:'🔵'},
+  {id:'square', name:'네모',   k:1.05, emo:'🟦'},
+  {id:'tri',    name:'세모',   k:1.07, emo:'🔺'},
+  {id:'star',   name:'별',     k:1.13, emo:'⭐'},
+  {id:'heart',  name:'하트',   k:1.02, emo:'💗'},
+  {id:'drop',   name:'물방울', k:1.06, emo:'💧'},
+  {id:'cloud',  name:'구름',   k:1.05, emo:'☁️'}
+];
+var SHP_N = 480;
+var PROF = {};
+var ZBLEND = 1.0;   /* 앞면을 얼마나 공 모양으로 부풀릴지 (0=별 그대로, 1=반반) */
+var curShapeId = 'round';
+var curProf = null;
+
+function shpInfo(id){
+  for(var i = 0; i < SHPES.length; i++) if(SHPES[i].id === id) return SHPES[i];
+  return SHPES[0];
+}
+/* 원형 가우스 블러 — 꼭짓점을 말랑하게 둥글린다 */
+function shpSmooth(tab, sigma){
+  var n = tab.length, out = new Float32Array(n);
+  if(sigma <= 0){ out.set(tab); return out; }
+  var r = Math.max(1, Math.ceil(sigma * 2.4)), kern = [], sum = 0, k, v;
+  for(k = -r; k <= r; k++){ v = Math.exp(-(k * k) / (2 * sigma * sigma)); kern.push(v); sum += v; }
+  for(var i = 0; i < n; i++){
+    var acc = 0;
+    for(k = -r; k <= r; k++) acc += tab[(((i + k) % n) + n) % n] * kern[k + r];
+    out[i] = acc / sum;
+  }
+  return out;
+}
+/* 중심에서 쏘아 다각형 경계까지의 거리 (별처럼 오목한 모양도 OK) */
+function shpPoly(pts){
+  var tab = new Float32Array(SHP_N), i, j, n = pts.length;
+  for(i = 0; i < SHP_N; i++){
+    var a = -Math.PI + i / SHP_N * Math.PI * 2;
+    var ux = Math.cos(a), uy = Math.sin(a), best = -1;
+    for(j = 0; j < n; j++){
+      var A = pts[j], B = pts[(j + 1) % n];
+      var ex = B[0] - A[0], ey = B[1] - A[1];
+      var den = ux * ey - uy * ex;
+      if(Math.abs(den) < 1e-9) continue;
+      var t = (A[0] * ey - A[1] * ex) / den;
+      var s = (A[0] * uy - A[1] * ux) / den;
+      if(t > 1e-4 && s >= -1e-4 && s <= 1 + 1e-4 && (best < 0 || t < best)) best = t;
+    }
+    tab[i] = best > 0 ? best : 1;
+  }
+  return tab;
+}
+function shpBez(out, p0, p1, p2, p3, n){
+  for(var i = out.length ? 1 : 0; i <= n; i++){
+    var t = i / n, u = 1 - t;
+    out.push([
+      u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+      u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]
+    ]);
+  }
+}
+function shpRaw(id){
+  var tab, i, a, poly, sig = 4;
+  if(id === 'round'){
+    tab = new Float32Array(SHP_N);
+    for(i = 0; i < SHP_N; i++) tab[i] = 1;
+    return tab;
+  }
+  if(id === 'cloud'){
+    tab = new Float32Array(SHP_N);
+    for(i = 0; i < SHP_N; i++){
+      a = -Math.PI + i / SHP_N * Math.PI * 2;
+      tab[i] = 1 + .082 * Math.cos(6 * a + .35) + .034 * Math.cos(3 * a - .9);
+    }
+    return tab;
+  }
+  if(id === 'square'){
+    /* 슈퍼에릴립스 — 매끄러운 둥근 모서리 */
+    tab = new Float32Array(SHP_N);
+    var p = 6.0;
+    for(i = 0; i < SHP_N; i++){
+      a = -Math.PI + i / SHP_N * Math.PI * 2;
+      var ca = Math.abs(Math.cos(a)), sa = Math.abs(Math.sin(a));
+      tab[i] = 1 / Math.pow(Math.pow(ca, p) + Math.pow(sa, p), 1 / p);
+    }
+    return tab;
+  }
+  if(id === 'tri'){
+    /* 세 반평면의 부드러운 교집합 — 모서리가 동글동글한 삼각 젤리 */
+    tab = new Float32Array(SHP_N);
+    var pp = 3.0, cc = Math.cos(Math.PI / 3);
+    for(i = 0; i < SHP_N; i++){
+      a = -Math.PI + i / SHP_N * Math.PI * 2;
+      var ux = Math.cos(a), uy = Math.sin(a), acc = 0;
+      for(var t3 = 0; t3 < 3; t3++){
+        var m = -Math.PI / 2 + t3 * Math.PI * 2 / 3 + Math.PI / 3;
+        var dd = ux * Math.cos(m) + uy * Math.sin(m);
+        if(dd > 0) acc += Math.pow(dd, pp);
+      }
+      tab[i] = acc > 1e-9 ? cc / Math.pow(acc, 1 / pp) : cc;
+    }
+    return tab;
+  }
+  if(id === 'squarepoly'){ poly = rrPts(0, 0, 1.92, 1.92, .56, 0); sig = 1.7; }
+  else if(id === 'star'){
+    poly = [];
+    for(i = 0; i < 10; i++){
+      a = -Math.PI / 2 + i * Math.PI / 5;
+      var rr = (i % 2) ? .46 : 1;
+      poly.push([Math.cos(a) * rr, Math.sin(a) * rr]);
+    }
+    sig = 12;
+  } else if(id === 'heart'){
+    poly = [];
+    for(i = 0; i < 300; i++){
+      var t = i / 300 * Math.PI * 2;
+      var hx = 16 * Math.pow(Math.sin(t), 3);
+      var hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      poly.push([hx / 16, -(hy + 6) / 16]);   /* 화면 y는 아래가 +, 꼭짓점은 아래 */
+    }
+    sig = 8;
+  } else if(id === 'drop'){
+    poly = [];
+    shpBez(poly, [0, -1.05], [.30, -.88], [.87, -.30], [.86, .28], 26);
+    shpBez(poly, [.86, .28], [.85, .74], [.52, .99], [0, 1.0], 26);
+    shpBez(poly, [0, 1.0], [-.52, .99], [-.85, .74], [-.86, .28], 26);
+    shpBez(poly, [-.86, .28], [-.87, -.30], [-.30, -.88], [0, -1.05], 26);
+    sig = 3;
+  }
+  if(poly){ tab = shpPoly(poly); return shpSmooth(tab, sig); }
+  return new Float32Array(SHP_N).fill(1);
+}
+/* 정규화(최대 반지름 = 크기 k) 후 캐시 */
+function profileFor(id){
+  if(PROF[id]) return PROF[id];
+  var tab = shpRaw(id), mx = 1e-6, i;
+  for(i = 0; i < tab.length; i++) if(tab[i] > mx) mx = tab[i];
+  var k = shpInfo(id).k / mx;
+  var out = new Float32Array(SHP_N);
+  for(i = 0; i < SHP_N; i++) out[i] = tab[i] * k;
+  PROF[id] = out;
+  return out;
+}
+/* 각도 → 반지름 (선형 보간) */
+function profAt(ang){
+  var t = curProf || (curProf = profileFor(curShapeId));
+  var f = (ang + Math.PI) / (Math.PI * 2) * SHP_N;
+  f = f - Math.floor(f / SHP_N) * SHP_N;
+  var i0 = f | 0, u = f - i0;
+  var a = t[i0 % SHP_N], b = t[(i0 + 1) % SHP_N];
+  return a + (b - a) * u;
+}
+
 function layout(){
   var r = app.getBoundingClientRect();
   W = Math.max(1, r.width); H = Math.max(1, r.height);
@@ -995,7 +1190,7 @@ var squash = 0;
 function buildPtsBase(){
   var s = cur.shape || [0,0];
   for(var i = 0; i < N; i++){
-    SHAPE[i] = 1 + s[0] * Math.sin(ANG[i]) + s[1] * Math.cos(2 * ANG[i]) + 0.024 * UY[i];
+    SHAPE[i] = profAt(ANG[i]) * (1 + s[0] * Math.sin(ANG[i]) + s[1] * Math.cos(2 * ANG[i]) + 0.024 * UY[i]);
   }
 }
 function setFlat(){ SQY = 0.90 * (cur.flat || 1); }
@@ -1034,7 +1229,7 @@ function applyGrabs(h){
     var ang = Math.atan2(p.y - cy, p.x - cx);
     var hold = (now - p.t0) / 1000;
     var distC = Math.sqrt((p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy));
-    var prox = (distC - R * .45) / (R * .55);
+    var prox = (distC / Math.max(.2, profAt(ang)) - R * .45) / (R * .55);
     prox = prox < 0 ? 0 : (prox > 1 ? 1 : prox);
     var dragBoost = Math.min(1, p.moved / (R * .75)) * .9;
     if(dragBoost > prox) prox = dragBoost;
@@ -1072,7 +1267,7 @@ function pokeImpulse(x, y, power){
     var ad = dA < 0 ? -dA : dA;
     if(ad > 1.2) continue;
     var w = Math.exp(-(ad * ad) * 2.6);
-    var push = R * 0.26 * power * w;
+    var push = R * 0.10 * power * w;
     DX[i] -= UX[i] * push;
     DY[i] -= UY[i] * push;
     VY[i] -= UY[i] * push * 2.2;
@@ -1102,6 +1297,14 @@ function stepPhysics(dt){
       DX[q] -= mx; DY[q] -= my;
       var mm = Math.sqrt(DX[q] * DX[q] + DY[q] * DY[q]);
       if(mm > lim){ DX[q] = DX[q] * lim / mm; DY[q] = DY[q] * lim / mm; }
+      /* 안쪽으로 너무 깊이 파고 들면 좁은 모서리(별·하트)가 뒤집힌다
+         — 자기 자리 반지름에 비례해서만 들어가게 막는다 */
+      var rad = DX[q] * UX[q] + DY[q] * UY[q];
+      var cap = -R * .34;
+      if(rad < cap){
+        var back2 = cap - rad;
+        DX[q] += UX[q] * back2; DY[q] += UY[q] * back2;
+      }
     }
   }
 }
@@ -1138,16 +1341,17 @@ function dispAt(ang){
 function toScreen(lx, ly){
   var d = Math.sqrt(lx * lx + ly * ly);
   var ang = Math.atan2(ly, lx);
-  var dp = dispAt(ang);
+  var dp = dispAt(ang), pr = profAt(ang);
   var w = Math.min(1, d * 1.25);
-  var sx = cx + lx * R * (1 + .085 * squash) + dp.x * w;
-  var sy = cy + ly * R * SQY * (1 - .115 * squash) + dp.y * w;
+  var sx = cx + lx * R * pr * (1 + .085 * squash) + dp.x * w;
+  var sy = cy + ly * R * pr * SQY * (1 - .115 * squash) + dp.y * w;
   return { x: sx, y: sy };
 }
 /* 화면 → 로컬 */
 function toLocal(x, y){
-  var dp = dispAt(Math.atan2((y - cy) / SQY, x - cx));
-  return { x: (x - cx - dp.x) / (R * (1 + .085 * squash)), y: (y - cy - dp.y) / (R * SQY * (1 - .115 * squash)) };
+  var ang = Math.atan2((y - cy) / SQY, x - cx);
+  var dp = dispAt(ang), pr = profAt(ang);
+  return { x: (x - cx - dp.x) / (R * pr * (1 + .085 * squash)), y: (y - cy - dp.y) / (R * pr * SQY * (1 - .115 * squash)) };
 }
 /* ═══════════════════════════════════════════
    6. 스프라이트 (반짝이·움폭·빛망울 미리 굽기)
@@ -1836,6 +2040,9 @@ var WAX_CE = Math.cos(18 * Math.PI / 180), WAX_SE = Math.sin(18 * Math.PI / 180)
 function waxUV(x, y){
   var dx = (x - cx) / Math.max(1, R);
   var dy = (y - cy) / Math.max(1, R);
+  /* 모양이 찌그러져 있어도 눌린 자리가 껍질의 오른 위치에 금을 낸다 */
+  var pr = Math.max(.25, profAt(Math.atan2(dy, dx)));
+  dx /= pr; dy /= pr;
   var q = dx * dx + dy * dy;
   if(q > .96){ var k = Math.sqrt(.96 / q); dx *= k; dy *= k; q = .96; }
   var m = (WAX_D - Math.sqrt(Math.max(0, 1 - q))) / (1 + q / (WAX_F * WAX_F));
@@ -2517,7 +2724,9 @@ var GL3D = (function(){
     for(var v = 0; v < NV; v++){
       var k = v * 3;
       var th = Math.atan2(DIR[k + 1], DIR[k]);
-      SH[v] = 1 + s0 * Math.sin(th) + s1 * Math.cos(2 * th);
+      /* 모양 프로파일(동글·네모·세모·별·하트…) × 재료별 미세 기울기
+         · GL 좌표는 y가 위(+)라 화면 프로파일은 y를 뒤집어서 본다 */
+      SH[v] = profAt(-th) * (1 + s0 * Math.sin(th) + s1 * Math.cos(2 * th));
       var f = ((th + Math.PI) / (Math.PI * 2)) * NBin - 0.5;
       var i0 = Math.floor(f);
       i0 = ((i0 % NBin) + NBin) % NBin;
@@ -2525,7 +2734,7 @@ var GL3D = (function(){
       DI1[v] = (i0 + 1) % NBin;
       DT[v] = f - Math.floor(f);
     }
-    matC = M.id;
+    matC = M.id + '|' + curShapeId;
   }
 
   function setK(x, y, z, d, ca){
@@ -2544,15 +2753,18 @@ var GL3D = (function(){
     var bw = bounceAmp * Math.sin(bouncePh);
     var wob = 1 + 0.004 * Math.sin(now * 0.0013);
 
-    if(matC !== M.id) prepShape();
+    if(matC !== M.id + '|' + curShapeId) prepShape();
 
     kN = 0;
 
     pointers.forEach(function(p){
       if(p.tool !== 'touch') return;
       if(wax.phase === 'intact') return;   /* 왁스 껍질은 단단하다 — 손가락이 파고들지 않는다 */
-      var ux = (p.x - cx) / Rr, uy = -(p.y - cy) / Rr;
+      var ux = (p.x - cx), uy = -(p.y - cy);
       var l2 = Math.sqrt(ux * ux + uy * uy);
+      /* 모양 경계를 1로 두고 정규화 — 모양이 바뀌어도 손가락이 같은 자리를 누른다 */
+      var pr2 = Math.max(.25, profAt(Math.atan2(-uy, ux)));
+      ux /= (Rr * pr2); uy /= (Rr * pr2); l2 /= (Rr * pr2);
       var far = 1 - Math.min(1, Math.max(0, (l2 - 0.96) / 0.5));
       if(far <= 0.02) return;
       if(l2 > 0.995){ ux *= 0.995 / l2; uy *= 0.995 / l2; l2 = 0.995; }
@@ -2572,7 +2784,7 @@ var GL3D = (function(){
       var l3 = Math.sqrt(px2 * px2 + py2 * py2);
       if(l3 > 0.975){ px2 *= 0.975 / l3; py2 *= 0.975 / l3; l3 = 0.975; }
       var pz2 = Math.sqrt(Math.max(0, 1 - l3 * l3));
-      setK(px2, py2, pz2, 0.40 * fall, 0.72);
+      setK(px2, py2, pz2, 0.34 * fall, 0.78);
     }
 
 
@@ -2580,7 +2792,9 @@ var GL3D = (function(){
     for(var v = 0; v < NV; v++){
       var k3 = v * 3;
       var dx = dir[k3], dy = dir[k3 + 1], dz = dir[k3 + 2];
-      var sh = shv[v];
+      /* 모양은 실루엣(적도)에만 실리고 앞면은 공 모양으로 부푼다
+         → 별·하트가 종이접기처럼 꺾이지 않고 젤리처럼 통통해진다 */
+      var sh = 1 + (shv[v] - 1) * (1 - ZBLEND * (dz > 0 ? dz * dz : 0));
       var yb = dy * sh * SYv + 0.30;
       var belly = 1 + 0.045 / (1 + 9 * yb * yb);
       var x = dx * sh * SXv * belly;
@@ -2923,6 +3137,7 @@ var GL3D = (function(){
     get band(){ return band; },
     get waxProg(){ return !!progW; },
     uploadMask: uploadMask,
+    invalidate: function(){ matC = ''; },
     draw: draw
   };
 })();
@@ -4071,6 +4286,11 @@ function doPoke(p, now){
   }
   var l = hit.l;
   var heart = Math.random() < .3;
+  /* 같은 자리를 계속 찌르면 자국을 쌓지 않고 하나만 깊어진다(좁은 모서리가 뭉개지지 않게) */
+  for(var pi2 = pokes.length - 1; pi2 >= 0; pi2--){
+    var dp2 = (pokes[pi2].x - l.x) * (pokes[pi2].x - l.x) + (pokes[pi2].y - l.y) * (pokes[pi2].y - l.y);
+    if(dp2 < .020) pokes.splice(pi2, 1);
+  }
   pokes.push({
     x: l.x, y: l.y, t0: now,
     s: rnd(.165, .225),
@@ -4373,6 +4593,7 @@ function selectMaterial(id, opts){
     if(ac && state.sound) sndPop(cur);
   }
   buildSwitcher();
+  buildShapeRow();
   buildDex();
   refreshTopUI();
 }
@@ -4467,6 +4688,21 @@ function toast(title, emoji, sub){
 }
 
 /* ── 스와치 그리기 ── */
+/* 모양 프로파일을 그대로 캔버스 경로로 — 썸네일도 고른 모양으로 보인다 */
+function blobPath(c, px, py, r, id){
+  var pr = profileFor(id || curShapeId), n = 108, i;
+  c.beginPath();
+  for(i = 0; i <= n; i++){
+    var a = -Math.PI / 2 + i / n * Math.PI * 2;
+    var f = (a + Math.PI) / (Math.PI * 2) * SHP_N;
+    f = f - Math.floor(f / SHP_N) * SHP_N;
+    var i0 = f | 0, u = f - i0;
+    var rr = (pr[i0 % SHP_N] * (1 - u) + pr[(i0 + 1) % SHP_N] * u) * r;
+    var x = px + Math.cos(a) * rr, y = py + Math.sin(a) * rr;
+    if(i) c.lineTo(x, y); else c.moveTo(x, y);
+  }
+  c.closePath();
+}
 function paintSwatch(canvas, M, size){
   var c = canvas.getContext('2d');
   var s = size;
@@ -4488,8 +4724,7 @@ function paintSwatch(canvas, M, size){
 
   var g = c.createRadialGradient(cx2 - r2 * .34, cy2 - r2 * .42, r2 * .04, cx2, cy2, r2 * 1.34);
   g.addColorStop(0, M.c[0]); g.addColorStop(.4, M.c[1]); g.addColorStop(.82, M.c[2]); g.addColorStop(1, M.c[3]);
-  c.beginPath();
-  c.ellipse(cx2, cy2, r2 * (1 + (M.shape[0] || 0) * .4), r2, 0, 0, 7);
+  blobPath(c, cx2, cy2, r2 * .95, curShapeId);
   c.fillStyle = g; c.fill();
 
   c.save();
@@ -4581,8 +4816,7 @@ function paintSwatch(canvas, M, size){
   }
   c.restore();
 
-  c.beginPath();
-  c.ellipse(cx2, cy2, r2 * (1 + (M.shape[0] || 0) * .4), r2, 0, 0, 7);
+  blobPath(c, cx2, cy2, r2 * .95, curShapeId);
   c.strokeStyle = 'rgba(255,255,255,.5)';
   c.lineWidth = 1.4;
   c.stroke();
@@ -4590,7 +4824,7 @@ function paintSwatch(canvas, M, size){
 
 var swatchCache = {};
 function swatchFor(M, size){
-  var key = M.id + '_' + size;
+  var key = M.id + '_' + size + '_' + curShapeId;
   if(!swatchCache[key]){
     var c = document.createElement('canvas');
     c.width = size; c.height = size;
@@ -4598,6 +4832,91 @@ function swatchFor(M, size){
     swatchCache[key] = c;
   }
   return swatchCache[key];
+}
+
+/* ── 모양 고르기 줄 ── */
+function paintShapeIcon(cv, s){
+  try{
+    var c = cv.getContext('2d'), W2 = cv.width, r = W2 * .335;
+    var px = W2 / 2, py = W2 / 2 + W2 * .015;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, W2, W2);
+    var M = cur;
+    /* 바닥 그림자 */
+    c.save();
+    c.globalAlpha = .16;
+    c.fillStyle = '#3A2410';
+    c.beginPath(); c.ellipse(px, py + r * .96, r * .72, r * .15, 0, 0, 7); c.fill();
+    c.restore();
+    /* 말랑이 몸통 */
+    var g = c.createRadialGradient(px - r * .36, py - r * .46, r * .06, px, py, r * 1.55);
+    g.addColorStop(0, M.c[0]); g.addColorStop(.42, M.c[1]); g.addColorStop(.86, M.c[2]); g.addColorStop(1, M.c[3]);
+    blobPath(c, px, py, r, s.id);
+    c.fillStyle = g; c.fill();
+    /* 광택 */
+    c.save();
+    c.clip();
+    var sp = c.createRadialGradient(px - r * .34, py - r * .44, r * .02, px - r * .34, py - r * .44, r * .95);
+    sp.addColorStop(0, 'rgba(255,255,255,' + (.9 * (M.gloss || .8)) + ')');
+    sp.addColorStop(.45, 'rgba(255,255,255,.10)');
+    sp.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = sp;
+    c.fillRect(0, 0, W2, W2);
+    c.restore();
+    /* 테두리 */
+    blobPath(c, px, py, r, s.id);
+    c.strokeStyle = 'rgba(255,255,255,.85)';
+    c.lineWidth = Math.max(1, W2 * .045);
+    c.stroke();
+  }catch(e){}
+}
+function buildShapeRow(){
+  if(!elShapeChips) return;
+  elShapeChips.innerHTML = '';
+  SHPES.forEach(function(s){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'schip' + (s.id === curShapeId ? ' on' : '');
+    b.setAttribute('data-shape', s.id);
+    b.setAttribute('aria-label', s.name + ' 모양');
+    b.setAttribute('aria-pressed', s.id === curShapeId ? 'true' : 'false');
+    var mini = document.createElement('canvas');
+    mini.width = 72; mini.height = 72;
+    paintShapeIcon(mini, s);
+    b.appendChild(mini);
+    var l = document.createElement('span');
+    l.className = 'sl';
+    l.textContent = s.name;
+    b.appendChild(l);
+    b.addEventListener('click', function(){ ensureAudio(); setShape(s.id); });
+    elShapeChips.appendChild(b);
+  });
+}
+/* 모양 바꾸기 — 2D 물리·3D 메시·왁스 껍질·썸네일이 한 번에 따라간다 */
+function setShape(id){
+  var s = shpInfo(id);
+  var changed = curShapeId !== s.id;
+  curShapeId = s.id;
+  state.shape = s.id;
+  LS.set('mg_shape', s.id);
+  curProf = profileFor(s.id);
+  swatchCache = {};
+  buildPtsBase();
+  resetBody();
+  if(GL3D && GL3D.invalidate) GL3D.invalidate();
+  buildShapeRow();
+  buildSwitcher();
+  buildDex();
+  if(changed){
+    ensureAudio();
+    if(ac && state.sound) sndPop(cur);
+    if(navigator.vibrate){ try{ navigator.vibrate(9); }catch(e){} }
+    if(!waxCovered()) pushRing(cx, cy, hexA(cur.c[1], .9));
+    elHint.textContent = s.name + ' 모양 말랑이 · ' + (HINTS[state.tool] || HINTS.touch);
+    elHint.classList.remove('gone');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function(){ elHint.classList.add('gone'); }, 3200);
+  }
 }
 
 /* ── 도크 스위처 ── */
@@ -4928,6 +5247,11 @@ document.addEventListener('visibilitychange', function(){
    18. 시작
    ═══════════════════════════════════════════ */
 function boot(){
+  /* 모양 설정 복원 (2D·3D·왹스가 같은 프로파일을 쓰도록 먼저 준비) */
+  curShapeId = shpInfo(state.shape).id;
+  state.shape = curShapeId;
+  curProf = profileFor(curShapeId);
+
   layout();
   selectMaterial(state.matId, {silent:true});
   setTool(state.tool);
@@ -5003,6 +5327,13 @@ window.__mg = {
   get level(){ return levelInfo(state.total); },
   select: selectMaterial,
   setTool: setTool,
+  /* 모양 검증용 */
+  shapes: SHPES.map(function(s){ return s.id; }),
+  get shape(){ return curShapeId; },
+  get prof(){ return Array.prototype.slice.call(curProf || profileFor(curShapeId)); },
+  profAt: profAt,
+  setShape: setShape,
+  setZB: function(v){ ZBLEND = v; },
   /* 검증용: 실제 손가락과 같은 누름 상태를 만든다 */
   press: function(x, y, on){
     if(on === false || on == null){ pointers.delete(-99); return; }
