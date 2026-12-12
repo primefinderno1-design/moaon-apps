@@ -112,7 +112,7 @@
   .tab.active .n{color:rgba(10,19,34,.62)}
   @media (hover:hover){ .tab:not(.active):hover{border-color:rgba(127,168,255,.4);color:#E6EEFF} }
 
-  /* app grid: 모바일 2열 → 3열 → PC 5열 (토스 15종이 5×3으로 빈칸 없이) */
+  /* app grid: 모바일 2열 → 3열 → PC 5열 (토스 16종은 PC에서 4×4로 빈칸 없이) */
   .grid{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
@@ -250,8 +250,8 @@
   </header>
 
   <nav class="tabs" aria-label="앱 종류">
-    <button class="tab active" type="button" data-filter="all" aria-pressed="true">전체 <span class="n">18</span></button>
-    <button class="tab" type="button" data-filter="life" aria-pressed="false">생활·혜택 <span class="n">4</span></button>
+    <button class="tab active" type="button" data-filter="all" aria-pressed="true">전체 <span class="n">19</span></button>
+    <button class="tab" type="button" data-filter="life" aria-pressed="false">생활·혜택 <span class="n">5</span></button>
     <button class="tab" type="button" data-filter="quiz" aria-pressed="false">퀴즈·운세 <span class="n">6</span></button>
     <button class="tab" type="button" data-filter="play" aria-pressed="false">힐링·놀이 <span class="n">8</span></button>
   </nav>
@@ -267,6 +267,18 @@
         </span>
       </a>
       <a class="web" href="./play/giveaway-finder/">웹</a>
+    </div>
+
+    <div class="app has-chip" data-cat="life">
+      <a class="main" href="https://minion.toss.im/HXvzkrnx" target="_blank" rel="noopener noreferrer">
+        <img class="ico" src="icons/welfare.webp" width="38" height="38" alt="내숨은복지찾기 아이콘">
+        <span class="txt">
+          <span class="name">내숨은복지찾기</span>
+          <span class="desc">내 조건 맞춤 복지·혜택 40종</span>
+        </span>
+      </a>
+      <span class="chip">NEW</span>
+      <a class="web" href="./play/welfare-finder/">웹</a>
     </div>
 
     <div class="app has-chip" data-cat="life">
