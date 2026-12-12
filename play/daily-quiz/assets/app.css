@@ -357,9 +357,12 @@ main{position:relative;z-index:1;flex:1 1 auto;min-height:0;display:flex;flex-di
 .tab.on svg{opacity:1;filter:drop-shadow(0 0 8px rgba(246,200,107,.55))}
 
 /* ── 문제 풀기 ─────────────────────────────────────────── */
-.view.play{padding:calc(10px + var(--st)) calc(16px + var(--sr)) calc(24px + var(--sb)) calc(16px + var(--sl));display:flex;flex-direction:column}
-.view.play .qmeta{margin-top:auto}
-.view.play .pbar-wrap{margin-bottom:auto}
+.view.play{padding:calc(10px + var(--st)) calc(16px + var(--sr)) calc(18px + var(--sb)) calc(16px + var(--sl));display:flex;flex-direction:column}
+.view.play .qmeta{margin:14px 0 10px}
+.view.play .qcard{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly}
+.view.play .qcard .opts{margin-top:0}
+.view.play .qcard .hint-row{margin-top:0}
+.view.play .play-hint{flex:0 0 auto}
 .play-top{display:flex;align-items:center;gap:10px}
 .play-top .icon-btn{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.05)}
 .play-top .icon-btn svg{width:16px;height:16px}
@@ -416,7 +419,7 @@ main{position:relative;z-index:1;flex:1 1 auto;min-height:0;display:flex;flex-di
   padding:0 6px;font-size:20.5px;line-height:1.42;font-weight:800;letter-spacing:-.038em;color:#F7FAFF;
   word-break:keep-all;
 }
-.opts{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.opts{display:flex;flex-direction:column;gap:9px;margin-top:18px}
 .opt{
   position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:56px;
   padding:12px 13px 12px 12px;border-radius:15px;text-align:left;
@@ -707,6 +710,12 @@ main{position:relative;z-index:1;flex:1 1 auto;min-height:0;display:flex;flex-di
   .qtext{font-size:19px}
   .opt .t{font-size:14px}
   .opt{min-height:52px}
+}
+@media (min-height:820px){
+  .view.play .qcard{padding-top:26px;padding-bottom:22px}
+  .qtext{font-size:21.5px}
+  .view.play .opts{gap:11px}
+  .opt{min-height:58px}
 }
 @media (min-height:900px){
   .hero{height:clamp(360px,48dvh,460px)}

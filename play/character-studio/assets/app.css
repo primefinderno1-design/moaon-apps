@@ -62,7 +62,10 @@ body::after {
 .app {
   max-width: 480px;
   margin: 0 auto;
-  min-height: 100dvh;
+  /* 화면 높이에 딱 맞춘다 — 헤어 탭(색상 팔레트)에서도 저장 버튼이 잘리지 않도록 */
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
   padding: calc(var(--safeT) + 6px) 14px calc(var(--safeB) + 10px);
   display: flex;
   flex-direction: column;
@@ -87,9 +90,14 @@ body::after {
 .iconbtn.on { background: var(--ink); color: #FFF3E2; border-color: transparent; }
 
 /* ── 무대 ───────────────────────────────────────────── */
-.stage-wrap { position: relative; flex: 0 0 auto; }
+/* 남는 높이를 무대가 가져가고, 모자라면 무대가 줄어든다(그리드는 고정) */
+.stage-wrap {
+  position: relative; flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column; justify-content: center;
+}
 .stage {
   position: relative;
+  flex: 0 1 auto; min-height: 0;
   width: 100%;
   aspect-ratio: 400 / 480;
   border-radius: 26px;
@@ -169,7 +177,7 @@ body::after {
 @keyframes fxFloat {
   0% { transform: translate(-50%, 0) scale(.5); opacity: 0; }
   18% { opacity: 1; transform: translate(-50%, -16px) scale(1.05); }
-  100% { transform: translate(-50%, -120px) scale(.9) rotate(var(--rot, 12deg)); opacity: 0; }
+  100% { transform: translate(calc(-50% + var(--dx, 0px)), -120px) scale(.9) rotate(var(--rot, 12deg)); opacity: 0; }
 }
 
 /* ── 캐릭터 모션 ─────────────────────────────────────── */
@@ -303,8 +311,9 @@ body::after {
 .chip.vip { border-color: rgba(224, 169, 60, .5); background: linear-gradient(180deg, #FFF9EA, #FCEBC7); }
 .chip.vip .nm { color: #A77A28; }
 
-/* 색상 줄 */
-.colors { display: flex; gap: 7px; padding: 2px 10px 0; overflow-x: auto; scrollbar-width: none; }
+/* 색상 줄 — 헤어 탭이 아니어도 자리를 비워 두어 탭을 바꿔도 무대 크기가 흔들리지 않는다 */
+.colors { display: flex; gap: 7px; padding: 2px 10px 0; height: 32px; overflow-x: auto; scrollbar-width: none; }
+.colors[hidden] { display: flex; visibility: hidden; }
 .colors::-webkit-scrollbar { display: none; }
 .sw {
   flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
@@ -419,11 +428,31 @@ body::after {
 /* 저장 캔버스(숨김) */
 #cardCanvas { display: none; }
 
-/* 짧은 화면 */
+/* 짧은 화면 — 그리드를 줄여 무대와 저장 버튼 자리를 지킨다 */
 @media (max-height: 880px) {
   .grid { height: 170px; }
   .pose { height: 36px; }
   .cta .btn-main, .cta .btn-sub { height: 48px; }
+}
+@media (max-height: 720px) {
+  .grid { height: 134px; }
+  .tabs { height: 33px; }
+  .picker { padding: 7px 0 8px; gap: 5px; }
+}
+@media (max-height: 660px) {
+  .grid { height: 116px; }
+  .brand b { font-size: 16px; }
+  .brand i { display: none; }
+  .top { min-height: 34px; }
+  .iconbtn { width: 34px; height: 34px; border-radius: 12px; font-size: 15px; }
+  .cta .btn-main, .cta .btn-sub { height: 46px; }
+}
+
+/* 좁은 화면 — 포즈 버튼 글자가 잘리지 않게 */
+@media (max-width: 350px) {
+  .poses { left: 8px; right: 8px; bottom: 8px; gap: 4px; }
+  .pose { font-size: 11.5px; gap: 2px; padding: 0 2px; }
+  .app { padding-left: 10px; padding-right: 10px; }
 }
 
 /* 넓은 화면 */

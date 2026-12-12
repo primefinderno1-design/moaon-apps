@@ -788,7 +788,7 @@ void main(){
   var KEY = 'moktak_state_v2';
   var S = {
     date: dayKey(), count: 0, total: 0, streak: 1, history: [],
-    skin: 0, unlocked: {}, sound: true, tempo: 60, rounds: 0,
+    skin: 0, unlocked: {}, sound: true, tempo: 60, rounds: 0, mode: 0,
     rxDay: '', bloomed: '', taps: 0, mood: '', moodAsked: false,
     mix: { forest: 70, rain: 0, bowl: 35, master: 80 },
     haptic: true
@@ -1716,10 +1716,17 @@ void main(){
         { label: '전체 음량', value: mix.master, onInput: function (v) { mix.master = v; save(); AudioKit.applyMix(); ensureAudio(); } }
       ],
       buttons: [
-        { kind: 'main', label: '소리 켜짐', onTap: function () { S.sound = true; save(); AudioKit.applyMix(); ensureAudio(); closeSheet(); } },
-        { kind: 'ghost', label: '모두 끄기', onTap: function () { S.sound = false; save(); AudioKit.applyMix(); el.btnSound.classList.remove('on'); closeSheet(); } }
+        { kind: 'main', label: '소리 켜짐', onTap: function () { S.sound = true; save(); syncSoundBtn(); AudioKit.applyMix(); ensureAudio(); closeSheet(); } },
+        { kind: 'ghost', label: '모두 끄기', onTap: function () { S.sound = false; save(); syncSoundBtn(); AudioKit.applyMix(); closeSheet(); } }
       ]
     });
+  }
+  /* 스피커 아이콘은 항상 저장된 소리 상태를 따라간다(모두 끄기 → 다시 켜짐 포함) */
+  function syncSoundBtn() {
+    S.sound = !!S.sound;
+    el.btnSound.classList.toggle('on', S.sound);
+    el.btnSound.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
+    el.btnSound.setAttribute('aria-label', S.sound ? '소리 켜짐' : '소리 꺼짐');
   }
   function ensureAudio() { AudioKit.init(); AudioKit.resume(); }
 
@@ -1950,13 +1957,20 @@ void main(){
   });
 
   /* 모드 */
+  function applyMode(m, remember) {
+    m = (m === 1) ? 1 : 0;
+    Scene.mode = m;
+    el.modes.setAttribute('data-m', String(m));
+    $$('.mode').forEach(function (x) {
+      x.classList.toggle('on', parseInt(x.getAttribute('data-mode'), 10) === m);
+    });
+    el.btnAuto.innerHTML = '<span class="led"></span>' + (m === 0 ? '자동 목탁' : '자동 염주');
+    if (remember) { S.mode = m; save(); }
+  }
   $$('.mode').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var m = parseInt(btn.getAttribute('data-mode'), 10);
-      Scene.mode = m;
-      el.modes.setAttribute('data-m', String(m));
-      $$('.mode').forEach(function (x) { x.classList.toggle('on', x === btn); });
-      el.btnAuto.innerHTML = '<span class="led"></span>' + (m === 0 ? '자동 목탁' : '자동 염주');
+      applyMode(m, true);
       if (m === 1) stopAuto();
       if (!TIMER.on) {
         el.hint.textContent = m === 0 ? '목탁을 두드려 보세요' : '염주를 굴려 보세요';
@@ -2075,8 +2089,10 @@ void main(){
      ============================================================ */
   Scene.skin = S.skin;
   el.tempo.value = String(S.tempo);
-  el.btnSound.classList.toggle('on', !!S.sound);
-  el.btnSound.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
+  /* 지난번에 고른 목탁/염주 모드를 그대로 이어서 연다 */
+  applyMode(S.mode || 0, false);
+  el.hint.textContent = (S.mode === 1) ? '염주를 굴려 보세요' : '목탁을 두드려 보세요';
+  syncSoundBtn();
   updateQuote(false);
   render(false);
   FX.resize(); Scene.resize(); buildLotus();

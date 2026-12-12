@@ -89,7 +89,8 @@ function toast(msg) {
 var stage = $('#stage'), fig = $('#fig');
 
 function paint(anim) {
-  fig.innerHTML = C.figure(S, {});
+  /* cover: 무대 비율이 조금 달라져도(짧은 화면에서 높이가 줄 때) 장면이 빈칸 없이 꽉 차게 */
+  fig.innerHTML = C.figure(S, { cover: true });
   if (anim) { fig.classList.remove('pop'); void fig.offsetWidth; fig.classList.add('pop'); }
 }
 var CSSP = document.createElement('style');
@@ -106,19 +107,21 @@ function say(text, ms) {
   bubT = setTimeout(function () { b.classList.remove('on'); }, ms || 1700);
 }
 
-/* 이펙트 */
+/* 이펙트 — 캐릭터(얼굴·상의)를 절대 가리지 않도록 무대 좌우 바깥 띠에서만 떠오른다 */
 function fx(emoji, n, opts) {
   opts = opts || {};
   var box = $('#fx');
   for (var i = 0; i < n; i++) {
     var s = document.createElement('span');
     s.textContent = emoji;
-    var x = opts.x != null ? opts.x : (34 + Math.random() * 32);
-    var y = opts.y != null ? opts.y : (44 + Math.random() * 14);
+    var left = (i % 2 === 0);
+    var x = opts.x != null ? opts.x : (left ? 2 + Math.random() * 17 : 81 + Math.random() * 17);
+    var y = opts.y != null ? opts.y : (26 + Math.random() * 42);
     s.style.left = x + '%';
     s.style.top = y + '%';
     s.style.fontSize = (opts.size || 18) + (Math.random() * 8) + 'px';
     s.style.setProperty('--rot', (Math.random() * 40 - 20) + 'deg');
+    s.style.setProperty('--dx', (left ? -1 : 1) * (10 + Math.random() * 18) + 'px');
     s.style.animationDelay = (i * 90) + 'ms';
     box.appendChild(s);
     (function (el) { setTimeout(function () { el.remove(); }, 1700 + i * 90); })(s);

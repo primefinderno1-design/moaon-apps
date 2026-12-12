@@ -652,6 +652,8 @@
     var hb = $('#btnHint');
     hb.classList.remove('used');
     hb.hidden = q.ox || (!(Nat && (Nat.showRewardAd || Nat.rewardReady)) && !FORCE_GATE);
+    /* 힌트가 없을 때는 빈 줄이 카드 아래에 남지 않도록 줄째로 숨긴다 */
+    if (hb.parentElement && hb.parentElement.classList.contains('hint-row')) hb.parentElement.hidden = hb.hidden;
     hb.innerHTML = '💡 힌트로 보기 2개 줄이기 <span class="ad-tag">AD</span>';
 
     $('#playHint').innerHTML = '<span>' + (SS.mode === 'daily' ? '보기를 고르면 바로 채점돼요' : '틀리면 해설로 바로 확인해요') + '</span>';
