@@ -43,7 +43,7 @@ export class OffroadMode extends BaseMode {
       pos: [-40, 46, 70],
       shadow: 70,
       map: app.aspect && app.aspect < 0.9 ? 1024 : 2048,
-      ambient: 0.75,
+      ambient: 1.15,
       sky: 0xa9c8ff,
       ground: 0x6b4a2c,
     });

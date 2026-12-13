@@ -99,15 +99,15 @@ export function dirtTexture() {
   const S = 512;
   const c = makeCanvas(S, S);
   const ctx = c.getContext('2d');
-  noiseFill(ctx, S, S, '#7c6046', 30, 14000, 0.55);
+  noiseFill(ctx, S, S, '#c3a887', 30, 12000, 0.5);
   for (let i = 0; i < 220; i++) {
-    ctx.fillStyle = `rgba(${randInt(90, 150)},${randInt(70, 120)},${randInt(50, 90)},0.3)`;
+    ctx.fillStyle = `rgba(${randInt(150, 210)},${randInt(125, 175)},${randInt(95, 140)},0.3)`;
     ctx.beginPath();
     ctx.ellipse(rand(0, S), rand(0, S), rand(3, 22), rand(2, 14), rand(0, 3), 0, TAU);
     ctx.fill();
   }
   for (let i = 0; i < 400; i++) {
-    ctx.fillStyle = `rgba(${randInt(60, 120)},${randInt(50, 90)},${randInt(40, 70)},0.5)`;
+    ctx.fillStyle = `rgba(${randInt(110, 170)},${randInt(90, 140)},${randInt(70, 110)},0.5)`;
     ctx.fillRect(rand(0, S), rand(0, S), rand(1, 4), rand(1, 4));
   }
   return canvasTex(c, 26, 40);
@@ -120,7 +120,7 @@ export function windowTextures(hueShift = 0) {
   const glow = makeCanvas(W, H);
   const c1 = color.getContext('2d');
   const c2 = glow.getContext('2d');
-  c1.fillStyle = '#171a20';
+  c1.fillStyle = '#262b36';
   c1.fillRect(0, 0, W, H);
   c2.fillStyle = '#000';
   c2.fillRect(0, 0, W, H);
@@ -193,7 +193,7 @@ export function makeStreetKit(envMap, opts = {}) {
       metalness: night ? 0.42 : 0.12,
       envMap,
       envMapIntensity: night ? 1.15 : 0.3,
-      color: night ? 0xc8d2e6 : 0xffffff,
+      color: night ? 0xdae2f2 : 0xffffff,
     }),
     rail: new THREE.MeshStandardMaterial({ color: 0xb9bfc8, metalness: 0.9, roughness: 0.35, envMap, envMapIntensity: 0.8 }),
     post: new THREE.MeshStandardMaterial({ color: 0x6c7079, metalness: 0.7, roughness: 0.5, envMap }),
