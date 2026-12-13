@@ -1,4 +1,4 @@
-import * as THREE from '../../../libs/three.module.min.js';
+import * as THREE from '../../libs/three.module.min.js';
 import { Shake } from '../core/engine.js';
 import { disposeScene } from '../core/util.js';
 
