@@ -156,6 +156,7 @@ export class PoliceMode extends BaseMode {
     this.ui.setMeter('HEALTH', 1, 'linear-gradient(90deg,#ff4d6a,#ff9a5c)');
     this.sound.startEngine();
     this.sound.siren(true);
+    this.showDriftButton(true);
   }
 
   onRun() {

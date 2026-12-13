@@ -322,8 +322,8 @@ body:not(.touch-device) .touch{display:none}
   .sp-num{padding-top:10px}
   .sp-num b{font-size:21px}
   .sp-num span{font-size:7px;letter-spacing:.16em}
-  .nitro{width:104px;gap:3px}
-  .nlabel{font-size:7.5px}
+  .nitro{width:96px;gap:3px}
+  .nlabel{font-size:7px;letter-spacing:.14em}
   .nbar{height:7px}
   .drift-readout{padding:4px 9px;border-radius:9px}
   .drift-readout span{font-size:7.5px}
@@ -333,7 +333,8 @@ body:not(.touch-device) .touch{display:none}
   .tbtn.brake{width:56px;height:56px}
   .tbtn.boost{width:62px;height:62px;font-size:11px;bottom:calc(108px + var(--safe-b));right:16px}
   .tleft{left:14px;bottom:calc(14px + var(--safe-b));gap:10px}
-  .tright{right:14px;bottom:calc(14px + var(--safe-b));gap:9px}
+  .tright{right:14px;bottom:calc(14px + var(--safe-b));gap:8px}
+  .tbtn.drift{width:60px;height:46px;font-size:10px;border-radius:13px}
   .toast{top:16%}
 }
 

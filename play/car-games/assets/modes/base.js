@@ -107,6 +107,11 @@ export class BaseMode {
     this.ui.setDrift(null);
   }
 
+  showDriftButton(on) {
+    const el = document.getElementById('driftBtn');
+    if (el) el.classList.toggle('hidden', !on);
+  }
+
   setProj(proj) {
     this.particleFields?.forEach((f) => f.setProj(proj));
   }
@@ -122,6 +127,7 @@ export class BaseMode {
     this.sound.stopEngine();
     this.sound.siren(false);
     this.app.ui.setDrift(null);
+    this.showDriftButton(false);
     this.app.fxIntensity = 0;
     this.particleFields?.forEach((f) => {
       f.points.geometry.dispose();
