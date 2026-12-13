@@ -142,7 +142,8 @@ class LobbyScene {
     for (const [k, c] of Object.entries({ sport, police, truck })) {
       if (c.pool) c.pool.visible = false;
       c.group.rotation.y = -Math.PI * 0.72;
-      c.group.position.y = 0.22;
+      c.group.position.y = 0.24;
+      c.group.scale.setScalar(0.94);
       c.group.visible = false;
       this.platform.add(c.group);
       this.cars[k] = c;
@@ -183,12 +184,14 @@ class LobbyScene {
   }
 
   resize(w, h) {
-    this.camera.aspect = w / h;
-    const portrait = w / h < 0.95;
-    this.camera.fov = portrait ? 46 : 40;
-    this.camera.position.set(0, portrait ? 2.05 : 1.85, portrait ? 9.4 : 7.6);
-    this.camera.lookAt(0, portrait ? 1.0 : 0.95, 0);
+    const aspect = w / h;
+    this.camera.aspect = aspect;
+    const narrow = aspect < 1.35;
+    this.camera.fov = narrow ? 42 : 40;
+    this.camera.position.set(0, narrow ? 2.0 : 1.8, narrow ? 12.2 : 9.2);
+    this.camera.lookAt(0, 1.02, 0);
     this.camera.updateProjectionMatrix();
+    this.camBaseY = this.camera.position.y;
   }
 
   update(dt) {
@@ -200,8 +203,8 @@ class LobbyScene {
     this.ring2.material.opacity = 0.35 + pulse * 0.35;
     this.cars.sport.tailGlow.material.opacity = 0.3 + pulse * 0.2;
     this.cars.police.updateBar(this.t, true);
-    this.camera.position.y += Math.sin(this.t * 0.5) * 0.0006;
-    this.camera.lookAt(0, 0.95, 0);
+    this.camera.position.y = (this.camBaseY || 1.9) + Math.sin(this.t * 0.5) * 0.02;
+    this.camera.lookAt(0, 1.0, 0);
     // swap car on the far side of the turntable
     this.swapT += dt;
     if (this.swapT > 6.2) {

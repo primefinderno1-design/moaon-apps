@@ -290,13 +290,16 @@ export function pinetree(scale = 1, dark = false) {
   trunk.position.y = 0.8 * scale;
   trunk.castShadow = true;
   g.add(trunk);
+  const cones = [];
   for (let i = 0; i < 4; i++) {
     const r = (1.5 - i * 0.3) * scale;
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, 1.9 * scale, 7), leafMat);
-    cone.position.y = (1.35 + i * 1.0) * scale;
-    cone.castShadow = true;
-    g.add(cone);
+    cones.push({
+      geo: new THREE.ConeGeometry(r, 1.9 * scale, 7),
+      matrix: new THREE.Matrix4().makeTranslation(0, (1.35 + i * 1.0) * scale, 0),
+    });
   }
+  const foliage = meshOf(cones, leafMat);
+  g.add(foliage);
   return g;
 }
 
