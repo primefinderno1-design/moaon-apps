@@ -18,12 +18,12 @@ export function carMaterials(envMap) {
   const paint = (color, opts = {}) =>
     new THREE.MeshPhysicalMaterial({
       color,
-      metalness: opts.metalness ?? 0.55,
-      roughness: opts.roughness ?? 0.24,
-      clearcoat: opts.clearcoat ?? 1,
-      clearcoatRoughness: opts.clearcoatRoughness ?? 0.08,
+      metalness: opts.metalness ?? 0.5,
+      roughness: opts.roughness ?? 0.3,
+      clearcoat: opts.clearcoat ?? 0.85,
+      clearcoatRoughness: opts.clearcoatRoughness ?? 0.12,
       envMap,
-      envMapIntensity: opts.env ?? 1.55,
+      envMapIntensity: opts.env ?? 1.1,
       side: THREE.DoubleSide,
     });
   const glass = new THREE.MeshPhysicalMaterial({
@@ -288,8 +288,8 @@ export function buildSportCar(mats, color = 0xd21f2c) {
   const tail = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.065, 0.05), mats.taillight);
   tail.position.set(0, 0.66, -2.24);
   g.add(tail);
-  const tailGlow = addGlow(g, 0xff2130, 1.6, 0, 0.66, -2.32, 0.42);
-  tailGlow.scale.set(2.4, 0.75, 1);
+  const tailGlow = addGlow(g, 0xff2130, 0.9, 0, 0.66, -2.32, 0.2);
+  tailGlow.scale.set(1.3, 0.45, 1);
 
   // exhausts
   [1, -1].forEach((s) => {
@@ -316,9 +316,9 @@ export function buildSportCar(mats, color = 0xd21f2c) {
     wheels.push(w);
   });
 
-  const pool = makeLightPool(0xfff0c0, 4.2, 7);
-  pool.position.set(0, 0.02, 4.2);
-  pool.material.opacity = 0.14;
+  const pool = makeLightPool(0xfff0c0, 3.6, 6);
+  pool.position.set(0, 0.02, 4.0);
+  pool.material.opacity = 0.07;
   g.add(pool);
 
   return {
@@ -330,9 +330,9 @@ export function buildSportCar(mats, color = 0xd21f2c) {
     length: 4.5,
     width: 2.0,
     setBrake: (on) => {
-      mats.taillight.emissiveIntensity = on ? 2.6 : 1.1;
-      tailGlow.material.opacity = on ? 0.55 : 0.22;
-      tailGlow.scale.set(on ? 1.8 : 1.4, on ? 0.7 : 0.5, 1);
+      mats.taillight.emissiveIntensity = on ? 1.7 : 0.9;
+      tailGlow.material.opacity = on ? 0.28 : 0.12;
+      tailGlow.scale.set(on ? 1.4 : 1.1, on ? 0.55 : 0.4, 1);
     },
   };
 }
@@ -517,8 +517,8 @@ export function buildPoliceCar(mats, color = 0xf4f6fa) {
     length: 4.9,
     width: 2.0,
     setBrake: (on) => {
-      mats.taillight.emissiveIntensity = on ? 2.4 : 1.1;
-      tailGlow.material.opacity = on ? 0.5 : 0.2;
+      mats.taillight.emissiveIntensity = on ? 1.7 : 0.9;
+      tailGlow.material.opacity = on ? 0.26 : 0.12;
     },
     updateBar: (t, active = true) => {
       const phase = Math.floor(t * 6) % 2 === 0;
@@ -692,7 +692,7 @@ export function buildMonsterTruck(mats, color = 0x1f63d6) {
   const tail = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.13, 0.06), mats.taillight);
   tail.position.set(0, 1.9, -2.5);
   g.add(tail);
-  const tailGlow = addGlow(g, 0xff2030, 1.5, 0, 1.9, -2.56, 0.38);
+  const tailGlow = addGlow(g, 0xff2030, 1.0, 0, 1.9, -2.56, 0.22);
 
   // exhaust stacks
   [0.52, -0.52].forEach((x) => {
@@ -729,8 +729,8 @@ export function buildMonsterTruck(mats, color = 0x1f63d6) {
     length: 5.1,
     width: 3.0,
     setBrake: (on) => {
-      mats.taillight.emissiveIntensity = on ? 2.4 : 1.2;
-      tailGlow.material.opacity = on ? 0.5 : 0.2;
+      mats.taillight.emissiveIntensity = on ? 1.8 : 1.0;
+      tailGlow.material.opacity = on ? 0.26 : 0.12;
     },
   };
 }

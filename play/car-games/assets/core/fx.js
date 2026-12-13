@@ -153,13 +153,17 @@ export class NitroFlame {
       const m = new THREE.Mesh(geo, mat);
       return m;
     };
-    this.core = make(0xbfe6ff, 0.85 * scale, 0.11 * scale);
-    this.outer = make(0x2f7cff, 1.35 * scale, 0.2 * scale);
+    this.core = make(0xdff4ff, 0.4 * scale, 0.09 * scale);
+    this.core.material.opacity = 0.75;
+    this.outer = make(0x59aaff, 0.68 * scale, 0.18 * scale);
+    this.outer.material.opacity = 0.32;
+    this.outer.visible = false;
+    this.core.visible = false;
     this.group.add(this.outer, this.core);
     this.glowTex = glowTexture();
     const glowMat = new THREE.SpriteMaterial({ map: this.glowTex, color: 0x4fa4ff, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false });
     this.glow = new THREE.Sprite(glowMat);
-    this.glow.scale.set(1.1 * scale, 1.1 * scale, 1);
+    this.glow.scale.set(1.0 * scale, 1.0 * scale, 1);
     this.glow.position.z = -0.4;
     this.group.add(this.glow);
     this.group.visible = false;
@@ -177,8 +181,8 @@ export class NitroFlame {
     const k = f * (0.55 + this.intensity * 0.75);
     this.core.scale.set(0.8 + k * 0.3, 0.8 + k * 0.3, 0.5 + k * 0.9);
     this.outer.scale.set(0.9 + k * 0.4, 0.9 + k * 0.4, 0.7 + k * 0.7);
-    this.glow.material.opacity = 0.25 + k * 0.25;
-    this.glow.scale.setScalar(1.2 + k * 1.2);
+    this.glow.material.opacity = 0.18 + k * 0.3;
+    this.glow.scale.setScalar(0.9 + k * 1.1);
   }
 }
 
