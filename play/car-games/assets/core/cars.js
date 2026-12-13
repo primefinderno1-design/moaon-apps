@@ -899,7 +899,7 @@ export function makeLightPool(color, w, len) {
 
 export function spinWheels(car, distance, dt) {
   for (const w of car.wheels) {
-    w.spin.rotation.x -= distance / Math.max(0.1, w.radius);
+    w.spin.rotation.x += distance / Math.max(0.1, w.radius);
   }
 }
 

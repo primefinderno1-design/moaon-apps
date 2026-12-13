@@ -358,8 +358,8 @@ export class HighwayMode extends BaseMode {
 
     // scenery scroll
     for (const c of this.chunks) {
-      c.position.z += this.speed * dt;
-      if (c.position.z > 90) c.position.z -= 420;
+      c.position.z -= this.speed * dt;
+      if (c.position.z < -90) c.position.z += 420;
     }
     this.sun.position.set(this.x - 28, 24, 58);
     this.sun.target.position.set(this.x, 0, 0);
