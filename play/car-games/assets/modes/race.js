@@ -154,7 +154,7 @@ export class RaceMode extends BaseMode {
           color: W.city.color,
           emissive: W.city.emissive,
           windowTex: win.map,
-          useWindows: !!W.night,
+          night: !!W.night,
         })
       );
     }

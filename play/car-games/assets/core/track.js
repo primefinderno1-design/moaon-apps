@@ -784,13 +784,14 @@ export function buildCityRing(track, opts = {}) {
       ),
     });
   }
-  const useWin = !!opts.useWindows && !!winTex;
+  const useWin = !!winTex;
+  const night = !!opts.night;
   const mat = new THREE.MeshStandardMaterial({
-    color: opts.color ?? 0x55637a,
-    roughness: useWin ? 0.62 : 0.9,
-    metalness: useWin ? 0.38 : 0.1,
-    emissive: new THREE.Color(useWin ? 0xffffff : 0x000000),
-    emissiveIntensity: useWin ? 1.25 : 0,
+    color: opts.color ?? 0x6d7a8e,
+    roughness: 0.66,
+    metalness: 0.34,
+    emissive: new THREE.Color(0xffffff),
+    emissiveIntensity: night ? 1.25 : 0.42,
     map: useWin ? winTex : null,
     emissiveMap: useWin ? winTex : null,
   });
