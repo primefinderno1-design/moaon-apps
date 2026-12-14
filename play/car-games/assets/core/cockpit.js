@@ -104,13 +104,13 @@ export function buildCockpit(paintColor = 0xd21f2c) {
   /* dash shell ------------------------------------------------------ */
   const dash = new THREE.Group();
   // top surface running away from the driver
-  const top = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.5), leather);
-  top.position.set(0, -0.3, -0.9);
-  top.rotation.x = -0.06;
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.36), leather);
+  top.position.set(0, -0.3, -0.84);
+  top.rotation.x = -0.16;
   dash.add(top);
   // face below it (between the driver and the dash top)
-  const face = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.34, 0.08), soft);
-  face.position.set(0, -0.46, -0.62);
+  const face = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.26, 0.08), soft);
+  face.position.set(0, -0.44, -0.62);
   face.rotation.x = 0.18;
   dash.add(face);
   // carbon trim along the leading edge
@@ -120,7 +120,7 @@ export function buildCockpit(paintColor = 0xd21f2c) {
 
   /* binnacle + gauges ---------------------------------------------- */
   const bin = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.13, 0.18), leather);
-  bin.position.set(0, -0.245, -0.7);
+  bin.position.set(0, -0.228, -0.69);
   bin.rotation.x = -0.22;
   dash.add(bin);
 
@@ -129,20 +129,20 @@ export function buildCockpit(paintColor = 0xd21f2c) {
   const dialR = 0.075;
   const dialGeo = new THREE.CircleGeometry(dialR, 32);
   const dialT = new THREE.Mesh(dialGeo, new THREE.MeshBasicMaterial({ map: faceT }));
-  dialT.position.set(-0.092, -0.232, -0.6);
+  dialT.position.set(-0.092, -0.208, -0.575);
   dialT.rotation.x = -0.3;
   const dialS = new THREE.Mesh(dialGeo, new THREE.MeshBasicMaterial({ map: faceS }));
-  dialS.position.set(0.092, -0.232, -0.6);
+  dialS.position.set(0.092, -0.208, -0.575);
   dialS.rotation.x = -0.3;
   dash.add(dialT, dialS);
 
   const needleGeo = new THREE.PlaneGeometry(0.005, dialR * 1.55);
   needleGeo.translate(0, dialR * 0.72, 0);
   const needleT = new THREE.Mesh(needleGeo, new THREE.MeshBasicMaterial({ color: 0xff5566 }));
-  needleT.position.set(-0.092, -0.227, -0.5965);
+  needleT.position.set(-0.092, -0.203, -0.5715);
   needleT.rotation.x = -0.3;
   const needleS = new THREE.Mesh(needleGeo, new THREE.MeshBasicMaterial({ color: 0xffe066 }));
-  needleS.position.set(0.092, -0.227, -0.5965);
+  needleS.position.set(0.092, -0.203, -0.5715);
   needleS.rotation.x = -0.3;
   dash.add(needleT, needleS);
 
@@ -175,12 +175,12 @@ export function buildCockpit(paintColor = 0xd21f2c) {
 
   /* pillars / roof / mirror ---------------------------------------- */
   for (const sd of [-1, 1]) {
-    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.075, 1.0, 0.09), soft);
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.0, 0.07), soft);
     pillar.position.set(sd * 0.58, 0.02, -0.95);
     pillar.rotation.z = sd * 0.17;
     group.add(pillar);
   }
-  const roofEdge = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.06, 0.12), soft);
+  const roofEdge = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.05, 0.1), soft);
   roofEdge.position.set(0, 0.42, -0.98);
   group.add(roofEdge);
   const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.055, 0.02), carbon);
@@ -240,10 +240,14 @@ export function buildCockpit(paintColor = 0xd21f2c) {
     setPaint(color) {
       paint.color.setHex(color);
     },
-    /** keep the dashboard the same apparent size whatever the FOV is */
-    setFov(fov) {
-      const k = Math.tan(((fov / 2) * Math.PI) / 180) / BASE_TAN;
-      group.scale.setScalar(k);
+    /**
+     * Apparent size control. The group sits at the camera origin, so a uniform
+     * scale would change nothing; we scale only x/y (depth stays) to make the
+     * dashboard smaller on narrow / wide-FOV screens.
+     */
+    setFov(fov, aspect = 1.6) {
+      const k = (BASE_TAN / Math.tan(((fov / 2) * Math.PI) / 180)) * Math.min(1, Math.max(0.8, aspect / 1.6));
+      group.scale.set(k, k, 1);
     },
     update(dt, { speed = 0, rpm = 0, steer = 0, nitro = 0, boosting = false }) {
       state.t += dt;

@@ -353,7 +353,7 @@ export class RaceMode extends BaseMode {
   applyView(mode, silent = false) {
     const inCar = mode === 'cockpit';
     this.cockpit.group.visible = inCar;
-    this.cockpit.setFov(this.camera.fov);
+    this.cockpit.setFov(this.camera.fov, this.camera.aspect);
     this.car.group.visible = !inCar;
     if (this.contact) this.contact.visible = !inCar;
     document.body.classList.toggle('cockpit-view', inCar);
@@ -734,7 +734,7 @@ export class RaceMode extends BaseMode {
       const fovTarget = this.baseFov + 4 + sp * 8 + (this.boosting ? 6 : 0);
       this.camera.fov = damp(this.camera.fov, fovTarget, 3.4, dt);
       this.camera.updateProjectionMatrix();
-      this.cockpit.setFov(this.camera.fov);
+      this.cockpit.setFov(this.camera.fov, this.camera.aspect);
       return;
     }
 
@@ -760,7 +760,7 @@ export class RaceMode extends BaseMode {
     const fovTarget = this.baseFov + sp * 7 + (this.boosting ? 7 : 0);
     this.camera.fov = damp(this.camera.fov, fovTarget, 3.4, dt);
     this.camera.updateProjectionMatrix();
-    this.cockpit.setFov(this.camera.fov);
+    this.cockpit.setFov(this.camera.fov, this.camera.aspect);
   }
 
   /* -------------------------------------------------------------- finish */
