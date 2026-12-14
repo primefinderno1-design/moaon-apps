@@ -132,6 +132,21 @@ function plate(items, mat, cast = true) {
   return meshOf(items, mat, cast, true);
 }
 
+/** trapezoid plate that reads like a real grille / intake opening */
+function trapPlate(wTop, wBot, h, depth, x, y, z, mat) {
+  const shape = new THREE.Shape();
+  shape.moveTo(-wBot / 2, 0);
+  shape.lineTo(wBot / 2, 0);
+  shape.lineTo(wTop / 2, h);
+  shape.lineTo(-wTop / 2, h);
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
+  geo.translate(0, 0, -depth / 2);
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  return m;
+}
+
 /** spec entries describe one side of an axle; both wheels are built from it */
 function wheelsFor(shell, mats, list, rimOverride) {
   const wheels = [];
@@ -265,9 +280,9 @@ export function buildSportCar(mats, color = 0xd21f2c) {
     g.add(plate([boxPart(0.05, 0.055, 0.02, side * 0.6, 0.38, 2.45)], mats.amber));
   });
   // grille + lower intake sit on the fascia
-  g.add(plate([boxPart(1.0, 0.13, 0.014, 0, 0.46, 2.454)], mats.housing));
-  g.add(plate([boxPart(1.02, 0.016, 0.01, 0, 0.535, 2.462)], mats.chrome));
-  g.add(plate([boxPart(1.1, 0.1, 0.014, 0, 0.30, 2.452)], mats.housing));
+  g.add(trapPlate(0.94, 1.08, 0.235, 0.02, 0, 0.3, 2.452, mats.housing));
+  g.add(plate([boxPart(1.0, 0.014, 0.012, 0, 0.545, 2.458)], mats.chrome));
+  for (let i = 0; i < 3; i++) g.add(plate([boxPart(0.9, 0.012, 0.012, 0, 0.36 + i * 0.055, 2.461)], mats.accent));
   g.add(plate([boxPart(1.32, 0.022, 0.16, 0, 0.205, 2.4)], mats.carbon));
 
   // ---- tail
@@ -377,8 +392,8 @@ export function buildDrifter(mats, color = 0x22d3c5) {
     const p = shell.surfacePoint(2.2, 18, side);
     addGlow(g, 0xe0f8ff, 0.6, p.pos.x * 1.03, p.pos.y, p.pos.z + 0.02, 0.3);
   });
-  g.add(plate([boxPart(0.96, 0.12, 0.014, 0, 0.42, 2.455)], mats.housing));
-  g.add(plate([boxPart(1.1, 0.09, 0.014, 0, 0.28, 2.45)], mats.housing));
+  g.add(trapPlate(0.8, 0.98, 0.11, 0.02, 0, 0.4, 2.452, mats.housing));
+  g.add(trapPlate(1.1, 1.16, 0.07, 0.02, 0, 0.26, 2.45, mats.housing));
   g.add(plate([boxPart(1.66, 0.028, 0.3, 0, 0.15, 2.2)], mats.carbon));
   [1, -1].forEach((s) => g.add(plate([boxPart(0.34, 0.026, 0.44, s * 0.86, 0.17, 2.07)], mats.carbon)));
 
