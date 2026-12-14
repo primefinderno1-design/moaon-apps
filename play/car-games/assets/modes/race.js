@@ -243,6 +243,11 @@ export class RaceMode extends BaseMode {
     this.lat = 0;
     this.speed = 0;
     this.latVel = 0;
+    // heading of the car relative to the road centreline, + = pointing to the right.
+    // nothing but the player's steering changes it: no following the curve for you.
+    this.theta = 0;
+    this.steerIn = 0;
+    this.latRate = 0;
     this.slip = 0;
     this.nitro = 0.45;
     this.boosting = false;
@@ -325,6 +330,10 @@ export class RaceMode extends BaseMode {
       this.ui.el.rankBadge.classList.add('hidden');
     }
     this.sound.startEngine();
+    this.theta = 0;
+    this.steerIn = 0;
+    this.latVel = 0;
+    this.slip = 0;
     this.placeCar(0);
     this.snapCamera();
     this.ui.setView?.(this.viewMode);
@@ -367,22 +376,23 @@ export class RaceMode extends BaseMode {
 
   snapCamera() {
     const f = this.track.frame(this.s);
+    const hy = f.yaw - (this.theta || 0);
+    const dirX = Math.sin(hy);
+    const dirZ = Math.cos(hy);
     if (this.viewMode === 'cockpit') {
       const eye = this.seatHeight();
-      this.camVec.set(this.yawPos.x - f.tan.x * 0.15, this.y + eye, this.yawPos.z - f.tan.z * 0.15);
+      this.camVec.set(this.yawPos.x - dirX * 0.15, this.y + eye, this.yawPos.z - dirZ * 0.15);
       this.camera.position.copy(this.camVec);
-      this.camLook.set(this.yawPos.x + f.tan.x * 16, this.y + eye - 1.1, this.yawPos.z + f.tan.z * 16);
+      this.camLook.set(this.yawPos.x + dirX * 16, this.y + eye - 1.1, this.yawPos.z + dirZ * 16);
       this.camera.lookAt(this.camLook);
       this.camera.rotateZ(-Math.tan(f.bank) * 0.6);
       return;
     }
     const back = this.portrait ? 8.9 : 7.4;
     const h = this.portrait ? 3.35 : 2.85;
-    this.camVec.copy(this.yawPos).addScaledVector(f.tan, -back);
-    this.camVec.y = this.y + h;
+    this.camVec.set(this.yawPos.x - dirX * back, this.y + h, this.yawPos.z - dirZ * back);
     this.camera.position.copy(this.camVec);
-    this.camLook.copy(this.yawPos).addScaledVector(f.tan, 11);
-    this.camLook.y = this.y + 1.2;
+    this.camLook.set(this.yawPos.x + dirX * 11, this.y + 1.2, this.yawPos.z + dirZ * 11);
     this.camera.lookAt(this.camLook);
   }
 
@@ -394,7 +404,8 @@ export class RaceMode extends BaseMode {
     this.yawPos.y = this.y + 0.02;
     const g = this.car.group;
     g.position.copy(this.yawPos);
-    const yaw = f.yaw + this.slip;
+    // the body points where the car is actually heading, not where the road goes
+    const yaw = f.yaw - (this.theta || 0) + this.slip;
     g.rotation.set(0, 0, 0);
     g.rotation.order = 'YXZ';
     g.rotation.y = yaw;
@@ -452,34 +463,54 @@ export class RaceMode extends BaseMode {
     if (this.speed < 0.35 && !throttle && !this.boosting) this.speed = 0;
     this.topSpeed = Math.max(this.topSpeed, this.speed * 3.6);
 
-    // ---- lateral
-    const speedK = clamp(this.speed / 26, 0, 1);
+    // ---- steering & lateral: the wheel is the only thing that turns the car
     const drifting = st.drift && this.speed > 12;
     this.drifting = drifting;
-    const latGrip = (this.air ? 0.6 : drifting ? 2.3 : 9.2) * grip;
-    const latMax = (5.2 + stats.handling * 0.055) * (0.4 + 0.6 * speedK) * (drifting ? 1.15 : 1);
-    let latTarget = steer * latMax;
-    if (this.air) latTarget *= 0.35;
-    this.latVel = damp(this.latVel, latTarget, latGrip, dt);
-    // the curve throws you wide
+    const v = this.speed;
+    const vAbs = Math.max(v, 0.6);
     const k = tr.frame(this.s).k;
-    this.latVel -= k * this.speed * this.speed * 0.062 * dt * (drifting ? 1.25 : 1);
-    this.lat += this.latVel * dt;
+
+    // lock available at this speed (full lock parked, a slice of it flat out)
+    const lock = 0.62 / (1 + v * 0.038);
+    const kinematic = (v * Math.tan(lock)) / 2.6;
+    // ... capped by what the tyres can hold
+    const aLat = (20 + stats.handling * 0.09) * (drifting ? 1.22 : 1) * grip;
+    let yawRate = Math.min(kinematic, aLat / vAbs);
+    if (this.air) yawRate *= 0.3;
+
+    this.steerIn = damp(this.steerIn, steer, 16, dt);
+    this.theta += this.steerIn * yawRate * dt;
+    // a car holding its line keeps going straight while the road bends away under it
+    this.theta -= k * v * Math.cos(this.theta) * dt;
+    const thetaMax = this.thetaMax ?? 1.15;
+    this.theta = clamp(this.theta, -thetaMax, thetaMax);
+
+    // travel across the road comes only from the heading angle
+    this.latRate = v * Math.sin(this.theta);
+    this.lat += (this.latRate + this.latVel) * dt;
+    this.latVel = damp(this.latVel, 0, 7, dt);
 
     // walls (guardrail)
-    const limit = tr.half + 1.9;
+    const limit = tr.half + 1.45;
     this.wallT = Math.max(0, this.wallT - dt);
     if (Math.abs(this.lat) > limit) {
       const sd = Math.sign(this.lat);
+      const hit = this.wallT <= 0 && Math.abs(this.latRate + this.latVel) > 2.5;
       this.lat = sd * limit;
-      if (this.wallT <= 0 && Math.abs(this.latVel) > 2.5) {
+      if (hit) {
         this.wallT = 0.45;
         this.shake.add(0.4);
         this.sound.crash(0.5);
-        this.fx.sparkBurst(this.yawPos.x + tr.frame(this.s).right.x * sd * tr.half, this.y + 0.6, this.yawPos.z + tr.frame(this.s).right.z * sd * tr.half, 14, 0xffc46a);
+        const fw = tr.frame(this.s);
+        this.fx.sparkBurst(this.yawPos.x + fw.right.x * sd * tr.half, this.y + 0.6, this.yawPos.z + fw.right.z * sd * tr.half, 14, 0xffc46a);
         this.ui.hit();
       }
       this.latVel = -this.latVel * 0.35;
+      // the barrier slaps the nose back along the road instead of holding it stuck
+      if (Math.sign(this.theta) === sd) this.theta = -this.theta * 0.28;
+      else this.theta *= 0.9;
+      this.latRate = 0;
+      this.speed -= this.speed * clamp(Math.abs(Math.sin(this.theta)) * 1.6, 0.25, 0.9) * dt;
       this.speed *= 0.995;
     }
 
@@ -489,11 +520,13 @@ export class RaceMode extends BaseMode {
       this.fx.dustBurst(this.yawPos.x, this.y + 0.2, this.yawPos.z, 2, this.cfg.dustColor ?? 0xa8835c);
     }
 
-    // ---- advance
-    this.s += this.speed * dt;
+    // ---- advance along the road: only the forward part of the heading
+    this.s += v * Math.cos(this.theta) * dt;
     if (this.s >= L) {
       this.s -= L;
       this.onLap?.();
+    } else if (this.s < 0) {
+      this.s += L;
     }
 
     // ---- vertical / air
@@ -524,32 +557,32 @@ export class RaceMode extends BaseMode {
     const targetSlip = this.air
       ? this.slip
       : drifting
-      ? -steer * clamp(0.26 + this.speed / 170, 0.28, 0.5)
-      : clamp(-this.latVel * 0.022, -0.16, 0.16);
+      ? clamp(-this.steerIn * 0.3, -0.3, 0.3)
+      : clamp(-this.steerIn * 0.05, -0.05, 0.05);
     this.slip = damp(this.slip, targetSlip, drifting ? 6 : 9, dt);
     const bankRoll = -Math.tan(tr.frame(this.s).bank) * 0.9;
-    this.bankRoll = damp(this.bankRoll || 0, bankRoll - clamp(this.latVel * 0.012, -0.09, 0.09), 6, dt);
+    this.bankRoll = damp(this.bankRoll || 0, bankRoll - clamp(this.latRate * 0.012, -0.09, 0.09), 6, dt);
 
     this.placeCar(dt);
     spinWheels(this.car, this.speed * dt);
-    steerWheels(this.car, -steer * 0.42 * (1 - clamp(this.speed / 90, 0, 0.5)));
+    steerWheels(this.car, -this.steerIn * 0.42 * (1 - clamp(this.speed / 90, 0, 0.5)));
     this.car.setBrake(brake > 0 || this.speed < 1.5);
     this.car.update?.(this.time, this.speed);
 
     // ---- drift scoring + nitro charge
-    if (drifting && Math.abs(this.latVel) > 2.2 && this.speed > 16) {
+    if (drifting && Math.abs(this.latRate) > 2.2 && this.speed > 16) {
       this.driftTime += dt;
       this.driftCombo = clamp(1 + this.driftTime * 0.55, 1, 6);
-      const gain = Math.abs(this.latVel) * this.speed * 0.16 * this.driftCombo * dt;
+      const gain = Math.abs(this.latRate) * this.speed * 0.16 * this.driftCombo * dt;
       this.driftScore += gain;
-      this.nitro = Math.min(1, this.nitro + dt * 0.16 * clamp(Math.abs(this.latVel) / 7, 0.3, 1));
+      this.nitro = Math.min(1, this.nitro + dt * 0.16 * clamp(Math.abs(this.latRate) / 7, 0.3, 1));
       this.comboShow = 1.2;
       const f = tr.frame(this.s);
       for (const sd of [-1, 1]) {
         const wx = this.yawPos.x - f.tan.x * 1.4 + f.right.x * sd * 0.85;
         const wz = this.yawPos.z - f.tan.z * 1.4 + f.right.z * sd * 0.85;
-        this.fx.smokeAt(wx, this.y + 0.25, wz, clamp(Math.abs(this.latVel) / 8, 0.3, 1));
-        this.skid.set(wx, wz, f.yaw + this.slip, 1);
+        this.fx.smokeAt(wx, this.y + 0.25, wz, clamp(Math.abs(this.latRate) / 8, 0.3, 1));
+        this.skid.set(wx, wz, f.yaw - this.theta + this.slip, 1);
       }
     } else {
       this.driftTime = 0;
@@ -591,11 +624,11 @@ export class RaceMode extends BaseMode {
     const gear = clamp(Math.floor(this.speed / gearSpan) + 1, 1, 6);
     const rpm = clamp(0.18 + ((this.speed % gearSpan) / gearSpan) * 0.82, 0, 1);
     this.gear = gear;
-    this.sound.update(clamp(this.speed / this.stats.maxSpeed, 0, 1), throttle, this.speed / 60, drifting ? clamp(Math.abs(this.latVel) / 9, 0, 1) : 0, this.boosting ? 1 : 0);
+    this.sound.update(clamp(this.speed / this.stats.maxSpeed, 0, 1), throttle, this.speed / 60, drifting ? clamp(Math.abs(this.latRate) / 9, 0, 1) : 0, this.boosting ? 1 : 0);
 
     // ---- cockpit
     if (this.viewMode === 'cockpit') {
-      this.cockpit.update(dt, { speed: this.speed * 3.6, rpm, steer, nitro: this.nitro, boosting: this.boosting });
+      this.cockpit.update(dt, { speed: this.speed * 3.6, rpm, steer: this.steerIn, nitro: this.nitro, boosting: this.boosting });
     }
 
     // ---- hud
@@ -714,23 +747,25 @@ export class RaceMode extends BaseMode {
   updateCamera(dt) {
     const f = this.track.frame(this.s);
     const sp = clamp(this.speed / this.stats.maxSpeed, 0, 1.3);
+    // the camera rides the car's real heading, so a slide reads as a slide
+    const carYaw = f.yaw - this.theta;
 
     if (this.viewMode === 'cockpit') {
       const eye = this.seatHeight();
-      const tx = this.yawPos.x - f.tan.x * 0.15;
-      const tz = this.yawPos.z - f.tan.z * 0.15;
+      const tx = this.yawPos.x - Math.sin(carYaw) * 0.15;
+      const tz = this.yawPos.z - Math.cos(carYaw) * 0.15;
       const ty = this.y + eye;
       this.camera.position.x = damp(this.camera.position.x, tx, 22, dt);
       this.camera.position.y = damp(this.camera.position.y, ty, 16, dt);
       this.camera.position.z = damp(this.camera.position.z, tz, 22, dt);
-      const lookYaw = f.yaw + this.slip * 0.85;
+      const lookYaw = carYaw + this.slip * 0.85;
       this.camLook.set(
         this.yawPos.x + Math.sin(lookYaw) * 18,
         this.y + eye - 1.35,
         this.yawPos.z + Math.cos(lookYaw) * 18
       );
       this.camera.lookAt(this.camLook);
-      this.camera.rotateZ(-Math.tan(f.bank) * 0.55 + clamp(this.latVel * 0.006, -0.05, 0.05));
+      this.camera.rotateZ(-Math.tan(f.bank) * 0.55 + clamp(this.latRate * 0.006, -0.05, 0.05));
       const fovTarget = this.baseFov + 4 + sp * 8 + (this.boosting ? 6 : 0);
       this.camera.fov = damp(this.camera.fov, fovTarget, 3.4, dt);
       this.camera.updateProjectionMatrix();
@@ -740,11 +775,12 @@ export class RaceMode extends BaseMode {
 
     const back = (this.portrait ? 8.9 : 7.4) + sp * 1.5;
     const height = (this.portrait ? 3.35 : 2.85) + sp * 0.3;
-    const yaw = f.yaw + this.slip * 0.55;
+    // the chase camera trails the body a touch, so slides swing the car on screen
+    const yaw = carYaw + this.slip * 0.55;
     const dirX = Math.sin(yaw);
     const dirZ = Math.cos(yaw);
-    const tx = this.yawPos.x - dirX * back + f.right.x * this.latVel * 0.06;
-    const tz = this.yawPos.z - dirZ * back + f.right.z * this.latVel * 0.06;
+    const tx = this.yawPos.x - dirX * back + f.right.x * this.latRate * 0.02;
+    const tz = this.yawPos.z - dirZ * back + f.right.z * this.latRate * 0.02;
     let ty = this.y + height;
     // never let the chase camera poke through a tunnel roof
     const tun = this.track.tunnelAt(this.s, 12);
