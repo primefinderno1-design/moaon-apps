@@ -23,32 +23,32 @@ export class Sound {
     this.master.gain.value = this.muted ? 0 : 0.85;
     this.master.connect(ctx.destination);
 
-    // --- engine: two saws + sub sine through a lowpass, plus air noise
+    // --- engine: warm saw + triangle body under a soft lowpass, plus sub sine
     const eg = ctx.createGain();
     eg.gain.value = 0;
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = 900;
-    lp.Q.value = 5.5;
+    lp.frequency.value = 520;
+    lp.Q.value = 1.2;
     const dist = ctx.createWaveShaper();
     const curve = new Float32Array(1024);
     for (let i = 0; i < 1024; i++) {
       const x = (i / 1023) * 2 - 1;
-      curve[i] = Math.tanh(x * 2.4) * 0.9;
+      curve[i] = Math.tanh(x * 1.15) * 0.72;
     }
     dist.curve = curve;
     const osc1 = ctx.createOscillator();
     osc1.type = 'sawtooth';
     const g1 = ctx.createGain();
-    g1.gain.value = 0.5;
+    g1.gain.value = 0.34;
     const osc2 = ctx.createOscillator();
-    osc2.type = 'square';
+    osc2.type = 'triangle';
     const g2 = ctx.createGain();
-    g2.gain.value = 0.22;
+    g2.gain.value = 0.2;
     const sub = ctx.createOscillator();
     sub.type = 'sine';
     const gs = ctx.createGain();
-    gs.gain.value = 0.5;
+    gs.gain.value = 0.66;
 
     osc1.connect(g1).connect(dist);
     osc2.connect(g2).connect(dist);
@@ -101,7 +101,7 @@ export class Sound {
 
     this.nodes = { eg, lp, osc1, osc2, sub, ng, bp, wg, bg, src3 };
     this.ready = true;
-    if (this.engineOn) eg.gain.setTargetAtTime(0.12, ctx.currentTime, 0.2);
+    if (this.engineOn) eg.gain.setTargetAtTime(0.075, ctx.currentTime, 0.2);
   }
 
   setMuted(m) {
@@ -114,7 +114,7 @@ export class Sound {
     this.ensure();
     if (!this.ready) return;
     this.engineOn = true;
-    this.nodes.eg.gain.setTargetAtTime(0.11, this.ctx.currentTime, 0.25);
+    this.nodes.eg.gain.setTargetAtTime(0.07, this.ctx.currentTime, 0.3);
   }
 
   stopEngine() {
@@ -132,31 +132,39 @@ export class Sound {
     if (!this.ready || !this.engineOn) return;
     const t = this.ctx.currentTime;
     const n = this.nodes;
-    const base = 44 + rpm * 132;
-    n.osc1.frequency.setTargetAtTime(base, t, 0.045);
-    n.osc2.frequency.setTargetAtTime(base * 2.01, t, 0.05);
-    n.sub.frequency.setTargetAtTime(base * 0.5, t, 0.06);
-    n.lp.frequency.setTargetAtTime(380 + rpm * 2600 + throttle * 700, t, 0.06);
-    n.eg.gain.setTargetAtTime(0.075 + throttle * 0.06 + speed * 0.03, t, 0.08);
-    n.ng.gain.setTargetAtTime(screech * 0.13, t, 0.05);
-    n.wg.gain.setTargetAtTime(speed * 0.075, t, 0.15);
-    n.bg.gain.setTargetAtTime(nitro * 0.12, t, 0.08);
+    const base = 40 + rpm * 118;
+    n.osc1.frequency.setTargetAtTime(base, t, 0.06);
+    n.osc2.frequency.setTargetAtTime(base * 1.005, t, 0.06);
+    n.sub.frequency.setTargetAtTime(base * 0.5, t, 0.07);
+    n.lp.frequency.setTargetAtTime(300 + rpm * 1150 + throttle * 260, t, 0.07);
+    n.eg.gain.setTargetAtTime(0.052 + throttle * 0.028 + speed * 0.016, t, 0.09);
+    n.ng.gain.setTargetAtTime(screech * 0.1, t, 0.05);
+    n.wg.gain.setTargetAtTime(speed * 0.05, t, 0.15);
+    n.bg.gain.setTargetAtTime(nitro * 0.09, t, 0.08);
   }
 
-  blip(freq = 440, dur = 0.09, type = 'square', vol = 0.12) {
+  /** gentle, rounded tone (no square-wave beeps) */
+  tone(freq, dur = 0.2, vol = 0.085, type = 'sine', attack = 0.035) {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
     const o = this.ctx.createOscillator();
     const g = this.ctx.createGain();
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 2400;
+    lp.Q.value = 0.6;
     o.type = type;
     o.frequency.setValueAtTime(freq, t);
-    o.frequency.exponentialRampToValueAtTime(freq * 0.7, t + dur);
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(vol, t + 0.008);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(this.master);
+    o.connect(g).connect(lp).connect(this.master);
     o.start(t);
-    o.stop(t + dur + 0.02);
+    o.stop(t + dur + 0.03);
+  }
+
+  blip(freq = 440, dur = 0.09, type = 'sine', vol = 0.1) {
+    this.tone(freq, dur, vol, type, 0.012);
   }
 
   coin() {
@@ -178,8 +186,8 @@ export class Sound {
 
   boost() {
     if (!this.ready) return;
-    this.noiseBurst(0.5, 900, 3200, 0.18);
-    this.blip(320, 0.25, 'sawtooth', 0.07);
+    this.noiseBurst(0.55, 700, 2600, 0.1);
+    this.tone(210, 0.32, 0.05, 'triangle', 0.05);
   }
 
   crash(strength = 1) {
@@ -268,11 +276,19 @@ export class Sound {
   }
 
   countdown(n) {
-    this.blip(n > 0 ? 520 : 1040, n > 0 ? 0.12 : 0.3, 'square', 0.13);
+    // soft marimba-like cues: low warm tones, a gently swelled chord on GO
+    if (n > 0) {
+      const f = n === 3 ? 349.2 : n === 2 ? 392 : 440;
+      this.tone(f, 0.34, 0.07, 'sine', 0.02);
+      this.tone(f * 2, 0.22, 0.026, 'triangle', 0.02);
+    } else {
+      [523.25, 659.25, 783.99].forEach((f, i) => this.tone(f, 0.62, 0.052, 'sine', 0.06 + i * 0.01));
+      this.tone(261.63, 0.7, 0.05, 'triangle', 0.05);
+    }
   }
 
   fanfare() {
     if (!this.ready) return;
-    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.blip(f, 0.22, 'triangle', 0.1), i * 120));
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.5, 0.062, 'sine', 0.03), i * 130));
   }
 }

@@ -1,6 +1,7 @@
 import * as THREE from '../../libs/three.module.min.js';
 import { Shake } from '../core/engine.js';
 import { disposeScene } from '../core/util.js';
+import { disposal } from '../core/tex.js';
 
 export class BaseMode {
   constructor(app) {
@@ -8,7 +9,7 @@ export class BaseMode {
     this.ui = app.ui;
     this.sound = app.sound;
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1400);
+    this.camera = new THREE.PerspectiveCamera(60, 1, 0.1, 3200);
     this.state = 'idle';
     this.time = 0;
     this.shake = new Shake();
@@ -135,10 +136,19 @@ export class BaseMode {
       f.mat.dispose();
     });
     try {
-      disposeScene(this.scene, [this.env]);
+      disposeScene(this.scene);
     } catch (e) {
       console.warn(e);
     }
+    try {
+      this.env?.dispose?.();
+    } catch (_) {}
+    this.env = null;
+    // cached photos were part of this scene; drop them so the next scene
+    // re-uploads fresh bitmaps instead of growing GPU memory per mode
+    try {
+      disposal();
+    } catch (_) {}
   }
 }
 

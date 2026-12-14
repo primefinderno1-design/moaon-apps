@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>터보 드라이브 · 그랑프리 서킷 · 경찰 추격 · 오프로드 랠리</title>
-<meta name="description" content="모아온 레이싱 — 커브·드리프트·니트로가 있는 3D 아케이드 레이싱. 차고에서 차량 5종을 골라 타고 서킷·추격전·랠리를 즐기세요. PC·모바일 지원.">
+<title>터보 드라이브 · 6개 코스 · 3D 레이싱</title>
+<meta name="description" content="모아온 레이싱 — 선셋 코스트·알파인 패스·사막 캐니언·그랑프리 서킷·경찰 추격·오프로드. 차량 5종, 드리프트·니트로·점프대. PC·모바일 지원.">
 <meta name="theme-color" content="#05070d">
 <meta property="og:title" content="터보 드라이브 · 모아온 레이싱">
-<meta property="og:description" content="커브·드리프트·니트로 · 차량 5종 · 3개 모드">
+<meta property="og:description" content="6개 코스 · 차량 5종 · 드리프트 · 니트로 · 차 안/밖 시점">
 <meta property="og:image" content="assets/art/hero.jpg">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -27,26 +27,30 @@
     <div class="lb-shade"></div>
     <div class="lb-inner">
       <header class="lb-head">
-        <div class="brand"><span class="dot"></span> MOAON GAMES</div>
-        <h1><span>터보 드라이브</span></h1>
-        <p class="tagline">커브 · 드리프트 · 니트로 — 차고에서 머신을 고르고 서킷으로</p>
-        <div class="rec-row">
-          <div class="rec gold"><span>코인</span><b id="coinBank">0</b></div>
-          <div class="rec"><span>총 최고</span><b id="bestTotal">0</b></div>
-          <div class="rec"><span>플레이</span><b id="playCount">0</b><i>회</i></div>
+        <div class="head-row">
+          <div class="brand"><span class="dot"></span> MOAON RACING</div>
+          <div class="rec-row">
+            <div class="rec gold"><span>코인</span><b id="coinBank">0</b></div>
+            <div class="rec"><span>총 최고</span><b id="bestTotal">0</b></div>
+            <div class="rec"><span>플레이</span><b id="playCount">0</b><i>회</i></div>
+          </div>
+        </div>
+        <div class="title-row">
+          <h1>터보 드라이브</h1>
+          <p class="tagline">6개 코스 · 차량 5종 · 드리프트 · 니트로 — <kbd>C</kbd> 로 차 안/밖 시점</p>
         </div>
       </header>
 
       <div class="lb-body">
         <div class="garage">
           <div class="stage" id="stage">
-            <div class="stage-frame"></div>
-            <div class="stage-tag"><span></span>GARAGE</div>
+            <div class="stage-vignette"></div>
+            <div class="stage-tag"><span></span>SHOWROOM</div>
             <button class="gar-nav prev" id="carPrev" aria-label="이전 차량">‹</button>
             <button class="gar-nav next" id="carNext" aria-label="다음 차량">›</button>
             <div class="stage-info">
               <div class="car-name" id="carName">레드 스팅어</div>
-              <div class="car-sub" id="carSub">밸런스 스포츠카</div>
+              <div class="car-sub" id="carSub">밸런스 스포츠카 · 미드십 V8</div>
               <div class="bars">
                 <div class="bar"><span>SPEED</span><i><b id="barSpeed" style="width:82%"></b></i></div>
                 <div class="bar"><span>ACCEL</span><i><b id="barAccel" style="width:78%"></b></i></div>
@@ -60,46 +64,52 @@
           <div class="car-strip" id="carStrip"></div>
         </div>
 
-        <div class="modes" id="modes">
-          <button class="mode-card" data-mode="highway">
-            <div class="mc-art"><img src="assets/art/mode-highway.jpg" alt="그랑프리 서킷 배너"></div>
-            <div class="mc-text">
-              <span class="mc-kicker">MODE 01 · CIRCUIT</span>
-              <h3>그랑프리 서킷</h3>
-              <p>커브·점프대·부스트 패드 · 라이벌 4대 추월</p>
-            </div>
-            <span class="mc-play">▶</span>
-            <span class="mc-best" data-best="highway">최고 0</span>
-          </button>
-
-          <button class="mode-card" data-mode="police">
-            <div class="mc-art"><img src="assets/art/mode-police.jpg" alt="경찰 추격 탈출 배너"></div>
-            <div class="mc-text">
-              <span class="mc-kicker">MODE 02 · CHASE</span>
-              <h3>경찰 추격 탈출</h3>
-              <p>네온 야간 도주 · 드리프트로 따돌리기 · 체력</p>
-            </div>
-            <span class="mc-play">▶</span>
-            <span class="mc-best" data-best="police">최고 0</span>
-          </button>
-
-          <button class="mode-card" data-mode="offroad">
-            <div class="mc-art"><img src="assets/art/mode-offroad.jpg" alt="오프로드 랠리 배너"></div>
-            <div class="mc-text">
-              <span class="mc-kicker">MODE 03 · RALLY</span>
-              <h3>오프로드 랠리</h3>
-              <p>협곡·점프 램프 · 바위 통나무 · 공중 트릭</p>
-            </div>
-            <span class="mc-play">▶</span>
-            <span class="mc-best" data-best="offroad">최고 0</span>
+        <div class="tracks">
+          <div class="tracks-head"><b>TRACK SELECT</b><i>6 COURSES</i></div>
+          <div class="track-grid" id="trackGrid">
+            <button class="track-card" data-track="coast" data-art="assets/art/card-coast.jpg">
+              <img src="assets/art/card-coast.jpg" alt="">
+              <div class="tc-body"><span>COAST · SUNSET</span><h3>선셋 코스트</h3><p>해안선을 따라 광활하게 · 완만한 커브</p></div>
+              <em class="tc-best" data-best="coast">최고 0</em>
+            </button>
+            <button class="track-card" data-track="alpine" data-art="assets/art/card-alpine.jpg">
+              <img src="assets/art/card-alpine.jpg" alt="">
+              <div class="tc-body"><span>ALPINE · SNOW</span><h3>알파인 패스</h3><p>설산 헤어핀 · 고저차 큰 코스 · 터널</p></div>
+              <em class="tc-best" data-best="alpine">최고 0</em>
+            </button>
+            <button class="track-card" data-track="desert" data-art="assets/art/card-desert.jpg">
+              <img src="assets/art/card-desert.jpg" alt="">
+              <div class="tc-body"><span>DESERT · CANYON</span><h3>사막 캐니언</h3><p>긴 직선 · 대형 점프대 4개</p></div>
+              <em class="tc-best" data-best="desert">최고 0</em>
+            </button>
+            <button class="track-card" data-track="highway" data-art="assets/art/card-circuit.jpg">
+              <img src="assets/art/card-circuit.jpg" alt="">
+              <div class="tc-body"><span>CIRCUIT · DAY</span><h3>그랑프리 서킷</h3><p>라이벌 3대 · 부스트 패드 · 터널</p></div>
+              <em class="tc-best" data-best="highway">최고 0</em>
+            </button>
+            <button class="track-card" data-track="police" data-art="assets/art/card-chase.jpg">
+              <img src="assets/art/card-chase.jpg" alt="">
+              <div class="tc-body"><span>CHASE · NIGHT</span><h3>경찰 추격 탈출</h3><p>네온 야간 도주 · 체력 · 로드블록</p></div>
+              <em class="tc-best" data-best="police">최고 0</em>
+            </button>
+            <button class="track-card" data-track="offroad" data-art="assets/art/card-desert.jpg">
+              <img src="assets/art/card-desert.jpg" alt="">
+              <div class="tc-body"><span>RALLY · 3 STAGES</span><h3>오프로드 랠리</h3><p>협곡 랠리 · 장애물 · 공중 트릭</p></div>
+              <em class="tc-best" data-best="offroad">최고 0</em>
+            </button>
+          </div>
+          <button class="start-btn" id="startBtn">
+            <span class="sb-ico">▶</span>
+            <span class="sb-text"><i>START RACE</i><b id="startTrack">선셋 코스트</b></span>
+            <span class="sb-meta" id="startMeta">2 LAPS · 랩</span>
           </button>
         </div>
       </div>
 
       <footer class="lb-foot">
         <button class="ghost-btn" id="soundBtn"><span id="soundIcon">♪</span> <span id="soundLabel">사운드 켜짐</span></button>
-        <div class="hint"><kbd>←</kbd><kbd>→</kbd> 조향 <kbd>↑</kbd> 가속 <kbd>↓</kbd> 브레이크 <kbd>Shift</kbd> 드리프트 <kbd>N</kbd> 니트로</div>
-        <div class="hint mob">화면 아래 버튼으로 조작합니다</div>
+        <div class="hint"><kbd>←</kbd><kbd>→</kbd> 조향 <kbd>↑</kbd> 가속 <kbd>↓</kbd> 브레이크 <kbd>Shift</kbd> 드리프트 <kbd>N</kbd> 니트로 <kbd>C</kbd> 시점</div>
+        <div class="hint mob">화면 버튼으로 조작 · <b>C</b> 시점 전환</div>
       </footer>
     </div>
   </section>
@@ -108,6 +118,7 @@
   <div id="hud" class="hidden">
     <div class="hud-top">
       <button class="icon-btn" data-act="pause" aria-label="일시정지"><span></span><span></span></button>
+      <button class="view-btn" id="viewBtn" aria-label="시점 전환"><b>차 밖</b><i>시점</i></button>
       <div class="objective">
         <span id="objLabel">랩</span>
         <b id="objValue">1/2</b>
@@ -118,45 +129,47 @@
 
     <div class="hud-left">
       <div class="minimap-wrap">
-        <canvas id="minimap" width="160" height="160"></canvas>
+        <canvas id="minimap" width="180" height="180"></canvas>
         <div class="lap-tag" id="lapTag">LAP 1/2</div>
       </div>
     </div>
 
-    <div class="hud-right">
+    <div class="cluster" id="cluster">
       <div class="speedo" id="speedo">
-        <svg viewBox="0 0 200 200" aria-hidden="true">
+        <svg viewBox="0 0 220 220" aria-hidden="true">
           <defs>
-            <linearGradient id="speedGrad" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0%" stop-color="#33e1ff"/>
-              <stop offset="55%" stop-color="#7aa8ff"/>
-              <stop offset="100%" stop-color="#ff5a7a"/>
+            <linearGradient id="speedGrad" x1="0" y1="1" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38e6ff"/>
+              <stop offset="55%" stop-color="#7fa8ff"/>
+              <stop offset="85%" stop-color="#ffb04a"/>
+              <stop offset="100%" stop-color="#ff3d5e"/>
             </linearGradient>
-            <linearGradient id="rpmGrad" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0%" stop-color="#59ffc8"/>
-              <stop offset="70%" stop-color="#ffe066"/>
-              <stop offset="100%" stop-color="#ff4d6a"/>
+            <linearGradient id="rpmGrad" x1="0" y1="1" x2="1" y2="1">
+              <stop offset="0%" stop-color="#5affc8"/>
+              <stop offset="76%" stop-color="#ffe066"/>
+              <stop offset="100%" stop-color="#ff3355"/>
             </linearGradient>
           </defs>
-          <path class="sp-track" d="M30 158 A88 88 0 1 1 170 158" fill="none"/>
-          <path class="sp-fill" id="spFill" d="M30 158 A88 88 0 1 1 170 158" fill="none"/>
-          <path class="sp-rpm" id="spRpm" d="M42 150 A74 74 0 1 1 158 150" fill="none"/>
           <g id="spTicks"></g>
-          <line class="sp-needle" id="spNeedle" x1="100" y1="100" x2="100" y2="34"/>
-          <circle class="sp-hub" cx="100" cy="100" r="7"/>
+          <path id="spRed" class="sp-red" fill="none"/>
+          <path id="spTrack" class="sp-track" fill="none"/>
+          <path id="spFill" class="sp-fill" fill="none"/>
+          <path id="spRpm" class="sp-rpm" fill="none"/>
+          <line class="sp-needle" id="spNeedle" x1="110" y1="110" x2="110" y2="30"/>
+          <circle class="sp-hub" cx="110" cy="110" r="8"/>
         </svg>
         <div class="sp-num">
           <b id="speedNum">0</b>
           <span>km/h</span>
-          <i class="gear" id="gearNum">1</i>
         </div>
+        <div class="gear-box"><i id="gearNum">1</i><span>GEAR</span></div>
       </div>
       <div class="nitro">
         <div class="nlabel">NITRO</div>
         <div class="nbar"><i id="nitroFill"></i></div>
       </div>
       <div class="health hidden" id="healthWrap">
-        <div class="nlabel">HP</div>
+        <div class="nlabel">DAMAGE</div>
         <div class="hbar"><i id="healthFill"></i></div>
       </div>
       <div class="drift-readout hidden" id="driftReadout"><span>DRIFT</span><b>0</b><i id="comboVal">x1</i></div>

@@ -63,10 +63,17 @@ export const PAINTS = [
 export function loadSave() {
   const base = {
     coins: 1500,
-    unlocked: ['sport', 'police'],
+    unlocked: ['sport', 'formula', 'drifter', 'police', 'monster'],
     carId: 'sport',
     paints: {},
-    records: { highway: { best: 0, plays: 0 }, police: { best: 0, plays: 0 }, offroad: { best: 0, plays: 0 } },
+    records: {
+      coast: { best: 0, plays: 0 },
+      alpine: { best: 0, plays: 0 },
+      desert: { best: 0, plays: 0 },
+      highway: { best: 0, plays: 0 },
+      police: { best: 0, plays: 0 },
+      offroad: { best: 0, plays: 0 },
+    },
     sound: undefined,
   };
   try {
@@ -120,6 +127,9 @@ export class UI {
       spNeedle: $('#spNeedle'),
       spFill: $('#spFill'),
       spRpm: $('#spRpm'),
+      spTrack: $('#spTrack'),
+      spRed: $('#spRed'),
+      viewBtn: $('#viewBtn'),
       spTicks: $('#spTicks'),
       gearNum: $('#gearNum'),
       nitroFill: $('#nitroFill'),
@@ -164,28 +174,63 @@ export class UI {
       stageHint: $('#stageHint'),
     };
     this.ctx = this.el.minimap.getContext('2d');
-    this.buildTicks();
+    this.buildCluster();
     this.toastTimer = 0;
     this.mapKey = null;
   }
 
-  buildTicks() {
+  buildCluster() {
+    const cx = 110;
+    const cy = 110;
+    const A0 = (-135 * Math.PI) / 180;
+    const A1 = (135 * Math.PI) / 180;
+    const arc = (r, a0, a1) => {
+      const p0 = [cx + r * Math.sin(a0), cy - r * Math.cos(a0)];
+      const p1 = [cx + r * Math.sin(a1), cy - r * Math.cos(a1)];
+      const large = Math.abs(a1 - a0) > Math.PI ? 1 : 0;
+      return `M${p0[0].toFixed(2)} ${p0[1].toFixed(2)} A${r} ${r} 0 ${large} 1 ${p1[0].toFixed(2)} ${p1[1].toFixed(2)}`;
+    };
+    const R_SPEED = 97;
+    const R_RPM = 80;
+    this.cluster = {
+      R_SPEED,
+      R_RPM,
+      lenSpeed: R_SPEED * (A1 - A0),
+      lenRpm: R_RPM * (A1 - A0),
+    };
+    if (this.el.spTrack) this.el.spTrack.setAttribute('d', arc(R_SPEED, A0, A1));
+    if (this.el.spRed) {
+      const a = A0 + (A1 - A0) * 0.8;
+      this.el.spRed.setAttribute('d', arc(R_SPEED, a, A1));
+    }
+    if (this.el.spFill) this.el.spFill.setAttribute('d', arc(R_SPEED, A0, A1));
+    if (this.el.spRpm) this.el.spRpm.setAttribute('d', arc(R_RPM, A0, A1));
+
     const g = this.el.spTicks;
-    const cx = 100;
-    const cy = 100;
-    const r0 = 72;
-    const r1 = 83;
     let html = '';
-    for (let i = 0; i <= 12; i++) {
-      const a = (-130 + (i * 260) / 12) * (Math.PI / 180);
+    const N = 12;
+    for (let i = 0; i <= N; i++) {
+      const a = A0 + ((A1 - A0) * i) / N;
+      const major = i % 3 === 0;
+      const r0 = R_RPM - (major ? 10 : 5);
+      const r1 = R_RPM + 2;
       const x0 = cx + Math.sin(a) * r0;
       const y0 = cy - Math.cos(a) * r0;
       const x1 = cx + Math.sin(a) * r1;
       const y1 = cy - Math.cos(a) * r1;
-      const major = i % 3 === 0;
-      html += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke-width="${major ? 2.6 : 1.6}" opacity="${major ? 0.75 : 0.28}"/>`;
+      html += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke-width="${major ? 2.4 : 1.4}" opacity="${major ? 0.8 : 0.3}"/>`;
+      if (major) {
+        const rx = cx + Math.sin(a) * (R_RPM - 24);
+        const ry = cy - Math.cos(a) * (R_RPM - 24);
+        html += `<text x="${rx.toFixed(1)}" y="${(ry + 4).toFixed(1)}">${Math.round((i * 300) / N)}</text>`;
+      }
     }
     g.innerHTML = html;
+  }
+
+  /** @deprecated kept for older callers */
+  buildTicks() {
+    this.buildCluster();
   }
 
   /* -------------------------------------------------------- lobby bits */
@@ -205,20 +250,18 @@ export class UI {
   }
 
   setGarage(save, car) {
-    const unlocked = save.unlocked.includes(car.id);
     this.el.carName.textContent = car.name;
-    this.el.carSub.textContent = unlocked ? car.sub : `${car.sub} · 🔒 ${car.price.toLocaleString()} 코인`;
+    this.el.carSub.textContent = car.sub;
     $('#barSpeed').style.width = `${car.stats.speed}%`;
     $('#barAccel').style.width = `${car.stats.accel}%`;
     $('#barHandling').style.width = `${car.stats.handling}%`;
     $('#barNitro').style.width = `${car.stats.nitro}%`;
     this.chips?.forEach((c) => {
       const id = c.dataset.car;
-      const open = save.unlocked.includes(id);
       c.classList.toggle('on', id === car.id);
-      c.classList.toggle('locked', !open);
+      c.classList.remove('locked');
       const lock = $('.cc-lock', c);
-      if (lock) lock.textContent = open ? '' : `${carById(id).price.toLocaleString()}◎`;
+      if (lock) lock.textContent = '';
     });
     this.el.coinBank.textContent = save.coins.toLocaleString();
   }
@@ -309,16 +352,20 @@ export class UI {
   }
   setGear(gear, rpm) {
     this.el.gearNum.textContent = gear;
-    const total = (260 * Math.PI * 74) / 180;
+    const total = this.cluster.lenRpm;
     const p = Math.max(0, Math.min(1, rpm));
     this.el.spRpm.style.strokeDasharray = `${(p * total).toFixed(1)} 1000`;
   }
   setSpeed(kmh, max) {
     this.el.speedNum.textContent = Math.round(kmh);
     const p = Math.max(0, Math.min(1, kmh / max));
-    this.el.spNeedle.style.transform = `rotate(${-130 + p * 260}deg)`;
-    const total = (260 * Math.PI * 88) / 180;
+    this.el.spNeedle.style.transform = `rotate(${-135 + p * 270}deg)`;
+    const total = this.cluster.lenSpeed;
     this.el.spFill.style.strokeDasharray = `${(p * total).toFixed(1)} 1000`;
+  }
+  setView(mode) {
+    const b = this.el.viewBtn?.querySelector('b');
+    if (b) b.textContent = mode === 'cockpit' ? '차 안' : '차 밖';
   }
   setDrift(score, combo) {
     if (score == null) {
@@ -400,13 +447,18 @@ export class UI {
     this.el.loading.classList.toggle('hidden', !on);
   }
   updateLobbyRecords(rec) {
-    const total = (rec.highway?.best || 0) + (rec.police?.best || 0) + (rec.offroad?.best || 0);
+    let total = 0;
+    let plays = 0;
+    for (const k of Object.keys(rec)) {
+      total += rec[k]?.best || 0;
+      plays += rec[k]?.plays || 0;
+    }
     this.el.bestTotal.textContent = total.toLocaleString();
-    const plays = (rec.highway?.plays || 0) + (rec.police?.plays || 0) + (rec.offroad?.plays || 0);
     this.el.playCount.textContent = plays;
-    $$('.mc-best').forEach((el) => {
+    $$('.tc-best').forEach((el) => {
       const m = el.dataset.best;
-      el.textContent = `최고 ${(rec[m]?.best || 0).toLocaleString()}`;
+      const b = rec[m]?.best || 0;
+      el.textContent = b ? `최고 ${b.toLocaleString()}` : '';
     });
   }
 

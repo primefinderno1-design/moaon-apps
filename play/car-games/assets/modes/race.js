@@ -13,10 +13,13 @@ import {
   spinWheels,
   steerWheels,
 } from '../core/cars.js';
-import { Track, buildTrackWorld, scatterTrees, scatterRocks, buildMountainRing, buildCityRing, buildLamps } from '../core/track.js';
+import { Track, buildTrackWorld } from '../core/track.js';
+import { addPanorama, addSunFlare, plantForest, plantRoadside, placeBoulders, buildLamps } from '../core/scenery.js';
 import { coinGeometry, coinMaterial, makeSkidTrail, windowTextures } from '../core/env.js';
 import { WheelFX, NitroFlame, ParticleField } from '../core/fx.js';
 import { clamp, damp, rand, pick, smoothstep, addGlow } from '../core/util.js';
+import { buildCockpit } from '../core/cockpit.js';
+import { photoMat } from '../core/tex.js';
 
 /* -------------------------------------------------------------- helpers */
 
@@ -72,6 +75,7 @@ export class RaceMode extends BaseMode {
     super(app);
     this.cfg = cfg;
     this.name = cfg.id;
+    this.viewMode = cfg.startView ?? 'chase';
     this.build();
   }
 
@@ -87,6 +91,7 @@ export class RaceMode extends BaseMode {
     addFog(scene, W.fog.color, W.fog.near, W.fog.far);
     this.env = makeEnvMap(app.renderer, this.sky);
     scene.environment = this.env;
+    app.renderer.toneMappingExposure = W.exposure ?? 1.0;
 
     const portrait = (app.aspect || 1.6) < 0.95;
     const light = addSun(scene, {
@@ -95,15 +100,17 @@ export class RaceMode extends BaseMode {
       pos: W.sun.pos,
       shadow: cfg.shadowSize ?? 62,
       map: portrait ? 1024 : 2048,
-      ambient: W.sun.ambient,
+      ambient: W.sun.ambient ?? 0.55,
       sky: W.sun.sky,
       ground: W.sun.ground,
     });
     this.sun = light.sun;
-    this.sun.shadow.camera.far = 170;
+    this.hemi = light.hemi;
+    this.sun.shadow.camera.far = 190;
     this.sun.shadow.camera.near = 2;
     this.sun.shadow.bias = -0.0003;
     this.sun.shadow.normalBias = 0.02;
+    if (W.ambientBoost) light.hemi.intensity = W.sun.ambient;
 
     if (W.extraLights) {
       for (const l of W.extraLights) {
@@ -118,54 +125,62 @@ export class RaceMode extends BaseMode {
       points: makeLoop({ ...cfg.loop, seed: cfg.loop.seed }),
       width: cfg.trackWidth,
       step: 2.4,
-      bank: 0.075,
+      bank: cfg.bank ?? 0.075,
     });
     const L = this.track.length;
     this.L = L;
 
-    // ramps, pads, tunnels
-    const rnd = mulberry32(cfg.seed ?? 3);
     for (const r of cfg.ramps ?? []) this.track.addRamp(r.f * L, r.len, r.h, r.lat ?? 0, r.width ?? 9);
     for (const p of cfg.pads ?? []) this.track.addPad(p.f * L, p.lat ?? 0);
-    for (const t of cfg.tunnels ?? []) this.track.addTunnel(t.f * L, t.len);
+    for (const t of cfg.tunnels ?? []) this.track.addTunnel(t.f * L, t.len, t.height ?? 11);
 
     this.world = buildTrackWorld(this.track, {
       env: this.env,
       dirt: cfg.theme === 'offroad',
       night: !!W.night,
       rails: cfg.rails !== false,
-      groundColor: W.ground2,
-      windowTex: null,
+      groundTex: W.groundTex,
+      groundColor: W.groundTint,
+      asphalt: W.asphalt,
     });
     scene.add(this.world);
 
-    // ---- scenery
-    if (W.lamps !== false) buildLamps(this.track, scene, { night: !!W.night, every: W.lampEvery ?? 46 });
-    if (cfg.scenery?.trees) scatterTrees(this.track, scene, cfg.scenery.trees);
-    if (cfg.scenery?.rocks) scatterRocks(this.track, scene, cfg.scenery.rocks);
-    if (W.mountains) scene.add(buildMountainRing(new THREE.Vector3(0, 0, 0), W.mountains.radius, W.mountains));
-    if (W.city) {
-      const win = windowTextures();
-      scene.add(
-        buildCityRing(this.track, {
-          inner: W.city.inner,
-          outer: W.city.outer,
-          count: W.city.count,
-          color: W.city.color,
-          emissive: W.city.emissive,
-          windowTex: win.map,
-          night: !!W.night,
-        })
-      );
+    // ---- horizon: photographed panorama + sun bloom
+    if (W.panorama) {
+      this.panorama = addPanorama(scene, W.panorama, {
+        radius: W.panoRadius ?? 1100,
+        bottom: (this.track.minY ?? 0) - 16,
+        height: W.panoHeight ?? 210,
+        opacity: W.panoOpacity ?? 1,
+        tint: W.panoTint ?? 0xffffff,
+        fog: W.fog.color,
+        fogAmt: W.panoFog ?? 0.12,
+        topFade: W.panoTopFade ?? 0.96,
+        vMin: W.panoVMin ?? 0.02,
+      });
     }
-    // big ground disc so the horizon never shows a void
-    const ground = new THREE.Mesh(
-      new THREE.CircleGeometry(720, 48),
-      new THREE.MeshStandardMaterial({ color: W.groundDisc ?? 0x3f4a33, roughness: 1, metalness: 0 })
-    );
+    if (W.sunFlare !== false) {
+      addSunFlare(scene, W.sun.pos, {
+        color: W.sun.flareColor ?? 0xfff0c8,
+        size: W.sun.flareSize ?? 250,
+        opacity: W.sun.flareOpacity ?? 0.7,
+      });
+    }
+
+    // ---- vegetation & props
+    const sc = cfg.scenery ?? {};
+    if (sc.trees) plantForest(this.track, scene, { ...sc.trees, seed: cfg.seed });
+    if (sc.roadside) plantRoadside(this.track, scene, { ...sc.roadside, seed: (cfg.seed ?? 3) + 11 });
+    if (sc.rocks) placeBoulders(this.track, scene, { ...sc.rocks, seed: (cfg.seed ?? 3) + 5 });
+    if (W.lamps !== false) buildLamps(this.track, scene, { night: !!W.night, every: W.lampEvery ?? 58 });
+
+    // big ground field, tinted and fogged so the horizon never shows a void
+    const groundMat = this.world.userData.groundMat?.clone?.() || photoMat(W.groundTex ?? 'tex-grass.jpg', { color: W.groundDisc ?? 0xffffff, roughness: 1 });
+    if (groundMat.color) groundMat.color.setHex(W.groundDisc ?? 0xffffff);
+    if (groundMat.bumpMap) groundMat.bumpScale = 0;
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(2600, 64), groundMat);
     ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -1.65;
-    ground.receiveShadow = true;
+    ground.position.y = (this.track.minY ?? 0) - 30;
     scene.add(ground);
 
     // static scenery stays out of the shadow map (merged meshes make it blotchy and
@@ -185,8 +200,10 @@ export class RaceMode extends BaseMode {
       this.car.pool.visible = !!W.night;
       this.car.pool.material.opacity = 0.14;
     }
+    // a soft key light riding above the car keeps it readable in tunnels and under trees
+    this.heroLight = new THREE.PointLight(0xfff4e2, W.night ? 14 : 6, 26, 1.6);
+    scene.add(this.heroLight);
     if (W.night) {
-      // soft key light that travels with the car so the paint reads at night
       this.hero = new THREE.SpotLight(0xdce8ff, 46, 26, 0.62, 0.85, 1.4);
       this.hero.position.set(0, 9, 0);
       scene.add(this.hero, this.hero.target);
@@ -205,6 +222,11 @@ export class RaceMode extends BaseMode {
     }
     this.car.setLights?.(true);
 
+    // ---- cockpit (rides the camera, shown in the "in car" view)
+    this.cockpit = buildCockpit(app.carColor);
+    this.camera.add(this.cockpit.group);
+    scene.add(this.camera);
+
     // ---- fx
     this.fx = new WheelFX(scene, 420);
     this.skid = makeSkidTrail(1200);
@@ -217,7 +239,7 @@ export class RaceMode extends BaseMode {
     // ---- state
     const stats = this.app.carStats;
     this.stats = stats;
-    this.s = 4;
+    this.s = 16;
     this.lat = 0;
     this.speed = 0;
     this.latVel = 0;
@@ -251,20 +273,25 @@ export class RaceMode extends BaseMode {
     this.wallT = 0;
     this.lastLapT = 0;
 
+    // sit the car on the actual surface before the first frame
+    this.y = this.track.groundY(this.s, this.lat);
+    this.prevGy = this.y;
+
     this.setup(cfg);
 
     this.onResize = (w, h) => {
       this.portrait = h > w * 1.02;
-      this.baseFov = this.portrait ? 72 : 58;
+      this.baseFov = this.portrait ? 74 : 60;
       this.camera.fov = this.baseFov;
       this.camera.updateProjectionMatrix();
     };
     this.portrait = (app.aspect || 1.6) < 0.95;
-    this.baseFov = this.portrait ? 72 : 58;
+    this.baseFov = this.portrait ? 74 : 60;
     this.camera.fov = this.baseFov;
 
     this.placeCar(0);
     this.snapCamera();
+    this.applyView(this.viewMode, true);
   }
 
   buildCoins() {
@@ -277,7 +304,7 @@ export class RaceMode extends BaseMode {
     const L = this.track.length;
     const rnd = mulberry32(99);
     for (let i = 0; i < n; i++) {
-      const s = (i / n) * L + rnd() * 4;
+      const s = (i / n) * L + 14 + rnd() * 6;
       const lat = Math.sin(i * 1.7) * (this.track.half - 3.5);
       this.coins.push({ s, lat, taken: false });
     }
@@ -300,6 +327,8 @@ export class RaceMode extends BaseMode {
     this.sound.startEngine();
     this.placeCar(0);
     this.snapCamera();
+    this.ui.setView?.(this.viewMode);
+    this.applyView(this.viewMode, true);
   }
 
   onRun() {
@@ -307,10 +336,48 @@ export class RaceMode extends BaseMode {
     this.sound.boost();
   }
 
+  /* -------------------------------------------------------------- views */
+
+  setView(mode) {
+    this.viewMode = mode === 'cockpit' ? 'cockpit' : 'chase';
+    this.applyView(this.viewMode);
+    this.snapCamera();
+    this.ui.setView?.(this.viewMode);
+  }
+
+  toggleView() {
+    this.setView(this.viewMode === 'cockpit' ? 'chase' : 'cockpit');
+    this.ui.toast(this.viewMode === 'cockpit' ? '차 안 시점' : '차 밖 시점', false, 700);
+  }
+
+  applyView(mode, silent = false) {
+    const inCar = mode === 'cockpit';
+    this.cockpit.group.visible = inCar;
+    this.cockpit.setFov(this.camera.fov);
+    this.car.group.visible = !inCar;
+    if (this.contact) this.contact.visible = !inCar;
+    document.body.classList.toggle('cockpit-view', inCar);
+    if (!silent) this.ui.setView?.(mode);
+  }
+
+  seatHeight() {
+    const h = this.car.height || 1.05;
+    return Math.max(0.85, h * 0.92);
+  }
+
   snapCamera() {
     const f = this.track.frame(this.s);
-    const back = this.portrait ? 10.0 : 8.5;
-    const h = this.portrait ? 3.9 : 3.4;
+    if (this.viewMode === 'cockpit') {
+      const eye = this.seatHeight();
+      this.camVec.set(this.yawPos.x - f.tan.x * 0.15, this.y + eye, this.yawPos.z - f.tan.z * 0.15);
+      this.camera.position.copy(this.camVec);
+      this.camLook.set(this.yawPos.x + f.tan.x * 16, this.y + eye - 1.1, this.yawPos.z + f.tan.z * 16);
+      this.camera.lookAt(this.camLook);
+      this.camera.rotateZ(-Math.tan(f.bank) * 0.6);
+      return;
+    }
+    const back = this.portrait ? 8.9 : 7.4;
+    const h = this.portrait ? 3.35 : 2.85;
     this.camVec.copy(this.yawPos).addScaledVector(f.tan, -back);
     this.camVec.y = this.y + h;
     this.camera.position.copy(this.camVec);
@@ -334,9 +401,6 @@ export class RaceMode extends BaseMode {
     const pitch = this.air ? clamp(-this.vy * 0.02, -0.25, 0.25) : this.track.pitchAt(this.s, this.lat) * 0.9;
     g.rotation.x = pitch;
     g.rotation.z = this.bankRoll || 0;
-    if (dt > 0) {
-      g.rotation.y = yaw;
-    }
     this.contact.position.set(this.yawPos.x, gy + 0.035, this.yawPos.z);
     this.contact.rotation.z = -yaw;
     this.contact.rotation.x = -Math.PI / 2;
@@ -352,7 +416,7 @@ export class RaceMode extends BaseMode {
     const L = this.L;
 
     const steer = st.steer;
-    const throttle = st.throttle ? 1 : 0.42; // gentle auto-cruise keeps the arcade flow
+    const throttle = st.throttle ? 1 : 0;
     const brake = st.brake;
     const wantBoost = st.boost;
 
@@ -367,6 +431,7 @@ export class RaceMode extends BaseMode {
 
     // ---- longitudinal
     const onRoad = Math.abs(this.lat) < tr.half - 0.2;
+    const grip = (this.cfg.gripScale ?? 1);
     const maxSpeed =
       stats.maxSpeed * (this.boosting ? 1.34 : 1) * (onRoad ? 1 : 0.62) * (this.cfg.speedScale ?? 1);
     if (this.speed < maxSpeed) {
@@ -374,23 +439,28 @@ export class RaceMode extends BaseMode {
       this.speed += Math.max(0, a) * dt;
     }
     if (brake) this.speed -= 24 * dt;
-    this.speed -= this.speed * 0.05 * dt;
+    // no input means no motion: engine braking + rolling resistance take it to a stop
+    if (!throttle && !brake && !this.boosting) {
+      this.speed -= (4.2 + this.speed * 0.55) * dt;
+    }
+    this.speed -= this.speed * 0.04 * dt;
     if (!onRoad) this.speed -= this.speed * 0.4 * dt;
-    // gravity along the slope
-    this.speed -= Math.sin(this.track.pitchAt(this.s, this.lat)) * 7.5 * dt;
+    // gravity along the slope only matters once you are actually rolling
+    if (this.speed > 2) this.speed -= Math.sin(this.track.pitchAt(this.s, this.lat)) * 6.0 * dt;
     if (this.boosting) this.speed = Math.max(this.speed, Math.min(maxSpeed, this.speed + 26 * dt));
     this.speed = clamp(this.speed, 0, maxSpeed + 1);
+    if (this.speed < 0.35 && !throttle && !this.boosting) this.speed = 0;
     this.topSpeed = Math.max(this.topSpeed, this.speed * 3.6);
 
     // ---- lateral
     const speedK = clamp(this.speed / 26, 0, 1);
     const drifting = st.drift && this.speed > 12;
     this.drifting = drifting;
-    const grip = this.air ? 0.6 : drifting ? 2.3 : 9.2;
+    const latGrip = (this.air ? 0.6 : drifting ? 2.3 : 9.2) * grip;
     const latMax = (5.2 + stats.handling * 0.055) * (0.4 + 0.6 * speedK) * (drifting ? 1.15 : 1);
     let latTarget = steer * latMax;
     if (this.air) latTarget *= 0.35;
-    this.latVel = damp(this.latVel, latTarget, grip, dt);
+    this.latVel = damp(this.latVel, latTarget, latGrip, dt);
     // the curve throws you wide
     const k = tr.frame(this.s).k;
     this.latVel -= k * this.speed * this.speed * 0.062 * dt * (drifting ? 1.25 : 1);
@@ -410,13 +480,12 @@ export class RaceMode extends BaseMode {
         this.ui.hit();
       }
       this.latVel = -this.latVel * 0.35;
-      this.speed *= 0.995; // scrape along the barrier...
+      this.speed *= 0.995;
     }
 
     // offroad drag
     this.offroadT = onRoad ? 0 : this.offroadT + dt;
     if (!onRoad && this.offroadT > 0.15 && Math.random() < 0.4) {
-      const f = tr.frame(this.s);
       this.fx.dustBurst(this.yawPos.x, this.y + 0.2, this.yawPos.z, 2, this.cfg.dustColor ?? 0xa8835c);
     }
 
@@ -451,12 +520,12 @@ export class RaceMode extends BaseMode {
     }
     this.prevGy = gy;
 
-    // ---- visual slip & roll
+    // ---- visual slip & roll (nose points into the corner, rear steps out)
     const targetSlip = this.air
       ? this.slip
       : drifting
-      ? steer * clamp(0.28 + this.speed / 150, 0.3, 0.62)
-      : clamp(this.latVel * 0.028, -0.2, 0.2);
+      ? -steer * clamp(0.26 + this.speed / 170, 0.28, 0.5)
+      : clamp(-this.latVel * 0.022, -0.16, 0.16);
     this.slip = damp(this.slip, targetSlip, drifting ? 6 : 9, dt);
     const bankRoll = -Math.tan(tr.frame(this.s).bank) * 0.9;
     this.bankRoll = damp(this.bankRoll || 0, bankRoll - clamp(this.latVel * 0.012, -0.09, 0.09), 6, dt);
@@ -475,7 +544,6 @@ export class RaceMode extends BaseMode {
       this.driftScore += gain;
       this.nitro = Math.min(1, this.nitro + dt * 0.16 * clamp(Math.abs(this.latVel) / 7, 0.3, 1));
       this.comboShow = 1.2;
-      // tyre smoke + rubber
       const f = tr.frame(this.s);
       for (const sd of [-1, 1]) {
         const wx = this.yawPos.x - f.tan.x * 1.4 + f.right.x * sd * 0.85;
@@ -490,9 +558,8 @@ export class RaceMode extends BaseMode {
     this.comboShow = Math.max(0, this.comboShow - dt);
 
     // ---- nitro flames
-    const flameOn = this.boosting;
     for (const f of this.flames) {
-      f.set(flameOn, 0.7 + this.nitro * 0.6);
+      f.set(this.boosting, 0.7 + this.nitro * 0.6);
       f.update(dt);
     }
 
@@ -511,6 +578,8 @@ export class RaceMode extends BaseMode {
     this.sun.position.set(this.yawPos.x + this.cfg.world.sun.pos[0] * 0.5, this.y + 40, this.yawPos.z + this.cfg.world.sun.pos[2] * 0.5);
     this.sun.target.position.set(this.yawPos.x, this.y, this.yawPos.z);
     this.sun.target.updateMatrixWorld();
+    this.heroLight.position.set(this.yawPos.x, this.y + 5.2, this.yawPos.z);
+    this.heroLight.intensity = this.boosting ? 9 : 6;
     if (this.hero) {
       this.hero.position.set(this.yawPos.x - Math.sin(this.track.frame(this.s).yaw) * 2.5, this.y + 8.5, this.yawPos.z - Math.cos(this.track.frame(this.s).yaw) * 2.5);
       this.hero.target.position.set(this.yawPos.x, this.y + 0.4, this.yawPos.z);
@@ -524,11 +593,16 @@ export class RaceMode extends BaseMode {
     this.gear = gear;
     this.sound.update(clamp(this.speed / this.stats.maxSpeed, 0, 1), throttle, this.speed / 60, drifting ? clamp(Math.abs(this.latVel) / 9, 0, 1) : 0, this.boosting ? 1 : 0);
 
+    // ---- cockpit
+    if (this.viewMode === 'cockpit') {
+      this.cockpit.update(dt, { speed: this.speed * 3.6, rpm, steer, nitro: this.nitro, boosting: this.boosting });
+    }
+
     // ---- hud
     const kmh = this.speed * 3.6;
     this.ui.setSpeed(kmh, this.stats.maxSpeed * 3.6 * 1.18);
     this.ui.setGear(gear, rpm);
-    this.ui.setNitro(this.nitro);
+    this.ui.setNitro(this.viewMode === 'cockpit' ? this.nitro : this.nitro);
     this.ui.setDrift(this.comboShow > 0 ? this.driftScore : null, this.driftCombo);
     this.ui.setCoins(Math.floor(this.coinScore / 50));
     this.ui.updateMinimap(this.track, this.s, this.lat);
@@ -565,7 +639,7 @@ export class RaceMode extends BaseMode {
         const lapTime = this.time - this.lastLapT;
         this.lastLapT = this.time;
         this.ui.toast(`LAP ${this.lap + 1} · ${lapTime.toFixed(1)}s`, true, 1100);
-        this.sound.blip(760, 0.18, 'triangle', 0.1);
+        this.sound.blip(660, 0.3, 'sine', 0.08);
         this.nitro = Math.min(1, this.nitro + 0.2);
       }
     }
@@ -583,7 +657,7 @@ export class RaceMode extends BaseMode {
       this.tricks += bonus;
       this.ui.toast(`점프! +${bonus}`, true, 900);
       this.fx.sparkBurst(this.yawPos.x, this.y + 0.5, this.yawPos.z, 16, 0xffd166);
-      this.sound.blip(880, 0.2, 'triangle', 0.1);
+      this.sound.blip(880, 0.2, 'triangle', 0.08);
     }
     this.airTime = 0;
   }
@@ -608,7 +682,6 @@ export class RaceMode extends BaseMode {
 
   updateCoins(dt) {
     const o = this.coinTemp;
-    const half = this.track.half;
     for (let i = 0; i < this.coins.length; i++) {
       const c = this.coins[i];
       let visible = !c.taken;
@@ -627,7 +700,7 @@ export class RaceMode extends BaseMode {
       if (visible) {
         o.position.set(p.x, p.y + 1.0 + Math.sin(this.time * 2.6 + i) * 0.12, p.z);
         o.rotation.set(0, this.time * 3 + i, 0);
-        o.scale.setScalar(1);
+        o.scale.setScalar(0.62);
       } else {
         o.position.set(0, -300, 0);
         o.scale.setScalar(0.001);
@@ -641,15 +714,44 @@ export class RaceMode extends BaseMode {
   updateCamera(dt) {
     const f = this.track.frame(this.s);
     const sp = clamp(this.speed / this.stats.maxSpeed, 0, 1.3);
-    const back = (this.portrait ? 10.0 : 8.5) + sp * 1.6;
-    const height = (this.portrait ? 3.95 : 3.45) + sp * 0.32;
-    // camera trails the car's actual heading a little (shows the drift angle)
+
+    if (this.viewMode === 'cockpit') {
+      const eye = this.seatHeight();
+      const tx = this.yawPos.x - f.tan.x * 0.15;
+      const tz = this.yawPos.z - f.tan.z * 0.15;
+      const ty = this.y + eye;
+      this.camera.position.x = damp(this.camera.position.x, tx, 22, dt);
+      this.camera.position.y = damp(this.camera.position.y, ty, 16, dt);
+      this.camera.position.z = damp(this.camera.position.z, tz, 22, dt);
+      const lookYaw = f.yaw + this.slip * 0.85;
+      this.camLook.set(
+        this.yawPos.x + Math.sin(lookYaw) * 18,
+        this.y + eye - 1.35,
+        this.yawPos.z + Math.cos(lookYaw) * 18
+      );
+      this.camera.lookAt(this.camLook);
+      this.camera.rotateZ(-Math.tan(f.bank) * 0.55 + clamp(this.latVel * 0.006, -0.05, 0.05));
+      const fovTarget = this.baseFov + 4 + sp * 8 + (this.boosting ? 6 : 0);
+      this.camera.fov = damp(this.camera.fov, fovTarget, 3.4, dt);
+      this.camera.updateProjectionMatrix();
+      this.cockpit.setFov(this.camera.fov);
+      return;
+    }
+
+    const back = (this.portrait ? 8.9 : 7.4) + sp * 1.5;
+    const height = (this.portrait ? 3.35 : 2.85) + sp * 0.3;
     const yaw = f.yaw + this.slip * 0.55;
     const dirX = Math.sin(yaw);
     const dirZ = Math.cos(yaw);
     const tx = this.yawPos.x - dirX * back + f.right.x * this.latVel * 0.06;
     const tz = this.yawPos.z - dirZ * back + f.right.z * this.latVel * 0.06;
-    const ty = this.y + height;
+    let ty = this.y + height;
+    // never let the chase camera poke through a tunnel roof
+    const tun = this.track.tunnelAt(this.s, 12);
+    if (tun) {
+      const crown = Math.max(11, tun.height ?? 11);
+      ty = Math.min(ty, this.track.groundY(this.s, 0) + crown - 2.2);
+    }
     this.camera.position.x = damp(this.camera.position.x, tx, 5.5, dt);
     this.camera.position.y = damp(this.camera.position.y, ty, 4.2, dt);
     this.camera.position.z = damp(this.camera.position.z, tz, 5.5, dt);
@@ -658,6 +760,7 @@ export class RaceMode extends BaseMode {
     const fovTarget = this.baseFov + sp * 7 + (this.boosting ? 7 : 0);
     this.camera.fov = damp(this.camera.fov, fovTarget, 3.4, dt);
     this.camera.updateProjectionMatrix();
+    this.cockpit.setFov(this.camera.fov);
   }
 
   /* -------------------------------------------------------------- finish */
@@ -667,7 +770,6 @@ export class RaceMode extends BaseMode {
     this.finishedRun = true;
     const bonus = this.tricks;
     const score = Math.round(this.s + this.coinScore + this.driftScore + bonus);
-    const L = this.L;
     const stars = clear ? (this.time < this.cfg.parTime ? 3 : this.time < this.cfg.parTime * 1.35 ? 2 : 1) : 0;
     this.finish({
       kicker: clear ? 'FINISH' : 'CRASH',
@@ -693,6 +795,12 @@ export class RaceMode extends BaseMode {
 
   recordExtra() {
     return { topSpeed: Math.round(this.topSpeed), distance: Math.round(this.s) };
+  }
+
+  dispose() {
+    document.body.classList.remove('cockpit-view');
+    this.camera.remove(this.cockpit.group);
+    super.dispose();
   }
 
   disposeScene() {}

@@ -126,7 +126,7 @@ export function buildSky(opts = {}) {
     fog: false,
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), mat);
-  mesh.scale.setScalar(900);
+  mesh.scale.setScalar(1600);
   mesh.frustumCulled = false;
   mesh.renderOrder = -10;
   mesh.userData.isSky = true;
@@ -232,6 +232,7 @@ export class Input {
       this.keys.add(e.code);
       if (e.code === 'Escape') this.emit('pause');
       if (e.code === 'Enter') this.emit('enter');
+      if (e.code === 'KeyC') this.emit('view');
       this.refresh();
     });
     window.addEventListener('keyup', (e) => {
@@ -255,6 +256,11 @@ export class Input {
   }
 
   bindTouch() {
+    const releaseAll = () => {
+      this.buttons.clear();
+      document.querySelectorAll('[data-act].down').forEach((el) => el.classList.remove('down'));
+      this.refresh();
+    };
     document.querySelectorAll('[data-act]').forEach((el) => {
       const act = el.dataset.act;
       const down = (e) => {
@@ -273,13 +279,38 @@ export class Input {
       const up = (e) => {
         this.buttons.delete(act);
         el.classList.remove('down');
+        if (el.hasPointerCapture && e && e.pointerId != null) {
+          try {
+            el.releasePointerCapture(e.pointerId);
+          } catch (_) {}
+        }
         this.refresh();
       };
       el.addEventListener('pointerdown', down);
       el.addEventListener('pointerup', up);
       el.addEventListener('pointercancel', up);
+      el.addEventListener('pointerout', (e) => {
+        // finger slid off the button – never keep the key latched
+        if (e.pointerType === 'mouse' || e.buttons === 0) up(e);
+      });
       el.addEventListener('lostpointercapture', up);
+      el.addEventListener('mouseleave', up);
       el.addEventListener('contextmenu', (e) => e.preventDefault());
+    });
+    // glove catches: releases that happen outside the button itself
+    window.addEventListener('pointerup', (e) => {
+      const t = e.target;
+      if (!(t && t.closest && t.closest('[data-act]'))) releaseAll();
+    }, true);
+    window.addEventListener('pointercancel', releaseAll, true);
+    window.addEventListener('touchend', (e) => {
+      if (!e.touches || e.touches.length === 0) releaseAll();
+    }, true);
+    window.addEventListener('touchcancel', releaseAll, true);
+    window.addEventListener('blur', releaseAll);
+    window.addEventListener('pagehide', releaseAll);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) releaseAll();
     });
   }
 

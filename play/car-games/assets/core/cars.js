@@ -287,27 +287,26 @@ export function buildSportCar(mats, color = 0xd21f2c) {
     { z: 0.7, w: 0.61, y0: 0.72, y1: 0.83, p: 0.62 },
     { z: 0.86, w: 0.45, y0: 0.72, y1: 0.76, p: 0.9 },
   ];
-  const cabin = new THREE.Mesh(loftSections(cabSecs, 26), paint);
+  // the greenhouse itself is glass, with a painted roof skin and pillars on top
+  const cabin = new THREE.Mesh(loftSections(cabSecs, 26), mats.glass);
   cabin.castShadow = true;
   g.add(cabin);
-
-  const sideWin = [[-1.04, 0.8], [-0.9, 0.9], [-0.05, 0.945], [0.42, 0.9], [0.6, 0.8]];
-  [1, -1].forEach((sd) => {
-    const m = new THREE.Mesh(sidePanelGeo(sideWin, sd), mats.glass);
-    m.position.x = sd * 0.655;
-    g.add(m);
-  });
-  const wsh = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.4), mats.glass);
-  wsh.position.set(0, 0.815, 0.66);
-  wsh.rotation.x = -0.92;
-  g.add(wsh);
-  const rwin = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.34), mats.glass);
-  rwin.position.set(0, 0.82, -1.28);
-  rwin.rotation.set(0.1, Math.PI, -0.98);
-  g.add(rwin);
-  // roof scoop / roof panel line
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.02, 0.7), carbon);
-  roof.position.set(0, 0.985, -0.2);
+  const roofSkin = [];
+  roofSkin.push(boxPart(0.62, 0.035, 0.86, 0, 1.0, -0.28));
+  roofSkin.push(boxPart(0.5, 0.035, 0.3, 0, 0.98, -0.9, -0.16, 0, 0));
+  roofSkin.push(boxPart(0.06, 0.06, 1.16, 0.6, 0.9, -0.35));
+  roofSkin.push(boxPart(0.06, 0.06, 1.16, -0.6, 0.9, -0.35));
+  roofSkin.push(boxPart(0.055, 0.16, 0.06, 0.55, 0.85, 0.42, 0.5, 0, 0));
+  roofSkin.push(boxPart(0.055, 0.16, 0.06, -0.55, 0.85, 0.42, -0.5, 0, 0));
+  roofSkin.push(boxPart(0.06, 0.2, 0.08, 0.55, 0.78, -0.9));
+  roofSkin.push(boxPart(0.06, 0.2, 0.08, -0.55, 0.78, -0.9));
+  const roofMesh = meshOf(roofSkin, paint);
+  roofMesh.castShadow = true;
+  g.add(roofMesh);
+  // roof scoop
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 0.26), carbon);
+  roof.position.set(0, 1.03, -0.42);
+  roof.rotation.x = -0.12;
   g.add(roof);
 
   const slats = [];
@@ -318,8 +317,8 @@ export function buildSportCar(mats, color = 0xd21f2c) {
   aero.push(boxPart(1.76, 0.05, 0.44, 0, 0.14, 2.06));
   aero.push(boxPart(0.14, 0.1, 0.52, 0.87, 0.19, 2.02));
   aero.push(boxPart(0.14, 0.1, 0.52, -0.87, 0.19, 2.02));
-  aero.push(boxPart(0.17, 0.13, 1.95, 0.885, 0.17, -0.1));
-  aero.push(boxPart(0.17, 0.13, 1.95, -0.885, 0.17, -0.1));
+  aero.push(boxPart(0.1, 0.1, 1.85, 0.9, 0.16, -0.1));
+  aero.push(boxPart(0.1, 0.1, 1.85, -0.9, 0.16, -0.1));
   aero.push(boxPart(1.52, 0.2, 0.22, 0, 0.23, -2.18));
   for (let i = 0; i < 5; i++) aero.push(boxPart(0.05, 0.2, 0.3, -0.6 + i * 0.3, 0.23, -2.2));
   aero.push(boxPart(0.05, 0.14, 0.46, 0.875, 0.5, -1.18));
@@ -386,7 +385,7 @@ export function buildSportCar(mats, color = 0xd21f2c) {
 
   [1, -1].forEach((sd) => {
     [1.42, -1.42].forEach((z) => {
-      g.add(fenderArch(paint, mats.plastic, sd * 0.895, 0.35, z, 0.43, sd));
+      g.add(fenderArch(paint, mats.plastic, sd * 0.9, 0.35, z, 0.4, sd));
     });
   });
 
@@ -397,8 +396,8 @@ export function buildSportCar(mats, color = 0xd21f2c) {
     [0.89, -1.42, false],
     [-0.89, -1.42, false],
   ].forEach(([x, z, front]) => {
-    const w = buildWheel(mats, { r: 0.38, w: front ? 0.27 : 0.34, rimR: 0.285, spokes: 5 });
-    w.pivot.position.set(x, 0.38, z);
+    const w = buildWheel(mats, { r: 0.41, w: front ? 0.3 : 0.38, rimR: 0.285, spokes: 5 });
+    w.pivot.position.set(x, 0.41, z);
     w.front = front;
     g.add(w.pivot);
     wheels.push(w);
@@ -644,29 +643,27 @@ export function buildDrifter(mats, color = 0x22d3c5) {
     { z: 0.62, w: 0.7, y0: 0.68, y1: 0.82, p: 0.62 },
     { z: 0.82, w: 0.52, y0: 0.68, y1: 0.72, p: 0.8 },
   ];
-  const cabin = new THREE.Mesh(loftSections(cab, 24), paint);
+  // glass greenhouse + painted roof skin & pillars
+  const cabin = new THREE.Mesh(loftSections(cab, 24), mats.glass);
   cabin.castShadow = true;
   g.add(cabin);
-
-  const sideWin = [[-1.24, 0.76], [-1.05, 0.92], [-0.45, 0.96], [0.2, 0.94], [0.5, 0.8]];
-  [1, -1].forEach((sd) => {
-    const m = new THREE.Mesh(sidePanelGeo(sideWin, sd), mats.glass);
-    m.position.x = sd * 0.775;
-    g.add(m);
-  });
-  const wsh = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.42), mats.glass);
-  wsh.position.set(0, 0.82, 0.74);
-  wsh.rotation.x = -0.9;
-  g.add(wsh);
-  const rwin = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.44), mats.glass);
-  rwin.position.set(0, 0.85, -1.4);
-  rwin.rotation.set(0, Math.PI, 0.95);
-  g.add(rwin);
+  const roofSkin = [];
+  roofSkin.push(boxPart(0.72, 0.035, 0.95, 0, 0.99, -0.45));
+  roofSkin.push(boxPart(0.58, 0.035, 0.36, 0, 0.96, -1.15, 0.18, 0, 0));
+  roofSkin.push(boxPart(0.07, 0.07, 1.3, 0.7, 0.88, -0.45));
+  roofSkin.push(boxPart(0.07, 0.07, 1.3, -0.7, 0.88, -0.45));
+  roofSkin.push(boxPart(0.06, 0.2, 0.07, 0.66, 0.8, 0.44, 0.55, 0, 0));
+  roofSkin.push(boxPart(0.06, 0.2, 0.07, -0.66, 0.8, 0.44, -0.55, 0, 0));
+  roofSkin.push(boxPart(0.07, 0.24, 0.09, 0.66, 0.76, -1.15));
+  roofSkin.push(boxPart(0.07, 0.24, 0.09, -0.66, 0.76, -1.15));
+  const roofMesh = meshOf(roofSkin, paint);
+  roofMesh.castShadow = true;
+  g.add(roofMesh);
 
   // wide arches + skirts
   [1, -1].forEach((sd) => {
     [1.42, -1.4].forEach((z) => {
-      g.add(fenderArch(paint, mats.plastic, sd * 1.0, 0.34, z, 0.48, sd));
+      g.add(fenderArch(paint, mats.plastic, sd * 1.0, 0.36, z, 0.45, sd));
     });
   });
   const skirts = [];
@@ -735,8 +732,8 @@ export function buildDrifter(mats, color = 0x22d3c5) {
     [1.0, -1.4, false],
     [-1.0, -1.4, false],
   ].forEach(([x, z, front]) => {
-    const w = buildWheel(mats, { r: 0.36, w: front ? 0.3 : 0.38, rimR: 0.27, spokes: 6, rimMat: mats.rimDark });
-    w.pivot.position.set(x, 0.36, z);
+    const w = buildWheel(mats, { r: 0.39, w: front ? 0.32 : 0.4, rimR: 0.27, spokes: 6, rimMat: mats.rimDark });
+    w.pivot.position.set(x, 0.39, z);
     w.front = front;
     g.add(w.pivot);
     wheels.push(w);

@@ -84,15 +84,20 @@ export function makeOffroadCfg(stage = 0) {
     world: {
       night: false,
       sky: SKIES[st.sky],
-      fog: { color: 0xd8b28c, near: 150, far: 560 },
-      sun: { color: 0xffd9b0, intensity: 3.2, pos: [-46, 40, 66], ambient: 1.0, sky: 0xa9c8ff, ground: 0x6b4a2c },
-      ground2: 0x9c7a52,
-      groundDisc: 0x8a6a48,
-      mountains: { radius: 470, count: 38, minH: 60, maxH: 140, color: 0x8a7360 },
+      fog: { color: 0xe0b48c, near: 190, far: 820 },
+      sun: { color: 0xffd9b0, intensity: 3.3, pos: [-46, 40, 66], ambient: 1.0, sky: 0xa9c8ff, ground: 0x6b4a2c, flareSize: 280, flareColor: 0xffcf9a },
+      groundTex: 'tex-sand.jpg',
+      groundTint: 0xffffff,
+      groundDisc: 0xc39a6e,
+      panorama: st.sky === 'dawn' ? 'pano-hills-strip.jpg' : 'pano-desert-strip.jpg',
+      panoTint: st.sky === 'dawn' ? 0xeaf2ff : 0xffe8cc,
+      exposure: 1.05,
+      lamps: false,
     },
     scenery: {
-      trees: { count: 55, inner: 16, outer: 74, color: 0x2f5636 },
-      rocks: { count: 150, inner: 12, outer: 68, color: 0x8c7d6b },
+      trees: { count: 110, inner: 18, outer: 80, kinds: ['cactus', 'broadleaf', 'broadleaf'], tint: 0xd6c5a0, height: 9, minScale: 0.9, maxScale: 1.9 },
+      roadside: { count: 150, spread: 18, tint: 0xd8bf8e },
+      rocks: { count: 70, inner: 20, outer: 90, tint: 0xd0a67f, tex: 'tex-rock.jpg', minScale: 1.4, maxScale: 4.5 },
     },
   };
 }

@@ -1,5 +1,5 @@
 import * as THREE from '../../libs/three.module.min.js';
-import { RaceMode, buildCarById, mulberry32 } from './race.js';
+import { RaceMode, buildCarById } from './race.js';
 import { makeContactShadow } from '../core/cars.js';
 import { clamp, damp, rand, pick } from '../core/util.js';
 import { addGlow } from '../core/util.js';
@@ -22,6 +22,7 @@ export const HIGHWAY_CFG = {
   startToast: '그랑프리 출발!',
   clearTitle: '결승선 통과!',
   dustColor: 0xbfae94,
+  rivals: ['drifter', 'formula', 'sport'],
   loop: { radius: 168, a1: 0.24, a2: 0.1, p1: 0.7, p2: 2.2, hills: 5.5, seed: 11, controlPoints: 28 },
   ramps: [
     { f: 0.13, len: 9, h: 2.0, width: 10 },
@@ -34,14 +35,15 @@ export const HIGHWAY_CFG = {
     { f: 0.55, lat: 0 },
     { f: 0.83, lat: -2 },
   ],
-  tunnels: [{ f: 0.6, len: 60 }],
+  tunnels: [{ f: 0.6, len: 60, height: 12 }],
   checkpoints: [0.25, 0.5, 0.75],
   world: {
     night: false,
+    exposure: 1.0,
     sky: {
-      top: '#122a56',
-      mid: '#8fb5e0',
-      bottom: '#ffd2a0',
+      top: '#1d4a8c',
+      mid: '#9dc3e8',
+      bottom: '#ffe3bd',
       sunColor: '#ffdfae',
       sunDir: [-0.35, 0.13, 1.0],
       sunSize: 1.2,
@@ -49,31 +51,37 @@ export const HIGHWAY_CFG = {
       stars: 0,
       haze: 1.1,
     },
-    fog: { color: 0xcfc0ab, near: 230, far: 760 },
-    sun: { color: 0xffe8c8, intensity: 3.0, pos: [-40, 46, 62], ambient: 0.72, sky: 0xa8c8ff, ground: 0x5d5030 },
-    ground2: 0x53603f,
-    groundDisc: 0x4a5636,
-    mountains: { radius: 520, count: 34, minH: 50, maxH: 120, color: 0x76828f },
-    city: { inner: 285, outer: 520, count: 58, color: 0x9aa7ba, emissive: 0x0c1626 },
+    fog: { color: 0xcfd8e2, near: 210, far: 900 },
+    sun: { color: 0xffe8c8, intensity: 3.2, pos: [-70, 60, 110], ambient: 0.62, sky: 0xa8c8ff, ground: 0x5d5030, flareSize: 240 },
+    groundTex: 'tex-grass.jpg',
+    groundTint: 0xdfe6cf,
+    groundDisc: 0xb9c4a6,
+    asphalt: 'tex-asphalt.jpg',
+    panorama: 'pano-hills-strip.jpg',
+    panoTint: 0xf2f6ff,
+    lamps: true,
+    lampEvery: 60,
   },
   scenery: {
-    trees: { count: 130, inner: 14, outer: 70, color: 0x2b5233 },
-    rocks: { count: 40, inner: 16, outer: 60, color: 0x8a8272 },
+    trees: { count: 210, inner: 19, outer: 100, kinds: ['pine', 'broadleaf', 'broadleaf'], tint: 0xb6c2a8, height: 9.5, minScale: 0.8, maxScale: 1.45 },
+    roadside: { count: 200, spread: 16, tint: 0xafc49a },
+    rocks: { count: 26, inner: 30, outer: 95, tint: 0xcfc9bd, minScale: 1.6, maxScale: 5.5 },
   },
 };
 
 export class HighwayMode extends RaceMode {
-  constructor(app) {
-    super(app, HIGHWAY_CFG);
+  constructor(app, cfg) {
+    // startMode passes its options object; only a real cfg has a world block
+    super(app, cfg && cfg.world ? cfg : HIGHWAY_CFG);
   }
 
   setup() {
-    const rnd = mulberry32(5);
+    const rnd = rand;
     this.rivals = [];
-    const ids = ['drifter', 'formula', 'sport', 'police'];
+    const ids = this.cfg.rivals ?? ['drifter', 'formula', 'sport'];
     const colors = [0x2f6fe8, 0xe04a2f, 0x22c98c, 0xf2f4f8];
     ids.forEach((id, i) => {
-      const car = buildCarById(id, this.mats, colors[i]);
+      const car = buildCarById(id, this.mats, colors[i % colors.length]);
       const s0 = 14 + i * 8;
       const lat = (i % 2 ? -1 : 1) * rand(3, 5.5);
       car.group.position.set(0, 0, 0);
@@ -108,14 +116,13 @@ export class HighwayMode extends RaceMode {
 
     for (const r of this.rivals) {
       const f = tr.frame(r.s);
-      // slow down for the curve, drift the racing line
       const curve = Math.min(1, Math.abs(f.k) * 90);
       const target = r.base * (1 - curve * 0.32) * (1 + Math.sin(this.time * 0.4 + r.s) * 0.04);
       r.speed = damp(r.speed, target, 1.1, dt);
       r.s += r.speed * dt;
 
       // racing line: hug the inside of the corner, dodge the player
-      let want = clamp(-f.k * 210, -tr.half + 4, tr.half - 4);
+      let want = clamp(f.k * 210, -tr.half + 4, tr.half - 4);
       const dToPlayer = tr.delta(r.s, this.s);
       if (Math.abs(dToPlayer) < 18 && Math.abs(r.lat - this.lat) < 3.4) {
         want = this.lat + (r.lat > this.lat ? 3.6 : -3.6);
@@ -130,7 +137,6 @@ export class HighwayMode extends RaceMode {
       r.car.group.rotation.z = clamp(f.bank * 0.8, -0.12, 0.12);
       r.car.group.rotation.x = tr.pitchAt(r.s, r.lat) * 0.8;
       this.carSpin(r.car, r.speed * dt);
-      // never let a rival sit on top of the chase camera
       const dCam = r.car.group.position.distanceTo(this.camera.position);
       r.car.group.visible = dCam > 5.5;
       r.shadow.visible = dCam > 5.5;
@@ -138,7 +144,6 @@ export class HighwayMode extends RaceMode {
       r.shadow.rotation.x = -Math.PI / 2;
       r.shadow.rotation.z = -f.yaw;
 
-      // collision with the player
       const ds = tr.delta(this.s, r.s);
       const dl = Math.abs(this.lat - r.lat);
       if (Math.abs(ds) < 4.4 && dl < 2.1 && r.bump <= 0) {
@@ -153,18 +158,15 @@ export class HighwayMode extends RaceMode {
       }
       r.bump = Math.max(0, r.bump - dt);
 
-      // update rank progress (handle wrap)
       if (r.s > L) r.s -= L;
     }
 
-    // rank
     this.rankT -= dt;
     if (this.rankT <= 0) {
       this.rankT = 0.35;
       let ahead = 0;
       for (const r of this.rivals) {
         const rp = this.lap * L + r.s;
-        // account for loop wrap of rivals around the player
         let d = rp - playerP;
         if (d > L / 2) d -= L;
         if (d < -L / 2) d += L;

@@ -5,9 +5,21 @@ import { ParticleField } from './core/fx.js';
 import { UI, CARS, PAINTS, loadSave, saveSave, carById, powersFromStats } from './ui.js';
 import { Sound } from './core/audio.js';
 import { glowSprite, addGlow, rand, clamp, glowTexture } from './core/util.js';
-import { HighwayMode } from './modes/highway.js';
+import { HighwayMode, HIGHWAY_CFG } from './modes/highway.js';
 import { PoliceMode } from './modes/police.js';
 import { OffroadMode } from './modes/offroad.js';
+import { CoastMode, AlpineMode, DesertMode, TRACK_CFGS } from './modes/tracks.js';
+
+const TRACK_CFG = { highway: HIGHWAY_CFG, ...TRACK_CFGS };
+
+const MODES = {
+  highway: HighwayMode,
+  coast: CoastMode,
+  alpine: AlpineMode,
+  desert: DesertMode,
+  police: PoliceMode,
+  offroad: OffroadMode,
+};
 
 const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 if (isMobile) document.body.classList.add('touch-device');
@@ -38,41 +50,47 @@ class GarageScene {
     this.camera.position.set(0, 1.7, 9);
 
     this.sky = buildSky({
-      top: '#02040a',
-      mid: '#070d1a',
-      bottom: '#101a30',
-      sunColor: '#7fb6ff',
-      sunDir: [-0.4, 0.32, -0.9],
-      sunSize: 0.35,
-      clouds: 0.08,
-      stars: 0.8,
-      haze: 0.18,
+      top: '#04070e',
+      mid: '#1a2740',
+      bottom: '#38506f',
+      sunColor: '#cfe4ff',
+      sunDir: [-0.4, 0.42, -0.9],
+      sunSize: 0.5,
+      clouds: 0.05,
+      stars: 0.5,
+      haze: 0.1,
     });
     this.scene.add(this.sky);
-    addFog(this.scene, 0x05070d, 16, 70);
+    addFog(this.scene, 0x060a12, 22, 78);
     this.env = makeEnvMap(app.renderer, this.sky);
 
     const { sun } = addSun(this.scene, {
-      color: 0xfff2e0,
-      intensity: 3.6,
+      color: 0xfff4e6,
+      intensity: 4.6,
       pos: [6, 12, 8],
       shadow: 10,
       map: isMobile ? 1024 : 2048,
-      ambient: 0.9,
-      sky: 0x9ec4ff,
-      ground: 0x0b1018,
+      ambient: 1.5,
+      sky: 0xbcd8ff,
+      ground: 0x101a26,
     });
     sun.shadow.camera.far = 44;
     sun.position.set(5, 12, 7);
     sun.target.position.set(0, 0.7, 0);
     this.sun = sun;
 
-    this.rim = new THREE.DirectionalLight(0x5fb8ff, 2.6);
-    this.rim.position.set(-8, 6, -7);
+    this.rim = new THREE.DirectionalLight(0x74c4ff, 5.2);
+    this.rim.position.set(-9, 6.5, -8);
     this.scene.add(this.rim);
-    this.warm = new THREE.DirectionalLight(0xffa860, 1.1);
+    this.rim2 = new THREE.DirectionalLight(0xffb070, 3.4);
+    this.rim2.position.set(9, 4.5, -6);
+    this.scene.add(this.rim2);
+    this.warm = new THREE.DirectionalLight(0xffd0a0, 2.2);
     this.warm.position.set(7, 3.5, 5);
     this.scene.add(this.warm);
+    this.topLight = new THREE.DirectionalLight(0xffffff, 2.6);
+    this.topLight.position.set(0, 14, 1);
+    this.scene.add(this.topLight);
 
     const cone = new THREE.SpotLight(0xffffff, 80, 26, 0.44, 0.7, 1.5);
     cone.position.set(0, 10.5, 3.2);
@@ -162,13 +180,48 @@ class GarageScene {
       this.scene.add(halo);
     }
 
+    // studio backdrop: a tall gradient cylinder keeps the void away
+    const backTex = (() => {
+      const c = document.createElement('canvas');
+      c.width = 32; c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0, '#070c16');
+      g.addColorStop(0.55, '#0c1526');
+      g.addColorStop(1, '#050910');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 32, 256);
+      return new THREE.CanvasTexture(c);
+    })();
+    const backdrop = new THREE.Mesh(
+      new THREE.CylinderGeometry(19, 19, 16, 48, 1, true),
+      new THREE.MeshBasicMaterial({ map: backTex, side: THREE.BackSide, fog: false })
+    );
+    backdrop.position.y = 6;
+    this.scene.add(backdrop);
+
+    // soft volumetric spots over the turntable
+    const coneTex = glowTexture();
+    for (const [x, z, col, op] of [[-4.4, -3.2, 0x5fbcff, 0.1], [4.4, -2.2, 0xffb070, 0.08], [0, 3.2, 0xdceaff, 0.07]]) {
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(3.1, 8.6, 24, 1, true),
+        new THREE.MeshBasicMaterial({
+          map: coneTex, color: col, transparent: true, opacity: op,
+          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false,
+        })
+      );
+      cone.position.set(x, 5.6, z);
+      cone.rotation.z = x * 0.02;
+      this.scene.add(cone);
+    }
+
     this.mats = carMaterials(this.env);
     this.car = null;
     this.id = null;
     this.color = 0xd21f2c;
     this.t = 0;
-    this.rot = -0.35;
-    this.targetRot = -0.35;
+    this.rot = 0.42;
+    this.targetRot = 0.42;
     this.autoSpin = true;
     this.drag = null;
     this.pop = 0;
@@ -210,14 +263,14 @@ class GarageScene {
     const CH = this.carHeight || 1.2;
     const CW = this.carWidth || 2.0;
     const CL = this.carLong || 4.5;
-    this.camera.fov = 41;
+    this.camera.fov = 38;
     // fit the model inside the stage for both landscape and portrait
     const vFov = (this.camera.fov * Math.PI) / 180;
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
     const halfW = (Math.max(CW, CL) / 2) * 1.06;
     const halfH = CH / 2 + 0.12;
-    const dist = Math.max(halfW / Math.tan(hFov / 2), halfH / Math.tan(vFov / 2)) * 1.08 + 0.35;
-    this.camera.position.set(0, CH * 0.78 + 0.62, dist);
+    const dist = Math.max(halfW / Math.tan(hFov / 2), halfH / Math.tan(vFov / 2)) * 1.12 + 0.3;
+    this.camera.position.set(0, CH * 0.42 + 0.38, dist);
     this.lookY0 = CH * 0.3 + 0.1;
     this.camera.lookAt(0, this.lookY0, 0);
     this.camera.updateProjectionMatrix();
@@ -306,6 +359,12 @@ class App {
     window.addEventListener('resize', () => this.resize());
 
     this.input.on('pause', () => this.onPauseKey());
+    this.input.on('view', () => this.mode?.toggleView?.());
+    document.getElementById('viewBtn')?.addEventListener('click', () => this.mode?.toggleView?.());
+    document.querySelectorAll('[data-track]').forEach((el) => {
+      el.addEventListener('click', () => this.selectTrack(el.dataset.track));
+    });
+    document.getElementById('startBtn')?.addEventListener('click', () => this.startSelected());
     document.getElementById('soundBtn').addEventListener('click', () => this.toggleSound());
     document.getElementById('soundBtn').addEventListener('pointerdown', () => this.sound.ensure(), { once: true });
     this.refreshSoundLabel();
@@ -336,9 +395,36 @@ class App {
       if (document.hidden && this.mode && this.mode.state === 'run') this.mode.pause(true);
     });
 
+    this.selectTrack(this.save.trackId || 'coast');
     this.resize();
     this.loop = this.loop.bind(this);
     requestAnimationFrame(this.loop);
+  }
+
+  /* ------------------------------------------------------ track select */
+
+  selectTrack(name) {
+    const cfg = TRACK_CFG[name];
+    if (!cfg) return;
+    this.selectedTrack = name;
+    document.querySelectorAll('.track-card').forEach((el) => {
+      el.classList.toggle('on', el.dataset.track === name);
+    });
+    const label = document.getElementById('startTrack');
+    if (label) label.textContent = cfg.title;
+    const meta = document.getElementById('startMeta');
+    if (meta) {
+      meta.textContent =
+        cfg.rules === 'survive'
+          ? 'SURVIVE · 생존'
+          : cfg.id === 'offroad'
+          ? `STAGE 1 · ${cfg.laps} LAP`
+          : `${cfg.laps} LAPS · ${cfg.rules === 'laps' ? '랩' : '주행'}`;
+    }
+  }
+
+  startSelected() {
+    this.startMode(this.selectedTrack || 'coast');
   }
 
   /* --------------------------------------------------------- car choice */
@@ -353,19 +439,7 @@ class App {
 
   pickCar(id) {
     const car = carById(id);
-    const unlocked = this.save.unlocked.includes(id);
-    if (!unlocked) {
-      if (this.save.coins >= car.price) {
-        this.save.coins -= car.price;
-        this.save.unlocked.push(id);
-        saveSave(this.save);
-        this.ui.toast(`${car.name} 해금!`, true, 1200);
-        this.sound.coin();
-      } else {
-        this.ui.toast(`코인 ${(car.price - this.save.coins).toLocaleString()} 부족`, false, 1100);
-        return;
-      }
-    }
+    if (!this.save.unlocked.includes(id)) this.save.unlocked.push(id);
     this.save.carId = id;
     saveSave(this.save);
     this.applyCarSelection(id);
@@ -478,6 +552,8 @@ class App {
 
   startMode(name, opts = {}) {
     if (this.starting) return;
+    this.save.trackId = name;
+    saveSave(this.save);
     this.starting = true;
     this.ui.setLoading(true);
     this.sound.ensure();
@@ -485,7 +561,7 @@ class App {
       try {
         this.ui.hideGame();
         this.hostFull();
-        const Mode = name === 'highway' ? HighwayMode : name === 'police' ? PoliceMode : OffroadMode;
+        const Mode = MODES[name] || HighwayMode;
         const mode = new Mode(this, opts);
         this.mode = mode;
         this.setScene(mode);
