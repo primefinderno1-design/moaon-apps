@@ -1,5 +1,5 @@
 import * as THREE from '../libs/three.module.min.js';
-import { createRenderer, buildSky, makeEnvMap, addSun, Input, SpeedLines, Shake, addFog } from './core/engine.js';
+import { createRenderer, buildSky, makeEnvMap, makeStudioEnv, addSun, Input, SpeedLines, Shake, addFog } from './core/engine.js';
 import { carMaterials, buildFormulaCar, buildDrifter, buildSportCar, buildPoliceCar, buildMonsterTruck, makeContactShadow } from './core/cars.js';
 import { ParticleField } from './core/fx.js';
 import { UI, CARS, PAINTS, loadSave, saveSave, carById, powersFromStats } from './ui.js';
@@ -62,7 +62,7 @@ class GarageScene {
     });
     this.scene.add(this.sky);
     addFog(this.scene, 0x060a12, 22, 78);
-    this.env = makeEnvMap(app.renderer, this.sky);
+    this.env = makeStudioEnv(app.renderer);
 
     const { sun } = addSun(this.scene, {
       color: 0xfff4e6,
@@ -85,9 +85,16 @@ class GarageScene {
     this.rim2 = new THREE.DirectionalLight(0xffb070, 3.4);
     this.rim2.position.set(9, 4.5, -6);
     this.scene.add(this.rim2);
-    this.warm = new THREE.DirectionalLight(0xffd0a0, 2.2);
+    this.warm = new THREE.DirectionalLight(0xffd0a0, 2.6);
     this.warm.position.set(7, 3.5, 5);
     this.scene.add(this.warm);
+    // camera-side soft key so the flank and wheels read like a studio photo
+    this.fill = new THREE.DirectionalLight(0xeaf2ff, 3.6);
+    this.fill.position.set(3.5, 4.2, 10);
+    this.scene.add(this.fill);
+    this.fill2 = new THREE.DirectionalLight(0xffffff, 2.2);
+    this.fill2.position.set(-6, 2.4, 7);
+    this.scene.add(this.fill2);
     this.topLight = new THREE.DirectionalLight(0xffffff, 2.6);
     this.topLight.position.set(0, 14, 1);
     this.scene.add(this.topLight);
@@ -237,6 +244,7 @@ class GarageScene {
     this.color = color;
     const car = buildGarageCar(id, this.mats, color);
     car.group.rotation.y = 0;
+    car.group.position.y = 0.24; // stand the tyres exactly on the turntable top
     if (car.pool) car.pool.visible = false;
     this.platform.add(car.group);
     this.car = car;
@@ -269,8 +277,8 @@ class GarageScene {
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
     const halfW = (Math.max(CW, CL) / 2) * 1.06;
     const halfH = CH / 2 + 0.12;
-    const dist = Math.max(halfW / Math.tan(hFov / 2), halfH / Math.tan(vFov / 2)) * 1.12 + 0.3;
-    this.camera.position.set(0, CH * 0.42 + 0.38, dist);
+    const dist = Math.max(halfW / Math.tan(hFov / 2), halfH / Math.tan(vFov / 2)) * 1.16 + 0.35;
+    this.camera.position.set(0, CH * 0.46 + 0.42, dist);
     this.lookY0 = CH * 0.3 + 0.1;
     this.camera.lookAt(0, this.lookY0, 0);
     this.camera.updateProjectionMatrix();

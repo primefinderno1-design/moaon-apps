@@ -177,6 +177,39 @@ export function makeEnvMap(renderer, sky) {
   return rt.texture;
 }
 
+/** bright photo-studio environment for the showroom (softboxes all around) */
+export function makeStudioEnv(renderer) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileCubemapShader();
+  const sc = new THREE.Scene();
+  const bg = new THREE.Mesh(
+    new THREE.SphereGeometry(600, 24, 16),
+    new THREE.MeshBasicMaterial({ color: 0x24344d, side: THREE.BackSide })
+  );
+  sc.add(bg);
+  const box = (w, h, color, x, y, z, ry = 0, rx = 0) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
+    m.position.set(x, y, z);
+    m.rotation.set(rx, ry, 0);
+    m.lookAt(0, 0, 0);
+    sc.add(m);
+  };
+  // overhead strip lights
+  box(700, 300, 0xffffff, 0, 300, 40);
+  box(520, 180, 0xffffff, 0, 290, -260);
+  // tall side softboxes — these become the long highlight running down the flanks
+  box(360, 420, 0xf2f8ff, -420, 120, 20);
+  box(360, 420, 0xfff3e2, 420, 120, -30);
+  // front key + rear kicker
+  box(320, 240, 0xffffff, 0, 90, 460);
+  box(260, 200, 0xbfd8ff, 40, 80, -480);
+  // warm floor bounce
+  box(600, 600, 0x2b3444, 0, -160, 0, 0, Math.PI / 2);
+  const rt = pmrem.fromScene(sc, 0.035);
+  pmrem.dispose();
+  return rt.texture;
+}
+
 /* ------------------------------------------------------------- lights */
 
 export function addSun(scene, opts = {}) {
