@@ -276,15 +276,7 @@ export class Sound {
   }
 
   countdown(n) {
-    // soft marimba-like cues: low warm tones, a gently swelled chord on GO
-    if (n > 0) {
-      const f = n === 3 ? 349.2 : n === 2 ? 392 : 440;
-      this.tone(f, 0.34, 0.07, 'sine', 0.02);
-      this.tone(f * 2, 0.22, 0.026, 'triangle', 0.02);
-    } else {
-      [523.25, 659.25, 783.99].forEach((f, i) => this.tone(f, 0.62, 0.052, 'sine', 0.06 + i * 0.01));
-      this.tone(261.63, 0.7, 0.05, 'triangle', 0.05);
-    }
+    // muted: user prefers silent race start without countdown beeps
   }
 
   fanfare() {
