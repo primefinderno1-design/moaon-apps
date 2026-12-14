@@ -15,8 +15,11 @@
   · 번들 8개로 시작하고, 시작할 때 원격 spot-diff/stages.json 을 읽어 새 스테이지를 더한다
     (src/remote.js). 피클 미니앱 빌드는 통신이 막혀 있어 같은 목록을 빌드 시점에 넣는다.
   · 광고: window.SpotAds 가 있을 때만(토스 앱 안). 없으면 아무 일도 없이 진행.
-     하단 배너는 쓰지 않고, 전면 광고만 힌트·다음 그림 앞에서 AD 배지와 안내 시트로 알린 뒤 띄운다.
-     (2026-12-11 정훈 님 지시: "하단배너 없앨까 별로잖아" → 배너 제거, 전면 중심)
+     하단 배너는 쓰지 않고 전면 광고만 쓴다. 버튼에 [AD] 배지와 '광고 보고 …' 문구를 미리 붙여
+     예고 없이 광고가 뜨지 않게 하고, 누르면 안내 시트 없이 바로 전면 광고를 재생한다.
+     (2026-12-11 정훈 님 지시: "하단배너 없앨까 별로잖아" → 배너 제거, 전면 중심
+      2026-12-14 정훈 님 피드백: "광고 보고 다음그림이면 보통은 광고없이를 누르지 않을까?"
+      → '광고 없이' 우회 버튼·안내 시트를 완전히 없앴다)
 -->
 <style>
   @font-face{font-family:'GameRound';src:url('assets/game.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
@@ -58,11 +61,12 @@
       radial-gradient(120% 46% at 50% 2%, rgba(255,255,255,.42) 0%, rgba(255,255,255,0) 60%),
       linear-gradient(180deg, rgba(18,40,62,.34) 0%, rgba(18,40,62,.06) 15%, rgba(18,40,62,0) 30%,
         rgba(18,40,62,0) 62%, rgba(28,26,14,.20) 84%, rgba(24,22,12,.40) 100%)}
+  /* 플레이 배경 — 밝은 낮/스튜디오 톤(2026-12-14: 어두운 밤색에서 교체, 눈이 편하도록) */
   #playBg{position:fixed;inset:0;z-index:0;display:none;
     background:
-      radial-gradient(80% 44% at 50% 0%, rgba(64,120,170,.35), rgba(10,26,42,0) 70%),
-      radial-gradient(70% 40% at 50% 100%, rgba(255,198,61,.14), rgba(10,26,42,0) 70%),
-      linear-gradient(180deg,#0E2740 0%,#0A1C2E 55%,#081522 100%)}
+      radial-gradient(90% 50% at 50% 0%, rgba(255,255,255,.95), rgba(255,255,255,0) 72%),
+      radial-gradient(70% 42% at 50% 100%, rgba(150,200,240,.38), rgba(150,200,240,0) 74%),
+      linear-gradient(180deg,#EEF5FB 0%,#E3EEF8 52%,#D6E6F4 100%)}
   body.playing #playBg{display:block}
   body.playing #bgArt{display:none}
 
@@ -186,41 +190,43 @@
   }
 
   /* ── 플레이 ───────────────────────────── */
-  #play{display:flex;flex-direction:column;height:100dvh;color:#EAF3FB}
+  #play{display:flex;flex-direction:column;height:100dvh;color:#16314C}
   .phud{display:flex;align-items:center;gap:5px;flex:none;
     padding:calc(6px + env(safe-area-inset-top)) 6px 4px}
   .rbtn{flex:none;width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;
-    background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.22);color:#EAF3FB;
-    box-shadow:0 2.5px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.2)}
+    background:#FFFFFF;border:2px solid rgba(22,49,76,.16);color:#1C3A58;
+    box-shadow:0 2.5px 0 rgba(22,49,76,.16), inset 0 1px 0 #fff}
   .rbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
   .rbtn svg{width:17px;height:17px;fill:currentColor}
   .stchip{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;height:40px;padding:0 8px;
-    border-radius:12px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);
-    box-shadow:0 2.5px 0 rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.16);text-align:left}
-  .stchip b{font-family:var(--round);font-weight:400;font-size:14px;line-height:1;color:var(--gold);flex:none}
+    border-radius:12px;background:#FFFFFF;border:2px solid rgba(22,49,76,.16);
+    box-shadow:0 2.5px 0 rgba(22,49,76,.14), inset 0 1px 0 #fff;text-align:left}
+  .stchip b{font-family:var(--round);font-weight:400;font-size:14px;line-height:1;color:#D98B00;flex:none}
+  .stchip span{color:#16314C}
+  .stchip svg{fill:rgba(22,49,76,.45)}
   .stchip span{font-family:var(--round);font-size:14px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   /* 레벨·찾을 곳은 사진 아래 안내줄로 옮겼다(상단 칩은 스테이지 이름이 다 보이도록 넓게) */
-  .tip .lvtx{font-style:normal;font-weight:800;color:#8BE0B6}
-  .tip .lvtx.mid{color:#FFD79A}
-  .tip .lvtx.hard{color:#FFB9C6}
+  .tip .lvtx{font-style:normal;font-weight:800;color:#0F7A45}
+  .tip .lvtx.mid{color:#B87300}
+  .tip .lvtx.hard{color:#B4324E}
   #missBox .x{font-style:normal;font-family:var(--body);font-weight:800;font-size:11.5px;line-height:1;
-    letter-spacing:-.02em;color:#CFE0F0}
-  #missBox.has .x{color:#FF9A9A}
-  #missBox.has b{color:#FFC7C7}
+    letter-spacing:-.02em;color:#6C8399}
+  #missBox.has .x{color:#D8443F}
+  #missBox.has b{color:#C2362F}
   .stchip svg{width:10px;height:10px;fill:rgba(255,255,255,.6);flex:none;margin-left:auto}
   .hudstat{flex:none;display:flex;align-items:center;gap:3px;height:40px;padding:0 8px 0 5px;border-radius:13px;
-    background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);
-    box-shadow:0 2.5px 0 rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.16)}
+    background:#FFFFFF;border:2px solid rgba(22,49,76,.16);
+    box-shadow:0 2.5px 0 rgba(22,49,76,.14), inset 0 1px 0 #fff}
   .hudstat img{width:20px;height:20px}
-  .hudstat b{font-family:var(--round);font-weight:400;font-size:14.5px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
-  .timer.hot b{color:#FFD34E}
+  .hudstat b{font-family:var(--round);font-weight:400;font-size:14.5px;line-height:1;color:#16314C;font-variant-numeric:tabular-nums}
+  .timer.hot b{color:#D98B00}
 
   /* 사진이 화면 가로를 꽉 채운다: 좌우 2px + 프레임 테두리·패딩 2px = 360 화면에서 사진 폭 348px */
   .board{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;
     justify-content:flex-start;gap:0;padding:4px 2px 0}
-  .tip{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.62);letter-spacing:.01em;text-align:center;
+  .tip{font-size:12.5px;font-weight:600;color:#55738F;letter-spacing:.01em;text-align:center;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  .tip b{font-weight:700;color:rgba(255,255,255,.66)}
+  .tip b{font-weight:700;color:#2A4762}
   .frame{position:relative;width:min(100%,var(--fw,100%));max-width:520px;padding:2px;border-radius:14px;flex:none;touch-action:none;
     background:linear-gradient(180deg,#FFF8E8 0%,#F6E3BE 55%,#E8CE9C 100%);
     border:2px solid #102A44;
@@ -283,18 +289,18 @@
     filter:grayscale(1) brightness(.55);opacity:.5;transition:filter .22s,opacity .22s,transform .28s}
   .pips .pip.on{filter:none;opacity:1;transform:scale(1.14);animation:pipPop .38s cubic-bezier(.2,1.5,.4,1)}
   @keyframes pipPop{0%{transform:scale(.4)}60%{transform:scale(1.4)}100%{transform:scale(1.14)}}
-  .pips .cnt{font-family:var(--round);font-size:13px;line-height:1;color:#FFF2CE;margin-left:4px;
-    text-shadow:0 1px 2px rgba(0,0,0,.6)}
-  .pips .cnt i{font-style:normal;color:rgba(255,255,255,.55)}
+  .pips .cnt{font-family:var(--round);font-size:13px;line-height:1;color:#16314C;margin-left:4px;
+    text-shadow:0 1px 0 rgba(255,255,255,.8)}
+  .pips .cnt i{font-style:normal;color:#7D96AB}
 
   /* 하단 버튼 (두툼한 3D) */
   .dock{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px calc(9px + env(safe-area-inset-bottom))}
   .dbtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    height:58px;border-radius:17px;color:#EAF3FB;
-    background:linear-gradient(180deg,#61839F 0%,#3A5C7B 48%,#2A4762 100%);
-    border:2.5px solid #0C2338;
-    box-shadow:0 4px 0 #0A1D2F, 0 10px 16px -10px rgba(0,0,0,.9), inset 0 2px 0 rgba(255,255,255,.34)}
-  .dbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0A1D2F, inset 0 2px 0 rgba(255,255,255,.28)}
+    height:58px;border-radius:17px;color:#2A4762;
+    background:linear-gradient(180deg,#FFFFFF 0%,#EEF5FB 52%,#DCEAF6 100%);
+    border:2.5px solid #B7CEDF;
+    box-shadow:0 4px 0 #B7CEDF, 0 10px 16px -10px rgba(22,49,76,.36), inset 0 2px 0 #fff}
+  .dbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #B7CEDF, inset 0 2px 0 #fff}
   .dbtn svg{width:20px;height:20px;fill:currentColor;opacity:.92}
   .dbtn span.t{font-family:var(--round);font-size:12px;line-height:1;letter-spacing:.01em;opacity:.96}
   .dbtn.small{flex:0 0 76px}
@@ -310,7 +316,7 @@
   .dbtn.gold .ad[hidden]{display:none}
   .dbtn.gold.cool{filter:grayscale(.55) brightness(.92)}
   .dbtn.off{filter:grayscale(.7) brightness(.9);opacity:.82}
-  @keyframes pen{0%,100%{color:#fff}40%{color:#FF8A8A}}
+  @keyframes pen{0%,100%{color:#16314C}40%{color:#D8443F}}
   .timer.pen b{animation:pen .45s ease}
   #timerBox.pen{border-color:rgba(255,130,130,.75)}
 
@@ -594,7 +600,7 @@
     </button>
     <button id="hintBtn" class="dbtn gold" aria-label="힌트 (전면 광고를 본 뒤 표시)">
       <img id="hintIco" src="assets/ico_magnify.webp" alt="">
-      <span class="t">힌트</span><span id="hintAd" class="ad" hidden>AD</span>
+      <span class="t" id="hintTxt">힌트</span><span id="hintAd" class="ad" hidden>AD</span>
     </button>
   </footer>
 </section>
@@ -625,41 +631,11 @@
       <div class="cell"><b id="clBest">0:00</b><span>최고 기록</span></div>
     </div>
     <div class="actions">
-      <button id="nextBtn" class="btn">다음 그림<span id="nextAd" class="ad" hidden>AD</span></button>
+      <button id="nextBtn" class="btn"><span id="nextTxt">다음 그림</span><span id="nextAd" class="ad" hidden>AD</span></button>
       <div class="row2">
         <button id="againBtn" class="btn ghost">다시</button>
         <button id="homeBtn" class="btn ghost">목록</button>
       </div>
-    </div>
-  </div>
-</div>
-
-<!-- ══ 다음 그림 전면 광고 안내 (광고가 있는 토스 빌드에서만 뜸) ══ -->
-<div id="nextCta" class="ov" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="nextCtaTitle">
-    <button id="nextCtaX" class="xbtn" aria-label="닫기">✕</button>
-    <span class="eyebrow">NEXT STAGE · AD</span>
-    <h2 id="nextCtaTitle">다음 그림으로 갈까요?</h2>
-    <p class="body">짧은 전면 광고 한 편을 본 뒤, 바로 다음 그림이 시작돼요.</p>
-    <div class="cta-ad"><img src="assets/ico_trophy.webp" style="width:15px;height:15px" alt="">전면 광고 1회</div>
-    <div class="actions">
-      <button id="nextCtaGo" class="btn">광고 보고 다음 그림</button>
-      <button id="nextCtaNo" class="btn ghost">광고 없이 다음 그림</button>
-    </div>
-  </div>
-</div>
-
-<!-- ══ 힌트 전면 광고 안내 (광고가 있는 토스 빌드에서만 뜸) ══ -->
-<div id="hintCta" class="ov" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hintCtaTitle">
-    <button id="hintCtaX" class="xbtn" aria-label="닫기">✕</button>
-    <span class="eyebrow">HINT · AD</span>
-    <h2 id="hintCtaTitle">광고를 보고 힌트를 볼까요?</h2>
-    <p class="body">짧은 전면 광고가 먼저 재생된 뒤, 못 찾은 곳 한 군데를 3.2초 동안 보여 드려요.</p>
-    <div class="cta-ad"><img src="assets/ico_magnify.webp" style="width:15px;height:15px" alt="">전면 광고 1회</div>
-    <div class="actions">
-      <button id="hintCtaGo" class="btn">광고 보고 힌트 보기</button>
-      <button id="hintCtaNo" class="btn ghost">광고 없이 계속 찾기</button>
     </div>
   </div>
 </div>
@@ -707,7 +683,7 @@
       <div class="tt"><b>효과음</b><small>찾았을 때·클리어 소리</small></div>
       <button id="sndToggle" class="sw on" role="switch" aria-checked="true" aria-label="효과음"></button>
     </div>
-    <p class="body" style="margin-top:12px;font-size:12.5px;color:#9A8A70">틀린그림찾기 · 사진 12스테이지</p>
+    <p class="body" style="margin-top:12px;font-size:12.5px;color:#9A8A70" id="setStageCount">틀린그림찾기 · 사진 8스테이지</p>
     <div class="actions"><button class="btn" data-close="setSheet">닫기</button></div>
   </div>
 </div>
@@ -970,26 +946,28 @@
    좌표계: 320 × 200 (사진은 720 × 450, 같은 16:10 비율).
    spots[i].r 은 320 좌표계 반경. 탭 판정은 (x,y) 반경 r+7.
    사진은 art/d<n>a.jpg(원본) · art/d<n>b.jpg(다른 그림).
+
+   2026-12-14: 밝은 낮 실사 사진 8종으로 전면 교체(어두운 밤·실내 사진 폐기).
    ───────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
   var SC = [
-    { key:'cafe', name:'아늑한 북카페', level:'쉬움', order:1, a:'art/d1a.jpg', b:'art/d1b.jpg',
-      spots:[{x:109.0,y:149.7,r:7.8}, {x:171.9,y:142.5,r:11.3}, {x:139.6,y:160.9,r:12.0}, {x:128.9,y:23.8,r:12.5}, {x:228.0,y:34.9,r:7.0}] },
-    { key:'camp', name:'별밤 캠핑장', level:'쉬움', order:2, a:'art/d2a.jpg', b:'art/d2b.jpg',
-      spots:[{x:276.8,y:76.2,r:12.5}, {x:238.3,y:142.3,r:17.0}, {x:57.1,y:141.9,r:12.3}, {x:144.5,y:133.9,r:13.8}, {x:273.8,y:164.5,r:13.1}] },
-    { key:'living', name:'고양이의 거실', level:'보통', order:3, a:'art/d3a.jpg', b:'art/d3b.jpg',
-      spots:[{x:305.1,y:110.5,r:9.5}, {x:200.4,y:76.8,r:7.0}, {x:163.0,y:79.0,r:11.0}, {x:151.7,y:24.6,r:7.0}, {x:260.3,y:133.5,r:7.0}, {x:224.4,y:70.6,r:7.0}] },
-    { key:'snack', name:'심야 포장마차', level:'보통', order:4, a:'art/d4a.jpg', b:'art/d4b.jpg',
-      spots:[{x:189.3,y:35.9,r:7.8}, {x:141.2,y:154.2,r:8.8}, {x:169.5,y:113.3,r:7.0}, {x:67.8,y:84.7,r:12.8}, {x:118.0,y:98.8,r:11.6}, {x:208.8,y:102.6,r:17.0}] },
-    { key:'sea', name:'바닷가 등대 마을', level:'보통', order:5, a:'art/d5a.jpg', b:'art/d5b.jpg',
-      spots:[{x:274.8,y:54.8,r:7.5}, {x:112.6,y:173.0,r:7.0}, {x:132.4,y:135.1,r:12.5}, {x:52.7,y:178.4,r:17.0}, {x:289.7,y:55.8,r:7.4}, {x:57.3,y:131.9,r:17.0}] },
-    { key:'xmas', name:'크리스마스 거실', level:'어려움', order:6, a:'art/d6a.jpg', b:'art/d6b.jpg',
-      spots:[{x:193.7,y:148.0,r:17.0}, {x:244.5,y:116.3,r:11.4}, {x:91.2,y:72.6,r:7.8}, {x:77.1,y:17.1,r:13.0}, {x:280.5,y:168.3,r:12.8}, {x:149.7,y:83.7,r:7.0}, {x:150.1,y:119.4,r:7.0}] },
-    { key:'shop', name:'빈티지 문구점', level:'어려움', order:7, a:'art/d7a.jpg', b:'art/d7b.jpg',
-      spots:[{x:234.0,y:64.1,r:14.0}, {x:123.3,y:20.4,r:12.6}, {x:25.2,y:124.0,r:13.9}, {x:291.1,y:115.7,r:17.0}, {x:134.0,y:123.0,r:11.5}, {x:232.8,y:126.6,r:10.3}, {x:286.7,y:47.2,r:17.0}] },
-    { key:'desk', name:'셰프의 주방', level:'어려움', order:8, a:'art/d8a.jpg', b:'art/d8b.jpg',
-      spots:[{x:94.8,y:36.3,r:7.8}, {x:278.0,y:63.7,r:10.5}, {x:242.1,y:42.3,r:17.0}, {x:268.1,y:132.9,r:13.4}, {x:60.9,y:97.4,r:7.0}, {x:128.3,y:172.2,r:17.0}, {x:196.9,y:172.2,r:17.0}] },
+    { key:'brunch', name:'아침 브런치', level:'쉬움', order:1, a:'art/d1a.jpg', b:'art/d1b.jpg',
+      spots:[{x:284.5,y:60.5,r:17.0}, {x:221.9,y:86.7,r:17.0}, {x:123.1,y:109.9,r:7.0}, {x:59.7,y:134.6,r:17.0}, {x:203.8,y:148.2,r:17.0}] },
+    { key:'beach', name:'바다 피크닉', level:'쉬움', order:2, a:'art/d2a.jpg', b:'art/d2b.jpg',
+      spots:[{x:106.9,y:58.5,r:17.0}, {x:58.5,y:143.1,r:17.0}, {x:130.6,y:169.2,r:11.4}, {x:180.6,y:177.4,r:11.9}, {x:228.0,y:175.4,r:13.8}] },
+    { key:'fruit', name:'과일 바구니', level:'쉬움', order:3, a:'art/d3a.jpg', b:'art/d3b.jpg',
+      spots:[{x:43.0,y:115.9,r:17.0}, {x:242.1,y:80.6,r:17.0}, {x:268.3,y:139.1,r:17.0}, {x:43.0,y:58.3,r:17.0}, {x:210.8,y:120.2,r:13.8}] },
+    { key:'park', name:'공원과 강아지', level:'보통', order:4, a:'art/d4a.jpg', b:'art/d4b.jpg',
+      spots:[{x:69.2,y:116.5,r:7.0}, {x:238.1,y:82.7,r:17.0}, {x:66.6,y:173.4,r:17.0}, {x:282.5,y:24.2,r:17.0}, {x:213.9,y:18.1,r:16.3}, {x:282.5,y:116.9,r:17.0}] },
+    { key:'hanok', name:'한옥 찻상', level:'보통', order:5, a:'art/d5a.jpg', b:'art/d5b.jpg',
+      spots:[{x:132.2,y:119.8,r:17.0}, {x:144.3,y:160.5,r:10.6}, {x:158.6,y:148.4,r:10.0}, {x:245.5,y:148.6,r:8.4}, {x:40.4,y:114.9,r:17.0}, {x:38.9,y:146.0,r:12.6}] },
+    { key:'bakery', name:'베이커리', level:'보통', order:6, a:'art/d6a.jpg', b:'art/d6b.jpg',
+      spots:[{x:41.4,y:44.4,r:17.0}, {x:139.2,y:66.5,r:13.8}, {x:256.6,y:71.0,r:9.0}, {x:68.4,y:144.6,r:17.0}, {x:197.7,y:159.3,r:14.4}, {x:268.3,y:161.3,r:17.0}] },
+    { key:'harbor', name:'항구 마을', level:'어려움', order:7, a:'art/d7a.jpg', b:'art/d7b.jpg',
+      spots:[{x:247.8,y:73.2,r:7.5}, {x:197.7,y:131.5,r:7.0}, {x:97.9,y:113.4,r:15.9}, {x:42.9,y:129.6,r:14.7}, {x:141.2,y:117.9,r:17.0}, {x:205.3,y:106.4,r:7.2}] },
+    { key:'sunnyroom', name:'거실의 고양이', level:'어려움', order:8, a:'art/d8a.jpg', b:'art/d8b.jpg',
+      spots:[{x:75.1,y:142.7,r:9.3}, {x:42.6,y:136.1,r:13.9}, {x:41.4,y:92.7,r:17.0}, {x:262.3,y:12.1,r:17.0}, {x:271.4,y:152.0,r:17.0}, {x:270.4,y:165.1,r:17.0}] },
   ];
 
   window.SD = { W: 320, H: 200, scenes: SC };
@@ -1034,7 +1012,7 @@
   ];
   var TIMEOUT = 6000;      // stages.json 하나당
   var IMG_TIMEOUT = 7000;  // 새 스테이지 그림 확인
-  var CACHE_KEY = 'sd_remote_v1';
+  var CACHE_KEY = 'sd_remote_v2';   // 2026-12-14: 어두운 원격 스테이지 캐시 비우기
   var LEVELS = { '쉬움': 1, '보통': 1, '어려움': 1 };
 
   var busy = false;
@@ -1684,8 +1662,6 @@
   }
 
   function startStage(i) {
-    closeHintCtaAll();
-    closeNextCta();
     if (i < 0 || i >= SC.length) i = 0;
     st.idx = i;
     st.found = []; st.mistakes = 0; st.hintUsed = false; st.combo = 0;
@@ -1949,7 +1925,7 @@
   function openSheet(id) {
     sheets.forEach(function (s) { if ($(s)) $(s).hidden = (s !== id); });
     if (id === 'recSheet') paintRecords();
-    if (id === 'setSheet') paintSoundToggle();
+    if (id === 'setSheet') { paintSoundToggle(); var c = $('setStageCount'); if (c) c.textContent = '틀린그림찾기 · 사진 ' + SC.length + '스테이지'; }
     var el = $(id);
     if (el) el.hidden = false;
   }
@@ -2166,73 +2142,46 @@
   $('muteBtn').addEventListener('click', toggleSound);
   if ($('sndToggle')) $('sndToggle').addEventListener('click', toggleSound);
 
-  /* ── 힌트 버튼 / 전면 광고 안내 ─────────────────── */
+  /* ── 힌트 버튼 / 전면 광고 ─────────────────────
+   * 2026-12-14: '광고 없이 계속 찾기' 안내 시트를 없앴다. 광고가 준비돼 있으면 버튼에
+   * '광고 보고 힌트' + AD 배지가 붙고, 누르면 곧바로 전면 광고 1편 뒤에 힌트를 보여 준다.
+   * 광고가 없거나 아직 로딩 전이면 버튼은 '힌트'로 돌아가고 배지도 숨겨, 배지와 동작이 어긋나지 않게 한다. */
   $('hintBtn').addEventListener('click', function () {
     if (!st.running || st.solved) return;
-    if (adsReady()) { openHintCta(); return; }
+    if (adsReady() && window.SpotAds && typeof window.SpotAds.hint === 'function') {
+      window.SpotAds.hint(doHint);
+      return;
+    }
     doHint();
   });
 
-  var hintCta = $('hintCta');
   function adsReady() {
     try {
       return !!(window.SpotAds && typeof window.SpotAds.ready === 'function' && window.SpotAds.ready());
     } catch (e) { return false; }
   }
-  function closeHintCta() { if (hintCta) hintCta.hidden = true; }
-  function closeHintCtaAll() { closeHintCta(); }
-  function openHintCta() { if (hintCta) hintCta.hidden = false; }
 
-  if ($('hintCtaGo')) {
-    $('hintCtaGo').addEventListener('click', function () {
-      closeHintCta();
-      if (!st.running || st.solved) return;
-      if (window.SpotAds && typeof window.SpotAds.hint === 'function') window.SpotAds.hint(doHint);
-      else doHint();
-    });
-  }
-  if ($('hintCtaNo')) $('hintCtaNo').addEventListener('click', closeHintCta);
-  if ($('hintCtaX')) $('hintCtaX').addEventListener('click', closeHintCta);
-  if (hintCta) hintCta.addEventListener('click', function (e) { if (e.target === hintCta) closeHintCta(); });
-
-  /* ── 다음 그림 전면 광고 안내 ───────────────────
-   * 클리어 화면의 '다음 그림' 버튼에 AD 배지를 달고, 누르면 먼저 확인 시트로 묻는다.
-   * 광고가 준비되지 않았거나 일반 브라우저면 시트 없이 바로 다음 그림으로 간다.
-   * (2026-12-11: 하단 배너 삭제 후 전면 광고 노출을 이 지점으로 넓혔다) */
-  var nextCta = $('nextCta');
-  function closeNextCta() { if (nextCta) nextCta.hidden = true; }
-  function nextFromCta() {
-    var n = nextCta ? parseInt(nextCta.getAttribute('data-next') || '', 10) : NaN;
-    return isNaN(n) ? 0 : n;
-  }
+  /* ── 다음 그림 전면 광고 ───────────────────────
+   * 클리어 화면의 '다음 그림' 버튼에도 같은 규칙: 준비되면 '광고 보고 다음 그림' + AD 배지,
+   * 누르면 안내 시트 없이 바로 전면 광고 1편 뒤 다음 스테이지. 준비 전이면 그냥 넘어간다. */
   function requestNext() {
     var next = (st.idx + 1) % SC.length;
-    if (!adsReady() || !nextCta) { startStage(next); return; }
-    nextCta.setAttribute('data-next', String(next));
-    nextCta.hidden = false;
+    if (!adsReady() || !window.SpotAds || typeof window.SpotAds.next !== 'function') { startStage(next); return; }
+    window.SpotAds.next(function () { startStage(next); paintAdBadge(); });
   }
-  function goNext(withAd) {
-    var next = nextFromCta();
-    closeNextCta();
-    if (!withAd) { startStage(next); return; }
-    if (window.SpotAds && typeof window.SpotAds.next === 'function') {
-      window.SpotAds.next(function () { startStage(next); paintAdBadge(); });
-    } else {
-      startStage(next);
-    }
-  }
-  if ($('nextCtaGo')) $('nextCtaGo').addEventListener('click', function () { goNext(true); });
-  if ($('nextCtaNo')) $('nextCtaNo').addEventListener('click', function () { goNext(false); });
-  if ($('nextCtaX')) $('nextCtaX').addEventListener('click', closeNextCta);
-  if (nextCta) nextCta.addEventListener('click', function (e) { if (e.target === nextCta) closeNextCta(); });
 
   function paintAdBadge() {
     var ready = !!(window.SpotAds && typeof window.SpotAds.ready === 'function' && window.SpotAds.ready());
     var b = $('hintAd');
     if (b) b.hidden = !ready;
-    /* '다음 그림'에도 같은 배지를 달아 전면 광고가 뜰 수 있음을 미리 알린다 */
+    var ht = $('hintTxt');
+    if (ht) ht.textContent = ready ? '광고 보고 힌트' : '힌트';
+    var hb = $('hintBtn');
+    if (hb) hb.setAttribute('aria-label', ready ? '광고 보고 힌트' : '힌트');
     var nb = $('nextAd');
     if (nb) nb.hidden = !ready;
+    var nt = $('nextTxt');
+    if (nt) nt.textContent = ready ? '광고 보고 다음 그림' : '다음 그림';
     var nbtn = $('nextBtn');
     if (nbtn) nbtn.classList.toggle('adgo', ready);
   }
@@ -2362,5 +2311,5 @@
 })();
 
 </script>
-</body>
+  </body>
 </html>
