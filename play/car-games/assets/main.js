@@ -21,8 +21,18 @@ const MODES = {
   offroad: OffroadMode,
 };
 
-const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-if (isMobile) document.body.classList.add('touch-device');
+const isTouchDevice =
+  /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints || 0) > 1 ||
+  window.matchMedia?.('(pointer: coarse)').matches;
+if (isTouchDevice) document.body.classList.add('touch-device');
+window.addEventListener(
+  'pointerdown',
+  (e) => {
+    if (e.pointerType === 'touch') document.body.classList.add('touch-device');
+  },
+  { passive: true },
+);
 
 function buildGarageCar(id, mats, color) {
   switch (id) {

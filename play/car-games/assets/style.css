@@ -364,9 +364,7 @@ body.touch-device .touch{display:block}
 body:not(.touch-device) .touch{display:none}
 body:not(.touch-device) .stage-hint{display:block}
 
-@media (min-width:901px){
-  .touch{display:none !important}
-}
+/* touch-device class controls .touch visibility across all widths (including tablets >= 901px) */
 
 @media (max-width:900px){
   .lb-inner{padding:calc(7px + var(--safe-t)) 10px calc(6px + var(--safe-b))}
