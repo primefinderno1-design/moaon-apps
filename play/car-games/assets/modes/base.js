@@ -97,6 +97,7 @@ export class BaseMode {
       score,
       stars: o.stars,
       stats: o.stats || [],
+      coins: this.app.lastCoins || 0,
       newBest: newBest && score > 0,
       next: !!o.next,
     });

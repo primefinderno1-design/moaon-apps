@@ -63,11 +63,16 @@ void main() {
   float halo = pow(sd, 90.0) * 0.55 + pow(sd, 9.0) * 0.16;
   col += uSunColor * (disc * 2.4 + halo);
 
-  // stars
+  // stars (round points, subtle)
   if (uStars > 0.0) {
-    vec2 sp = d.xz / max(d.y, 0.08) * 26.0;
-    float st = pow(hash(floor(sp)), 42.0) * smoothstep(0.02, 0.35, d.y);
-    col += vec3(0.85, 0.92, 1.0) * st * uStars * (0.6 + 0.4 * sin(uTime * 2.0 + hash(floor(sp)) * 30.0));
+    vec2 sp = d.xz / max(d.y, 0.1) * 90.0;
+    vec2 cell = floor(sp);
+    vec2 f = fract(sp) - 0.5;
+    float h = hash(cell);
+    float dot0 = smoothstep(0.16, 0.02, length(f));
+    float pick = step(0.985, h);
+    float tw = 0.65 + 0.35 * sin(uTime * 2.2 + h * 40.0);
+    col += vec3(0.85, 0.92, 1.0) * dot0 * pick * tw * uStars * smoothstep(0.02, 0.3, d.y) * 0.9;
   }
 
   // clouds
@@ -289,8 +294,8 @@ export class Input {
     const right = this.down('ArrowRight', 'KeyD') || b.has('right');
     const accel = this.down('ArrowUp', 'KeyW') || b.has('accel');
     const brake = this.down('ArrowDown', 'KeyS') || b.has('brake');
-    const boost = this.down('Space', 'ShiftLeft', 'ShiftRight') || b.has('boost');
-    const drift = this.down('Space', 'KeyJ') || b.has('drift');
+    const boost = this.down('KeyN', 'ControlLeft', 'ControlRight', 'KeyK') || b.has('boost');
+    const drift = this.down('ShiftLeft', 'ShiftRight', 'Space', 'KeyJ') || b.has('drift');
     this.state.steer = (right ? 1 : 0) - (left ? 1 : 0);
     this.state.throttle = accel ? 1 : 0;
     this.state.brake = brake ? 1 : 0;

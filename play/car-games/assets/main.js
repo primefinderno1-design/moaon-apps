@@ -1,10 +1,10 @@
 import * as THREE from '../libs/three.module.min.js';
-import { createRenderer, buildSky, makeEnvMap, addSun, Input, SpeedLines, Shake, followSun, addFog } from './core/engine.js';
-import { carMaterials, buildSportCar, buildPoliceCar, buildMonsterTruck } from './core/cars.js';
-import { ParticleField, NitroFlame } from './core/fx.js';
-import { UI, CAR_INFO, PAINTS, loadRecords, saveRecords } from './ui.js';
+import { createRenderer, buildSky, makeEnvMap, addSun, Input, SpeedLines, Shake, addFog } from './core/engine.js';
+import { carMaterials, buildFormulaCar, buildDrifter, buildSportCar, buildPoliceCar, buildMonsterTruck, makeContactShadow } from './core/cars.js';
+import { ParticleField } from './core/fx.js';
+import { UI, CARS, PAINTS, loadSave, saveSave, carById, powersFromStats } from './ui.js';
 import { Sound } from './core/audio.js';
-import { glowSprite, addGlow, rand, clamp } from './core/util.js';
+import { glowSprite, addGlow, rand, clamp, glowTexture } from './core/util.js';
 import { HighwayMode } from './modes/highway.js';
 import { PoliceMode } from './modes/police.js';
 import { OffroadMode } from './modes/offroad.js';
@@ -12,218 +12,267 @@ import { OffroadMode } from './modes/offroad.js';
 const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 if (isMobile) document.body.classList.add('touch-device');
 
-/* ================================================================ LOBBY */
+function buildGarageCar(id, mats, color) {
+  switch (id) {
+    case 'formula':
+      return buildFormulaCar(mats, color);
+    case 'drifter':
+      return buildDrifter(mats, color);
+    case 'police':
+      return buildPoliceCar(mats, color);
+    case 'monster':
+      return buildMonsterTruck(mats, color);
+    default:
+      return buildSportCar(mats, color);
+  }
+}
 
-class LobbyScene {
+/* ================================================================ GARAGE */
+
+class GarageScene {
   constructor(app) {
     this.app = app;
-    this.kind = 'lobby';
+    this.kind = 'garage';
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
-    this.camera.position.set(0, 1.85, 7.6);
-    this.camera.lookAt(0, 1.0, 0);
+    this.camera = new THREE.PerspectiveCamera(40, 1, 0.1, 500);
+    this.camera.position.set(0, 1.7, 9);
 
     this.sky = buildSky({
       top: '#02040a',
-      mid: '#08101f',
-      bottom: '#14203a',
-      sunColor: '#6fa8ff',
-      sunDir: [-0.4, 0.35, -0.9],
-      sunSize: 0.4,
-      clouds: 0.1,
-      stars: 0.7,
-      haze: 0.2,
+      mid: '#070d1a',
+      bottom: '#101a30',
+      sunColor: '#7fb6ff',
+      sunDir: [-0.4, 0.32, -0.9],
+      sunSize: 0.35,
+      clouds: 0.08,
+      stars: 0.8,
+      haze: 0.18,
     });
     this.scene.add(this.sky);
-    addFog(this.scene, 0x060a12, 12, 60);
+    addFog(this.scene, 0x05070d, 16, 70);
     this.env = makeEnvMap(app.renderer, this.sky);
 
     const { sun } = addSun(this.scene, {
-      color: 0xfff1dc,
-      intensity: 3.4,
-      pos: [7, 11, 9],
-      shadow: 9,
+      color: 0xfff2e0,
+      intensity: 3.6,
+      pos: [6, 12, 8],
+      shadow: 10,
       map: isMobile ? 1024 : 2048,
-      ambient: 0.85,
+      ambient: 0.9,
       sky: 0x9ec4ff,
-      ground: 0x0d1420,
+      ground: 0x0b1018,
     });
-    this.key = new THREE.DirectionalLight(0xffffff, 1.9);
-    this.key.position.set(7, 8, 9);
-    this.scene.add(this.key);
-    this.rim = new THREE.DirectionalLight(0x5fb8ff, 2.2);
-    this.rim.position.set(-7, 5, -8);
+    sun.shadow.camera.far = 44;
+    sun.position.set(5, 12, 7);
+    sun.target.position.set(0, 0.7, 0);
+    this.sun = sun;
+
+    this.rim = new THREE.DirectionalLight(0x5fb8ff, 2.6);
+    this.rim.position.set(-8, 6, -7);
     this.scene.add(this.rim);
-    sun.shadow.camera.far = 40;
-    sun.position.set(5, 11, 7);
-    sun.target.position.set(0, 0.6, 0);
+    this.warm = new THREE.DirectionalLight(0xffa860, 1.1);
+    this.warm.position.set(7, 3.5, 5);
+    this.scene.add(this.warm);
 
-    // rim lights
-    const rimA = new THREE.SpotLight(0x53c8ff, 90, 22, 0.55, 0.5, 1.6);
-    rimA.position.set(-6, 5.4, -3.2);
-    rimA.target.position.set(0, 0.8, 0);
-    this.scene.add(rimA, rimA.target);
-    const rimB = new THREE.SpotLight(0xffa64d, 55, 22, 0.5, 0.55, 1.5);
-    rimB.position.set(6.4, 4.6, 4.2);
-    rimB.target.position.set(0, 0.8, 0);
-    this.scene.add(rimB, rimB.target);
+    const cone = new THREE.SpotLight(0xffffff, 80, 26, 0.44, 0.7, 1.5);
+    cone.position.set(0, 10.5, 3.2);
+    cone.target.position.set(0, 0.6, 0);
+    this.scene.add(cone, cone.target);
 
-    // glossy turntable floor
+    // glossy studio floor
     const floor = new THREE.Mesh(
-      new THREE.CircleGeometry(14, 48),
-      new THREE.MeshStandardMaterial({ color: 0x070b12, metalness: 0.95, roughness: 0.2, envMap: this.env, envMapIntensity: 1.1 })
+      new THREE.CircleGeometry(20, 64),
+      new THREE.MeshStandardMaterial({
+        color: 0x060a11,
+        metalness: 0.95,
+        roughness: 0.18,
+        envMap: this.env,
+        envMapIntensity: 1.15,
+      })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     this.scene.add(floor);
 
-    const platform = new THREE.Group();
-    this.platform = platform;
-    this.scene.add(platform);
+    // turntable
+    this.platform = new THREE.Group();
+    this.scene.add(this.platform);
     const disc = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.55, 3.7, 0.22, 64),
-      new THREE.MeshStandardMaterial({ color: 0x1a2438, metalness: 0.95, roughness: 0.18, envMap: this.env, envMapIntensity: 1.25 })
+      new THREE.CylinderGeometry(3.5, 3.75, 0.24, 72),
+      new THREE.MeshStandardMaterial({ color: 0x22304a, metalness: 0.94, roughness: 0.14, envMap: this.env, envMapIntensity: 1.6 })
     );
-    disc.position.y = 0.11;
+    disc.position.y = 0.12;
     disc.receiveShadow = true;
     disc.castShadow = true;
-    platform.add(disc);
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(3.62, 0.035, 8, 96),
-      new THREE.MeshBasicMaterial({ color: 0x6fd8ff })
-    );
+    this.platform.add(disc);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(3.58, 0.03, 8, 110), new THREE.MeshBasicMaterial({ color: 0x6fd8ff }));
     ring.rotation.x = Math.PI / 2;
-    ring.position.y = 0.23;
-    platform.add(ring);
+    ring.position.y = 0.25;
+    this.platform.add(ring);
+    this.ring = ring;
     const ring2 = new THREE.Mesh(
-      new THREE.TorusGeometry(3.2, 0.012, 6, 96),
-      new THREE.MeshBasicMaterial({ color: 0x2f6bff, transparent: true, opacity: 0.65 })
+      new THREE.TorusGeometry(3.15, 0.012, 6, 110),
+      new THREE.MeshBasicMaterial({ color: 0x2f6bff, transparent: true, opacity: 0.6 })
     );
     ring2.rotation.x = Math.PI / 2;
-    ring2.position.y = 0.235;
-    platform.add(ring2);
-    this.ring = ring;
+    ring2.position.y = 0.255;
+    this.platform.add(ring2);
     this.ring2 = ring2;
 
-    // floor glow under the car
-    const glowTex = glowSprite(0x3f8cff, 1, 1).material.map || null;
     const glow = new THREE.Mesh(
-      new THREE.CircleGeometry(6.2, 40),
-      new THREE.MeshBasicMaterial({ color: 0x3f8cff, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false })
+      new THREE.CircleGeometry(6.4, 44),
+      new THREE.MeshBasicMaterial({ color: 0x3f8cff, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false })
     );
     glow.rotation.x = -Math.PI / 2;
-    glow.position.y = 0.045;
+    glow.position.y = 0.05;
     this.scene.add(glow);
 
-    // dust motes
     this.motes = new ParticleField(120, { additive: true });
-    this.motes.setProj(600);
+    this.motes.setProj(620);
     this.scene.add(this.motes.points);
-    for (let i = 0; i < 90; i++) {
-      this.motes.spawn(rand(-9, 9), rand(0.2, 6), rand(-9, 9), {
-        vx: rand(-0.06, 0.06),
-        vy: rand(0.02, 0.16),
-        vz: rand(-0.06, 0.06),
-        size: rand(0.12, 0.4),
+    for (let i = 0; i < 80; i++) {
+      this.motes.spawn(rand(-9, 9), rand(0.2, 7), rand(-9, 9), {
+        vx: rand(-0.05, 0.05),
+        vy: rand(0.02, 0.14),
+        vz: rand(-0.05, 0.05),
+        size: rand(0.1, 0.34),
         color: 0x9fd6ff,
         life: rand(3, 8),
         gravity: 0.02,
         drag: 0.2,
-        alpha: 0.5,
+        alpha: 0.45,
       });
     }
 
-    // cars
-    this.mats = carMaterials(this.env);
-    this.cars = {};
-    const sport = buildSportCar(this.mats, app.paintColor);
-    const police = buildPoliceCar(this.mats);
-    const truck = buildMonsterTruck(this.mats, app.paintColor);
-    for (const [k, c] of Object.entries({ sport, police, truck })) {
-      if (c.pool) c.pool.visible = false;
-      c.group.rotation.y = -Math.PI * 0.72;
-      c.group.position.y = 0.24;
-      c.group.scale.setScalar(0.94);
-      c.group.visible = false;
-      this.platform.add(c.group);
-      this.cars[k] = c;
+    addGlow(this.scene, 0x2f7cff, 11, -9, 4.4, -8, 0.15);
+    addGlow(this.scene, 0xff8a3d, 9, 9, 3.4, -6, 0.11);
+
+    // studio side light bars
+    const barMat = new THREE.MeshBasicMaterial({ color: 0x9fd0ff, transparent: true, opacity: 0.35 });
+    const barMat2 = new THREE.MeshBasicMaterial({ color: 0xffc38a, transparent: true, opacity: 0.28 });
+    for (const [x, z, mat] of [[-7.5, -6.5, barMat], [7.5, -5.5, barMat2]]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 7.5, 0.16), mat);
+      bar.position.set(x, 3.75, z);
+      this.scene.add(bar);
+      const halo = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.2, 9),
+        new THREE.MeshBasicMaterial({ map: glowTexture(), color: mat.color, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      halo.position.set(x, 4, z + 0.2);
+      this.scene.add(halo);
     }
-    this.order = ['sport', 'police', 'truck'];
-    this.idx = 0;
-    this.show('sport');
+
+    this.mats = carMaterials(this.env);
+    this.car = null;
+    this.id = null;
+    this.color = 0xd21f2c;
     this.t = 0;
-    this.swapT = 0;
-    this.rot = 0;
-    this.targetRot = 0;
-
-    // spotlight cones
-    this.cone = new THREE.SpotLight(0xffffff, 60, 26, 0.42, 0.65, 1.4);
-    this.cone.position.set(0, 9.5, 3.5);
-    this.cone.target.position.set(0, 0.8, 0);
-    this.scene.add(this.cone, this.cone.target);
-    this.cone.castShadow = false;
-
-    addGlow(this.scene, 0x2f7cff, 10, -8, 4.5, -8, 0.16);
-    addGlow(this.scene, 0xff8a3d, 8, 8.5, 3.6, -6, 0.12);
+    this.rot = -0.35;
+    this.targetRot = -0.35;
+    this.autoSpin = true;
+    this.drag = null;
+    this.pop = 0;
   }
 
-  show(key) {
-    this.current = key;
-    for (const [k, c] of Object.entries(this.cars)) c.group.visible = k === key;
-    const info = CAR_INFO[key];
-    this.app.ui.el.carName.textContent = info.name;
-    this.app.ui.el.carSub.textContent = info.sub;
-    document.getElementById('barSpeed').style.width = `${info.speed}%`;
-    document.getElementById('barGrip').style.width = `${info.grip}%`;
-    document.getElementById('barPower').style.width = `${info.power}%`;
+  setCar(id, color) {
+    if (this.car && this.id === id && this.color === color) return;
+    if (this.car) {
+      this.platform.remove(this.car.group);
+      disposeObject(this.car.group);
+    }
+    this.id = id;
+    this.color = color;
+    const car = buildGarageCar(id, this.mats, color);
+    car.group.rotation.y = 0;
+    if (car.pool) car.pool.visible = false;
+    this.platform.add(car.group);
+    this.car = car;
+    this.pop = 1;
+    // frame the camera on the actual model size (ignore helper planes in the group)
+    this.carRadius = Math.max(car.width, car.length) * 0.5;
+    this.carHeight = car.height || 1.2;
+    this.carWidth = car.width;
+    this.carLong = car.length;
+    this.resize(1, 1);
   }
 
   setPaint(color) {
-    this.cars.sport.mats.paint.color.setHex(color);
-    this.cars.truck.mats.paint.color.setHex(color);
+    this.color = color;
+    if (this.car) this.car.mats.paint.color.setHex(color);
   }
 
   resize(w, h) {
-    const aspect = w / h;
+    const host = this.app.canvas.parentElement;
+    const pw = (host && host.clientWidth) || w || 1;
+    const ph = (host && host.clientHeight) || h || 1;
+    const aspect = pw / ph;
     this.camera.aspect = aspect;
-    const narrow = aspect < 1.35;
-    this.camera.fov = narrow ? 42 : 40;
-    this.camera.position.set(0, narrow ? 2.0 : 1.8, narrow ? 12.2 : 9.2);
-    this.camera.lookAt(0, 1.02, 0);
+    const CH = this.carHeight || 1.2;
+    const CW = this.carWidth || 2.0;
+    const CL = this.carLong || 4.5;
+    this.camera.fov = 41;
+    // fit the model inside the stage for both landscape and portrait
+    const vFov = (this.camera.fov * Math.PI) / 180;
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+    const halfW = (Math.max(CW, CL) / 2) * 1.06;
+    const halfH = CH / 2 + 0.12;
+    const dist = Math.max(halfW / Math.tan(hFov / 2), halfH / Math.tan(vFov / 2)) * 1.08 + 0.35;
+    this.camera.position.set(0, CH * 0.78 + 0.62, dist);
+    this.lookY0 = CH * 0.3 + 0.1;
+    this.camera.lookAt(0, this.lookY0, 0);
     this.camera.updateProjectionMatrix();
     this.camBaseY = this.camera.position.y;
+    this.camBaseZ = this.camera.position.z;
+    this.lookY = this.lookY0;
   }
 
   update(dt) {
     this.t += dt;
-    this.rot += dt * 0.34;
+    if (this.autoSpin && !this.drag) this.targetRot += dt * 0.26;
+    this.rot += (this.targetRot - this.rot) * Math.min(1, dt * 6);
     this.platform.rotation.y = this.rot;
-    const pulse = 0.75 + Math.sin(this.t * 1.8) * 0.25;
-    this.ring.material.color.setHSL(0.55, 0.9, 0.55 + pulse * 0.12);
-    this.ring2.material.opacity = 0.35 + pulse * 0.35;
-    this.cars.sport.tailGlow.material.opacity = 0.3 + pulse * 0.2;
-    this.cars.police.updateBar(this.t, true);
-    this.camera.position.y = (this.camBaseY || 1.9) + Math.sin(this.t * 0.5) * 0.02;
-    this.camera.lookAt(0, 1.0, 0);
-    // swap car on the far side of the turntable
-    this.swapT += dt;
-    if (this.swapT > 6.2) {
-      const phase = ((this.rot % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-      if (phase > Math.PI * 0.95 && phase < Math.PI * 1.35) {
-        this.swapT = 0;
-        this.idx = (this.idx + 1) % this.order.length;
-        this.show(this.order[this.idx]);
+    const pulse = 0.72 + Math.sin(this.t * 1.7) * 0.28;
+    this.ring.material.color.setHSL(0.55, 0.9, 0.52 + pulse * 0.14);
+    this.ring2.material.opacity = 0.3 + pulse * 0.35;
+    if (this.car) {
+      this.car.update?.(this.t, 0);
+      if (this.car.updateBar) this.car.updateBar(this.t, this.id === 'police');
+      if (this.pop > 0) {
+        this.pop = Math.max(0, this.pop - dt * 2.4);
+        const sc = 1 + Math.sin(this.pop * Math.PI) * 0.06;
+        this.car.group.scale.setScalar(sc);
+      } else {
+        this.car.group.scale.setScalar(1);
       }
     }
+    this.camera.position.y = (this.camBaseY || 1.8) + Math.sin(this.t * 0.5) * 0.02;
+    this.camera.lookAt(0, this.lookY || 0.5, 0);
     this.motes.update(dt);
   }
 
   dispose() {
-    disposeScene(this.scene, [this.env]);
+    if (this.car) disposeObject(this.car.group);
+    disposeObject(this.scene, [this.env]);
   }
 }
 
-/* ================================================================ APP */
+function disposeObject(root, keep = []) {
+  const keepSet = new Set(keep);
+  root.traverse?.((o) => {
+    if (o.geometry) o.geometry.dispose();
+    const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+    for (const m of mats) {
+      for (const k in m) {
+        const v = m[k];
+        if (v && v.isTexture && !keepSet.has(v)) v.dispose();
+      }
+      m.dispose();
+    }
+  });
+  if (root !== undefined && root.parent) root.parent.remove(root);
+}
+
+/* =================================================================== APP */
 
 class App {
   constructor() {
@@ -233,21 +282,24 @@ class App {
     this.ui = new UI(this);
     this.input = new Input();
     this.speedLines = new SpeedLines(document.getElementById('fx'));
-    this.records = loadRecords();
-    this.paintIdx = Number(localStorage.getItem('turbodrive.paint') || 0);
-    this.paintColor = PAINTS[this.paintIdx % PAINTS.length].color;
+    this.save = loadSave();
     this.mode = null;
     this.sceneObj = null;
     this.fxIntensity = 0;
     this.last = performance.now();
     this.renderer.info.autoReset = true;
+    this.lastCoins = 0;
 
-    this.buildSwatches();
-    this.ui.updateLobbyRecords(this.records);
+    this.applyCarSelection(this.save.carId || 'sport');
+
+    this.ui.buildCarStrip((id) => this.pickCar(id));
+    this.ui.updateLobbyRecords(this.save.records);
+    this.refreshGarageUI();
 
     this.hostStage();
-    this.lobby = new LobbyScene(this);
-    this.setScene(this.lobby);
+    this.garage = new GarageScene(this);
+    this.setScene(this.garage);
+    this.garage.setCar(this.car.id, this.carColor);
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(document.getElementById('app'));
@@ -255,16 +307,23 @@ class App {
 
     this.input.on('pause', () => this.onPauseKey());
     document.getElementById('soundBtn').addEventListener('click', () => this.toggleSound());
-    this.refreshSoundLabel();
     document.getElementById('soundBtn').addEventListener('pointerdown', () => this.sound.ensure(), { once: true });
+    this.refreshSoundLabel();
+
+    document.getElementById('carPrev').addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.cycleCar(-1);
+    });
+    document.getElementById('carNext').addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.cycleCar(1);
+    });
 
     document.querySelectorAll('.mode-card').forEach((card) => {
       card.addEventListener('click', () => this.startMode(card.dataset.mode));
-      card.addEventListener('mouseenter', () => {
-        const key = card.dataset.mode === 'highway' ? 'sport' : card.dataset.mode === 'police' ? 'police' : 'truck';
-        this.lobby.show(key);
-      });
     });
+
+    this.bindStageDrag();
 
     document.getElementById('resumeBtn').addEventListener('click', () => this.mode?.resume());
     document.getElementById('restartBtn').addEventListener('click', () => this.restart());
@@ -282,27 +341,89 @@ class App {
     requestAnimationFrame(this.loop);
   }
 
-  buildSwatches() {
-    const box = document.getElementById('swatches');
-    box.innerHTML = '';
-    PAINTS.forEach((p, i) => {
-      const b = document.createElement('button');
-      b.className = 'sw' + (i === this.paintIdx % PAINTS.length ? ' on' : '');
-      b.style.background = `radial-gradient(circle at 35% 28%, #ffffffbb, ${p.css} 52%, #00000066 100%)`;
-      b.title = p.name;
-      b.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this.paintIdx = i;
-        this.paintColor = p.color;
-        localStorage.setItem('turbodrive.paint', String(i));
-        box.querySelectorAll('.sw').forEach((x) => x.classList.remove('on'));
-        b.classList.add('on');
-        this.lobby?.setPaint(this.paintColor);
-        this.mode?.setPaint?.(this.paintColor);
-      });
-      box.appendChild(b);
-    });
+  /* --------------------------------------------------------- car choice */
+
+  applyCarSelection(id) {
+    const car = carById(id);
+    this.car = car;
+    this.paintIdx = this.save.paints?.[car.id] ?? (car.id === 'formula' ? 1 : 0);
+    this.carColor = PAINTS[this.paintIdx % PAINTS.length].color;
+    this.carStats = powersFromStats(car.stats);
   }
+
+  pickCar(id) {
+    const car = carById(id);
+    const unlocked = this.save.unlocked.includes(id);
+    if (!unlocked) {
+      if (this.save.coins >= car.price) {
+        this.save.coins -= car.price;
+        this.save.unlocked.push(id);
+        saveSave(this.save);
+        this.ui.toast(`${car.name} 해금!`, true, 1200);
+        this.sound.coin();
+      } else {
+        this.ui.toast(`코인 ${(car.price - this.save.coins).toLocaleString()} 부족`, false, 1100);
+        return;
+      }
+    }
+    this.save.carId = id;
+    saveSave(this.save);
+    this.applyCarSelection(id);
+    this.refreshGarageUI();
+    this.garage?.setCar(this.car.id, this.carColor);
+  }
+
+  cycleCar(dir) {
+    const idx = CARS.findIndex((c) => c.id === this.car.id);
+    const next = CARS[(idx + dir + CARS.length) % CARS.length];
+    this.pickCar(next.id);
+  }
+
+  refreshGarageUI() {
+    this.ui.buildPaints(this.paintIdx, (i) => this.pickPaint(i));
+    this.ui.setGarage(this.save, this.car);
+    this.ui.setGarage(this.save, this.car);
+  }
+
+  pickPaint(i) {
+    this.paintIdx = i;
+    this.save.paints = this.save.paints || {};
+    this.save.paints[this.car.id] = i;
+    saveSave(this.save);
+    this.carColor = PAINTS[i % PAINTS.length].color;
+    this.garage?.setPaint(this.carColor);
+    this.ui.markPaint(i);
+    this.mode?.setPaint?.(this.carColor);
+  }
+
+  bindStageDrag() {
+    const stage = document.getElementById('stage');
+    if (!stage) return;
+    let last = 0;
+    const down = (e) => {
+      if (!this.garage) return;
+      this.garage.drag = true;
+      last = e.clientX;
+      stage.setPointerCapture?.(e.pointerId);
+    };
+    const move = (e) => {
+      if (!this.garage || !this.garage.drag) return;
+      const dx = e.clientX - last;
+      last = e.clientX;
+      this.garage.targetRot += dx * 0.012;
+    };
+    const up = () => {
+      if (!this.garage) return;
+      this.garage.drag = false;
+    };
+    stage.addEventListener('pointerdown', down);
+    stage.addEventListener('pointermove', move);
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
+    stage.addEventListener('pointerleave', up);
+  }
+
+  /* ------------------------------------------------------------ chrome */
 
   refreshSoundLabel() {
     const on = !this.sound.muted;
@@ -350,11 +471,9 @@ class App {
     this.aspect = aspect;
     this.sceneObj?.resize?.(w, h, aspect);
     this.speedLines.resize();
-    // particle projection scale
     const fov = (this.sceneObj?.camera?.fov ?? 60) * (Math.PI / 180);
-    const proj = h / (2 * Math.tan(fov / 2));
-    this.projScale = proj;
-    this.mode?.setProj?.(proj);
+    this.projScale = h / (2 * Math.tan(fov / 2));
+    this.mode?.setProj?.(this.projScale);
   }
 
   startMode(name, opts = {}) {
@@ -393,8 +512,12 @@ class App {
 
   nextStage() {
     if (!this.mode) return;
-    const stage = (this.mode.stage ?? 0) + 1;
+    const stage = Math.min(2, (this.mode.stage ?? 0) + 1);
     this.ui.hideResult();
+    if (this.mode.name !== 'offroad') {
+      this.startMode(this.mode.name, {});
+      return;
+    }
     this.startMode('offroad', { stage });
   }
 
@@ -404,14 +527,14 @@ class App {
     this.ui.hidePause();
     this.sound.stopEngine();
     this.sound.siren(false);
-    if (this.mode) {
-      this.mode = null;
-    }
+    this.mode = null;
     this.hostStage();
-    this.lobby = new LobbyScene(this);
-    this.setScene(this.lobby);
+    this.garage = new GarageScene(this);
+    this.setScene(this.garage);
+    this.garage.setCar(this.car.id, this.carColor);
     this.ui.showLobby();
-    this.ui.updateLobbyRecords(this.records);
+    this.ui.updateLobbyRecords(this.save.records);
+    this.refreshGarageUI();
     document.getElementById('cinema').classList.remove('on');
     this.fxIntensity = 0;
     this.speedLines.clear();
@@ -424,14 +547,18 @@ class App {
   }
 
   record(name, score, extra = {}) {
-    const r = this.records[name] || { best: 0, plays: 0 };
+    const r = this.save.records[name] || { best: 0, plays: 0 };
     const wasBest = score > (r.best || 0);
     r.best = Math.max(r.best || 0, score);
     r.plays = (r.plays || 0) + 1;
     Object.assign(r, extra);
-    this.records[name] = r;
-    saveRecords(this.records);
-    this.ui.updateLobbyRecords(this.records);
+    this.save.records[name] = r;
+    const coins = Math.max(8, Math.round(score / 90));
+    this.save.coins += coins;
+    this.lastCoins = coins;
+    saveSave(this.save);
+    this.ui.updateLobbyRecords(this.save.records);
+    this.ui.el.coinBank.textContent = this.save.coins.toLocaleString();
     return wasBest;
   }
 
@@ -447,25 +574,6 @@ class App {
     this.speedLines.update(dt, this.fxIntensity);
     requestAnimationFrame(this.loop);
   }
-}
-
-/* --------------------------------------------------------- housekeeping */
-
-const KEEP_TEX = new Set();
-export function disposeScene(scene, keepTextures = []) {
-  const keep = new Set([...KEEP_TEX, ...keepTextures]);
-  scene.traverse((o) => {
-    if (o.geometry) o.geometry.dispose();
-    const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
-    for (const m of mats) {
-      for (const k in m) {
-        const v = m[k];
-        if (v && v.isTexture && !keep.has(v)) v.dispose();
-      }
-      m.dispose();
-    }
-  });
-  scene.clear();
 }
 
 function boot() {

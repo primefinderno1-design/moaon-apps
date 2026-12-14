@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>터보 드라이브 · 고속도로 · 추격전 · 몬스터트럭</title>
-<meta name="description" content="모아온 레이싱 — 3D 고속도로 질주, 경찰차 추격전, 몬스터트럭 오프로드를 한 화면에서. PC·모바일 지원.">
-<meta name="theme-color" content="#070b14">
+<title>터보 드라이브 · 그랑프리 서킷 · 경찰 추격 · 오프로드 랠리</title>
+<meta name="description" content="모아온 레이싱 — 커브·드리프트·니트로가 있는 3D 아케이드 레이싱. 차고에서 차량 5종을 골라 타고 서킷·추격전·랠리를 즐기세요. PC·모바일 지원.">
+<meta name="theme-color" content="#05070d">
 <meta property="og:title" content="터보 드라이브 · 모아온 레이싱">
-<meta property="og:description" content="3D 고속도로 질주 · 경찰차 추격전 · 몬스터트럭 오프로드">
+<meta property="og:description" content="커브·드리프트·니트로 · 차량 5종 · 3개 모드">
 <meta property="og:image" content="assets/art/hero.jpg">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -21,7 +21,7 @@
   <div id="flash"></div>
   <div id="cinema"></div>
 
-  <!-- ================================================== LOBBY -->
+  <!-- ================================================== LOBBY / GARAGE -->
   <section id="lobby" class="screen show">
     <div class="lb-bg"></div>
     <div class="lb-shade"></div>
@@ -29,59 +29,66 @@
       <header class="lb-head">
         <div class="brand"><span class="dot"></span> MOAON GAMES</div>
         <h1><span>터보 드라이브</span></h1>
-        <p class="tagline">3D 고속도로 질주 · 경찰 추격전 · 몬스터트럭 오프로드</p>
+        <p class="tagline">커브 · 드리프트 · 니트로 — 차고에서 머신을 고르고 서킷으로</p>
         <div class="rec-row">
-          <div class="rec"><span>총 최고 기록</span><b id="bestTotal">0</b></div>
+          <div class="rec gold"><span>코인</span><b id="coinBank">0</b></div>
+          <div class="rec"><span>총 최고</span><b id="bestTotal">0</b></div>
           <div class="rec"><span>플레이</span><b id="playCount">0</b><i>회</i></div>
         </div>
       </header>
 
       <div class="lb-body">
-        <div class="stage" id="stage">
-          <div class="stage-frame"></div>
-          <div class="stage-tag"><span></span>GARAGE</div>
-          <div class="stage-info">
-            <div class="car-name" id="carName">볼트 GT</div>
-            <div class="car-sub" id="carSub">하이퍼카 · 최고 320 km/h</div>
-            <div class="bars">
-              <div class="bar"><span>SPEED</span><i><b id="barSpeed" style="width:92%"></b></i></div>
-              <div class="bar"><span>GRIP</span><i><b id="barGrip" style="width:80%"></b></i></div>
-              <div class="bar"><span>POWER</span><i><b id="barPower" style="width:86%"></b></i></div>
+        <div class="garage">
+          <div class="stage" id="stage">
+            <div class="stage-frame"></div>
+            <div class="stage-tag"><span></span>GARAGE</div>
+            <button class="gar-nav prev" id="carPrev" aria-label="이전 차량">‹</button>
+            <button class="gar-nav next" id="carNext" aria-label="다음 차량">›</button>
+            <div class="stage-info">
+              <div class="car-name" id="carName">레드 스팅어</div>
+              <div class="car-sub" id="carSub">밸런스 스포츠카</div>
+              <div class="bars">
+                <div class="bar"><span>SPEED</span><i><b id="barSpeed" style="width:82%"></b></i></div>
+                <div class="bar"><span>ACCEL</span><i><b id="barAccel" style="width:78%"></b></i></div>
+                <div class="bar"><span>HANDLE</span><i><b id="barHandling" style="width:80%"></b></i></div>
+                <div class="bar"><span>NITRO</span><i><b id="barNitro" style="width:74%"></b></i></div>
+              </div>
             </div>
+            <div class="paints" id="paints" aria-label="차량 도색"></div>
+            <div class="stage-hint" id="stageHint">드래그해서 차를 돌려 보세요</div>
           </div>
-          <div class="swatches" id="swatches" aria-label="차량 색상"></div>
-          <div class="stage-hint">차량 색상을 골라 보세요</div>
+          <div class="car-strip" id="carStrip"></div>
         </div>
 
         <div class="modes" id="modes">
           <button class="mode-card" data-mode="highway">
-            <div class="mc-art"><img src="assets/art/mode-highway.jpg" alt="3D 고속도로 질주 배너"></div>
+            <div class="mc-art"><img src="assets/art/mode-highway.jpg" alt="그랑프리 서킷 배너"></div>
             <div class="mc-text">
-              <span class="mc-kicker">MODE 01 · SPEED</span>
-              <h3>3D 고속도로 질주</h3>
-              <p>4차선 고속도로 추월 · 니트로 부스터 · 코인</p>
+              <span class="mc-kicker">MODE 01 · CIRCUIT</span>
+              <h3>그랑프리 서킷</h3>
+              <p>커브·점프대·부스트 패드 · 라이벌 4대 추월</p>
             </div>
             <span class="mc-play">▶</span>
             <span class="mc-best" data-best="highway">최고 0</span>
           </button>
 
           <button class="mode-card" data-mode="police">
-            <div class="mc-art"><img src="assets/art/mode-police.jpg" alt="경찰차 추격전 배너"></div>
+            <div class="mc-art"><img src="assets/art/mode-police.jpg" alt="경찰 추격 탈출 배너"></div>
             <div class="mc-text">
-              <span class="mc-kicker">MODE 02 · DRIFT</span>
-              <h3>경찰차 추격전</h3>
-              <p>네온 시내 드리프트 · 스키드마크 · 생존</p>
+              <span class="mc-kicker">MODE 02 · CHASE</span>
+              <h3>경찰 추격 탈출</h3>
+              <p>네온 야간 도주 · 드리프트로 따돌리기 · 체력</p>
             </div>
             <span class="mc-play">▶</span>
             <span class="mc-best" data-best="police">최고 0</span>
           </button>
 
           <button class="mode-card" data-mode="offroad">
-            <div class="mc-art"><img src="assets/art/mode-offroad.jpg" alt="몬스터트럭 오프로드 배너"></div>
+            <div class="mc-art"><img src="assets/art/mode-offroad.jpg" alt="오프로드 랠리 배너"></div>
             <div class="mc-text">
-              <span class="mc-kicker">MODE 03 · JUMP</span>
-              <h3>몬스터트럭 오프로드</h3>
-              <p>언덕·점프대 · 공중 회전 · 3개 스테이지</p>
+              <span class="mc-kicker">MODE 03 · RALLY</span>
+              <h3>오프로드 랠리</h3>
+              <p>협곡·점프 램프 · 바위 통나무 · 공중 트릭</p>
             </div>
             <span class="mc-play">▶</span>
             <span class="mc-best" data-best="offroad">최고 0</span>
@@ -91,7 +98,7 @@
 
       <footer class="lb-foot">
         <button class="ghost-btn" id="soundBtn"><span id="soundIcon">♪</span> <span id="soundLabel">사운드 켜짐</span></button>
-        <div class="hint"><kbd>←</kbd><kbd>→</kbd> 조향 <kbd>↑</kbd> 가속 <kbd>↓</kbd> 브레이크 <kbd>Space</kbd> 부스터·드리프트</div>
+        <div class="hint"><kbd>←</kbd><kbd>→</kbd> 조향 <kbd>↑</kbd> 가속 <kbd>↓</kbd> 브레이크 <kbd>Shift</kbd> 드리프트 <kbd>N</kbd> 니트로</div>
         <div class="hint mob">화면 아래 버튼으로 조작합니다</div>
       </footer>
     </div>
@@ -102,10 +109,18 @@
     <div class="hud-top">
       <button class="icon-btn" data-act="pause" aria-label="일시정지"><span></span><span></span></button>
       <div class="objective">
-        <span id="objLabel">거리</span>
-        <b id="objValue">0 m</b>
+        <span id="objLabel">랩</span>
+        <b id="objValue">1/2</b>
       </div>
+      <div class="rank" id="rankBadge"><b id="rankNum">1</b><i>위</i></div>
       <div class="coins"><i>◎</i><b id="coinValue">0</b></div>
+    </div>
+
+    <div class="hud-left">
+      <div class="minimap-wrap">
+        <canvas id="minimap" width="160" height="160"></canvas>
+        <div class="lap-tag" id="lapTag">LAP 1/2</div>
+      </div>
     </div>
 
     <div class="hud-right">
@@ -117,20 +132,34 @@
               <stop offset="55%" stop-color="#7aa8ff"/>
               <stop offset="100%" stop-color="#ff5a7a"/>
             </linearGradient>
+            <linearGradient id="rpmGrad" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#59ffc8"/>
+              <stop offset="70%" stop-color="#ffe066"/>
+              <stop offset="100%" stop-color="#ff4d6a"/>
+            </linearGradient>
           </defs>
           <path class="sp-track" d="M30 158 A88 88 0 1 1 170 158" fill="none"/>
           <path class="sp-fill" id="spFill" d="M30 158 A88 88 0 1 1 170 158" fill="none"/>
+          <path class="sp-rpm" id="spRpm" d="M42 150 A74 74 0 1 1 158 150" fill="none"/>
           <g id="spTicks"></g>
           <line class="sp-needle" id="spNeedle" x1="100" y1="100" x2="100" y2="34"/>
           <circle class="sp-hub" cx="100" cy="100" r="7"/>
         </svg>
-        <div class="sp-num"><b id="speedNum">0</b><span>km/h</span></div>
+        <div class="sp-num">
+          <b id="speedNum">0</b>
+          <span>km/h</span>
+          <i class="gear" id="gearNum">1</i>
+        </div>
       </div>
       <div class="nitro">
         <div class="nlabel">NITRO</div>
         <div class="nbar"><i id="nitroFill"></i></div>
       </div>
-      <div class="drift-readout hidden" id="driftReadout"><span>DRIFT</span><b>0</b></div>
+      <div class="health hidden" id="healthWrap">
+        <div class="nlabel">HP</div>
+        <div class="hbar"><i id="healthFill"></i></div>
+      </div>
+      <div class="drift-readout hidden" id="driftReadout"><span>DRIFT</span><b>0</b><i id="comboVal">x1</i></div>
     </div>
 
     <div id="toast" class="toast"></div>
@@ -141,10 +170,10 @@
         <button class="tbtn steer" data-act="right" aria-label="오른쪽">▶</button>
       </div>
       <div class="tright">
-        <button class="tbtn drift hidden" data-act="drift" id="driftBtn">DRIFT</button>
+        <button class="tbtn drift" data-act="drift" id="driftBtn">DRIFT</button>
         <button class="tbtn brake" data-act="brake" aria-label="브레이크">▼</button>
         <button class="tbtn accel" data-act="accel" aria-label="가속">▲</button>
-        <button class="tbtn boost" data-act="boost" aria-label="부스터">N₂O</button>
+        <button class="tbtn boost" data-act="boost" aria-label="니트로">N₂O</button>
       </div>
     </div>
   </div>
@@ -161,7 +190,7 @@
       <div class="sheet-actions">
         <button class="btn primary" id="resumeBtn">계속하기</button>
         <button class="btn" id="restartBtn">다시 시작</button>
-        <button class="btn ghost" id="quitBtn">로비로</button>
+        <button class="btn ghost" id="quitBtn">차고로</button>
       </div>
     </div>
   </section>
@@ -173,12 +202,13 @@
       <h2 id="resTitle">주행 완료</h2>
       <div class="res-stars" id="resStars"></div>
       <div class="res-score"><b id="resScore">0</b><span>점</span></div>
+      <div class="res-coins" id="resCoins">◎ +0 코인</div>
       <div class="sheet-stats" id="resStats"></div>
       <div class="res-best hidden" id="resBest">🏆 최고 기록 갱신!</div>
       <div class="sheet-actions">
         <button class="btn primary" id="againBtn">다시 도전</button>
         <button class="btn hidden" id="nextStageBtn">다음 스테이지</button>
-        <button class="btn ghost" id="lobbyBtn">로비로</button>
+        <button class="btn ghost" id="lobbyBtn">차고로</button>
       </div>
     </div>
   </section>
