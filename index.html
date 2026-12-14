@@ -3,15 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>모아온 미니앱</title>
-<meta name="description" content="토스 앱과 웹에서 바로 실행하는 미니앱 모음">
+<title>비공개 페이지</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0B1120">
-<meta property="og:title" content="모아온 미니앱">
-<meta property="og:description" content="토스 앱과 웹에서 바로 실행하는 미니앱 모음">
-<meta property="og:type" content="website">
 <link rel="icon" href="icons/giveaway.webp" type="image/webp">
-<link rel="apple-touch-icon" href="icons/giveaway.webp">
 <style>
+
   :root{
     --bg:#0B1120;
     --card:#141E31;
@@ -272,331 +270,142 @@
   @media (min-width:1240px){
     .grid[data-fill="5"]{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
+
+  /* ── 잠금 화면 ─────────────────────────────── */
+  .lock{
+    position:fixed;inset:0;z-index:100;
+    display:flex;align-items:center;justify-content:center;
+    padding:24px 18px;
+    background:
+      radial-gradient(120% 46% at 50% -8%, rgba(72,116,214,.30) 0%, rgba(72,116,214,0) 62%),
+      #0B1120;
+  }
+  .lock[hidden]{display:none}
+  .lockcard{
+    width:100%;max-width:330px;
+    padding:26px 20px 22px;
+    border-radius:20px;
+    border:1px solid rgba(255,255,255,.09);
+    background:linear-gradient(180deg, rgba(28,40,64,.92), rgba(17,26,43,.94));
+    box-shadow:0 24px 60px rgba(0,0,0,.45);
+    text-align:center;
+  }
+  .lockicon{font-size:26px;line-height:1;margin-bottom:12px}
+  .locktitle{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em;color:#F2F6FF}
+  .locksub{margin:7px 0 18px;font-size:12px;line-height:1.55;color:#93A2BC}
+  .lockform{display:flex;gap:8px}
+  .pin{
+    flex:1 1 auto;min-width:0;height:46px;
+    padding:0 14px;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.06);
+    color:#F2F6FF;
+    font-family:inherit;font-size:17px;font-weight:700;letter-spacing:.22em;
+    text-align:center;
+    outline:none;
+  }
+  .pin:focus{border-color:rgba(127,168,255,.65);background:rgba(127,168,255,.1)}
+  .pin::placeholder{letter-spacing:0;font-size:13px;font-weight:600;color:#7183A2}
+  .unlock{
+    flex:0 0 auto;height:46px;padding:0 18px;
+    border:0;border-radius:12px;
+    background:linear-gradient(180deg,#95B9FF,#6E96F5);
+    color:#0A1322;
+    font-family:inherit;font-size:14px;font-weight:800;
+    cursor:pointer;
+  }
+  .unlock:disabled{opacity:.55;cursor:default}
+  .err{margin:12px 0 0;font-size:12px;font-weight:700;color:#FF8E8E}
+  .err[hidden]{display:none}
+  .lockfoot{margin:16px 0 0;font-size:10.5px;line-height:1.6;color:#5C6B85}
+
+  .relock{
+    position:fixed;right:12px;bottom:12px;z-index:60;
+    height:34px;padding:0 13px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(20,30,49,.88);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    color:#C7D3E8;
+    font-family:inherit;font-size:11.5px;font-weight:700;
+    cursor:pointer;
+  }
+  .relock[hidden]{display:none}
+  .relock:active{background:rgba(40,56,84,.95)}
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <header>
-    <div class="brand"><span class="dot"></span>MOAON</div>
-    <h1><span>모아온 미니앱</span></h1>
-    <p class="tagline">토스 앱에서 열거나, 웹에서 바로 실행</p>
-  </header>
-
-  <nav class="tabs" aria-label="앱 종류">
-    <button class="tab active" type="button" data-filter="all" aria-pressed="true">전체 <span class="n">20</span></button>
-    <button class="tab" type="button" data-filter="life" aria-pressed="false">생활·혜택 <span class="n">5</span></button>
-    <button class="tab" type="button" data-filter="quiz" aria-pressed="false">퀴즈·운세 <span class="n">6</span></button>
-    <button class="tab" type="button" data-filter="play" aria-pressed="false">힐링·놀이 <span class="n">9</span></button>
-  </nav>
-
-  <div class="grid" id="grid">
-
-    <div class="app" data-cat="life">
-      <a class="main" href="https://minion.toss.im/BZk2Lyt7" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/giveaway.webp" width="38" height="38" alt="오늘뭐뿌려? 아이콘">
-        <span class="txt">
-          <span class="name">오늘뭐뿌려?</span>
-          <span class="desc">무료 경품·설문 모음</span>
-        </span>
-      </a>
-      <a class="web" href="./play/giveaway-finder/">웹</a>
-    </div>
-
-    <div class="app has-chip" data-cat="life">
-      <a class="main" href="https://minion.toss.im/HXvzkrnx" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/welfare.webp" width="38" height="38" alt="내숨은복지찾기 아이콘">
-        <span class="txt">
-          <span class="name">내숨은복지찾기</span>
-          <span class="desc">내 조건 맞춤 복지·혜택 40종</span>
-        </span>
-      </a>
-      <span class="chip">NEW</span>
-      <a class="web" href="./play/welfare-finder/">웹</a>
-    </div>
-
-    <div class="app has-chip" data-cat="life">
-      <a class="main" href="https://tossminiapp.com/d/lotto-check-kr" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/lotto-check.webp" width="38" height="38" alt="로또연금 당첨확인 아이콘">
-        <span class="txt">
-          <span class="name">로또연금 당첨확인</span>
-          <span class="desc">당첨 확인·실수령액</span>
-        </span>
-      </a>
-      <span class="chip">NEW</span>
-      <a class="web" href="./play/lotto-check/">웹</a>
-    </div>
-
-    <div class="app has-chip" data-cat="life">
-      <a class="main" href="https://tossminiapp.com/d/morning-stamp-kr" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/morning-stamp.webp" width="38" height="38" alt="아침기상 인증일력 아이콘">
-        <span class="txt">
-          <span class="name">아침기상 인증일력</span>
-          <span class="desc">기상 도장·연속 기록</span>
-        </span>
-      </a>
-      <span class="chip">NEW</span>
-      <a class="web" href="./play/morning-stamp/">웹</a>
-    </div>
-
-    <div class="app" data-cat="life">
-      <a class="main" href="https://tossminiapp.com/d/duredeal" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/duredeal.webp" width="38" height="38" alt="두레 Deal 아이콘">
-        <span class="txt">
-          <span class="name">두레 Deal</span>
-          <span class="desc">함께 살수록 할인</span>
-        </span>
-      </a>
-    </div>
-
-    <div class="app has-chip" data-cat="quiz">
-      <a class="main" href="https://minion.toss.im/V4dovDVg" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/daily-korean-v2.svg" width="38" height="38" alt="우리말 나드리 아이콘">
-        <span class="txt">
-          <span class="name">우리말 나드리</span>
-          <span class="desc">맞춤법·속담 3문제</span>
-        </span>
-      </a>
-      <span class="chip">NEW</span>
-      <a class="web" href="./play/daily-korean/">웹</a>
-    </div>
-
-    <div class="app has-chip" data-cat="quiz">
-      <a class="main" href="https://tossminiapp.com/d/daily-quiz5" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/daily-quiz.webp" width="38" height="38" alt="하루 5문제 상식 퀴즈 아이콘">
-        <span class="txt">
-          <span class="name">하루 5문제 상식 퀴즈</span>
-          <span class="desc">매일 상식 5문제</span>
-        </span>
-      </a>
-      <span class="chip">NEW</span>
-      <a class="web" href="./play/daily-quiz/">웹</a>
-    </div>
-
-    <div class="app" data-cat="quiz">
-      <a class="main" href="https://tossminiapp.com/s/Plg9fT4q" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/spot.webp" width="38" height="38" alt="틀린그림찾기 아이콘">
-        <span class="txt">
-          <span class="name">틀린그림찾기</span>
-          <span class="desc">실사 사진 12스테이지</span>
-        </span>
-      </a>
-      <a class="web" href="./play/spot-diff/">웹</a>
-    </div>
-
-    <div class="app" data-cat="quiz">
-      <a class="main" href="https://tossminiapp.com/s/DNlf5z4b" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/magiceye.webp" width="38" height="38" alt="내 눈은 몇 등급 매직아이 아이콘">
-        <span class="txt">
-          <span class="name">내 눈은 몇 등급 매직아이</span>
-          <span class="desc">입체 그림 눈 등급</span>
-        </span>
-      </a>
-      <a class="web" href="./play/magic-eye/">웹</a>
-    </div>
-
-    <div class="app" data-cat="quiz">
-      <a class="main" href="https://tossminiapp.com/s/xbk44s4y" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/fortune.webp" width="38" height="38" alt="공짜사주복권 아이콘">
-        <span class="txt">
-          <span class="name">공짜사주복권</span>
-          <span class="desc">매일 사주·금박 복권</span>
-        </span>
-      </a>
-      <a class="web" href="./play/fortune-lotto/">웹</a>
-    </div>
-
-    <div class="app has-chip" data-cat="quiz">
-      <a class="main" href="https://tossminiapp.com/d/thisweek6" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/thisweek6.webp" width="38" height="38" alt="이번주6 아이콘">
-        <span class="txt">
-          <span class="name">이번주6</span>
-          <span class="desc">로또 번호 6개 저장</span>
-        </span>
-      </a>
-      <span class="chip age">19</span>
-    </div>
-
-    <div class="app has-chip" data-cat="play">
-      <a class="main" href="https://minion.toss.im/NfNrgc0t" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/malang-gongbang.svg" width="38" height="38" alt="말랑이 공방 아이콘">
-        <span class="txt">
-          <span class="name">말랑이 공방</span>
-          <span class="desc">촉감 ASMR · 모양 7종 · 도감 12종</span>
-        </span>
-      </a>
-      <span class="chip">NEW</span>
-      <a class="web" href="./play/malang-gongbang/">웹</a>
-    </div>
-
-    <div class="app has-chip" data-cat="play">
-      <a class="main" href="https://tossminiapp.com/d/character-studio-kr" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/character-studio.webp" width="38" height="38" alt="캐릭터 꾸미기공방 아이콘">
-        <span class="txt">
-          <span class="name">캐릭터 꾸미기공방</span>
-          <span class="desc">클레이 피규어 꾸미기</span>
-        </span>
-      </a>
-      <span class="chip">NEW</span>
-      <a class="web" href="./play/character-studio/">웹</a>
-    </div>
-
-    <div class="app has-chip" data-cat="play">
-      <a class="main" href="https://tossminiapp.com/d/moktak-healing-kr" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="play/moktak-healing/assets/icon.webp" width="38" height="38" alt="묵언목탁 염주힐링 아이콘">
-        <span class="txt">
-          <span class="name">묵언목탁 염주힐링</span>
-          <span class="desc">목탁·염주 108배</span>
-        </span>
-      </a>
-      <span class="chip">NEW</span>
-      <a class="web" href="./play/moktak-healing/">웹</a>
-    </div>
-
-    <div class="app has-chip" data-cat="play">
-      <a class="main" href="https://tossminiapp.com/d/drinking-party-kr" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/party.webp" width="38" height="38" alt="술자리게임파티 아이콘">
-        <span class="txt">
-          <span class="name">술자리게임파티</span>
-          <span class="desc">룰렛·벌칙 5종</span>
-        </span>
-      </a>
-      <span class="chip age">19</span>
-      <a class="web" href="./play/drinking-games/">웹</a>
-    </div>
-
-    <div class="app" data-cat="play">
-      <a class="main" href="https://tossminiapp.com/d/back-to-born" target="_blank" rel="noopener noreferrer">
-        <img class="ico" src="icons/backtoborn.webp" width="38" height="38" alt="빽투더본 아이콘">
-        <span class="txt">
-          <span class="name">빽투더본</span>
-          <span class="desc">내가 태어난 날의 신문</span>
-        </span>
-      </a>
-    </div>
-
+<div class="lock" id="lock">
+  <div class="lockcard">
+    <div class="lockicon" aria-hidden="true">🔒</div>
+    <h1 class="locktitle">비공개 관리 페이지입니다</h1>
+    <p class="locksub">비밀번호를 입력하면 열립니다.</p>
+    <form class="lockform" id="lockform" autocomplete="off">
+      <input class="pin" id="pin" type="password" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24" placeholder="비밀번호" aria-label="비밀번호">
+      <button class="unlock" id="unlock" type="submit">열기</button>
+    </form>
+    <p class="err" id="err" hidden>비밀번호가 맞지 않습니다.</p>
+    <p class="lockfoot">정훈 님 전용 페이지입니다.</p>
   </div>
-
-  <section class="websec" id="websec">
-    <h2 class="sec-title">웹 게임</h2>
-    <div class="grid grid-web">
-
-
-    <div class="app has-chip" data-cat="play">
-      <a class="main" href="./play/car-games/">
-        <img class="ico" src="play/car-games/icon.png" width="38" height="38" alt="터보 드라이브 아이콘">
-        <span class="txt">
-          <span class="name">터보 드라이브</span>
-          <span class="desc">3D 레이싱 3종 · PC·모바일</span>
-        </span>
-      </a>
-      <span class="chip web">웹</span>
-    </div>
-
-    <div class="app has-chip" data-cat="play">
-      <a class="main" href="./play/territory-war/">
-        <img class="ico" src="play/territory-war/icon.svg" width="38" height="38" alt="영토 점령 전쟁 아이콘">
-        <span class="txt">
-          <span class="name">영토 점령 전쟁</span>
-          <span class="desc">드래그 실시간 전략</span>
-        </span>
-      </a>
-      <span class="chip web">웹</span>
-    </div>
-
-    <div class="app has-chip" data-cat="play">
-      <a class="main" href="./play/card-chess/">
-        <img class="ico" src="icons/card-chess.webp" width="38" height="38" alt="전술 카드 체스 아이콘">
-        <span class="txt">
-          <span class="name">전술 카드 체스</span>
-          <span class="desc">스킬 카드 8×8 체스</span>
-        </span>
-      </a>
-      <span class="chip web">웹</span>
-    </div>
-
-    <div class="app has-chip" data-cat="play">
-      <a class="main" href="./play/fridge/">
-        <img class="ico" src="icons/fridge.webp" width="38" height="38" alt="냉장고 한 칸 아이콘">
-        <span class="txt">
-          <span class="name">냉장고 한 칸</span>
-          <span class="desc">20칸 퍼즐</span>
-        </span>
-      </a>
-      <span class="chip web">웹</span>
-    </div>
-
-    </div>
-  </section>
-  <div class="more">
-
-    <a class="mini" href="https://seoi-business-hub.primefinder.chatgpt.site/" target="_blank" rel="noopener noreferrer">
-      <span class="glyph" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17"/><path d="M12 3c2.4 2.6 3.5 5.6 3.5 9s-1.1 6.4-3.5 9c-2.4-2.6-3.5-5.6-3.5-9S9.6 5.6 12 3z"/></svg>
-      </span>
-      <span>
-        <span class="t" style="display:block">생활 서비스 허브</span>
-        <span class="s" style="display:block">쇼핑·렌탈·보험</span>
-      </span>
-    </a>
-
-    <a class="mini" href="https://blog.naver.com/sme_growth_partners" target="_blank" rel="noopener noreferrer">
-      <span class="glyph" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.9a2.4 2.4 0 0 1 3.4 3.4L8.4 18.8 4 20l1.2-4.4L16.5 3.9z"/></svg>
-      </span>
-      <span>
-        <span class="t" style="display:block">네이버 블로그</span>
-        <span class="s" style="display:block">혜택·미니앱 소식</span>
-      </span>
-    </a>
-
-    <a class="mini" href="https://primefinder.tistory.com/" target="_blank" rel="noopener noreferrer">
-      <span class="glyph" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>
-      </span>
-      <span>
-        <span class="t" style="display:block">프라임 꿀팁</span>
-        <span class="s" style="display:block">쇼핑·생활 꿀팁</span>
-      </span>
-    </a>
-
-    <a class="mini" href="https://subsidytips.tistory.com/" target="_blank" rel="noopener noreferrer">
-      <span class="glyph" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.6 8.8 1.5 6.4 1.9-5.2 1.9 5.2 1.5-6.4"/></svg>
-      </span>
-      <span>
-        <span class="t" style="display:block">숨은 돈 찾기</span>
-        <span class="s" style="display:block">정부 지원금·혜택</span>
-      </span>
-    </a>
-
-    <a class="mini" href="https://mixmarket.tistory.com/" target="_blank" rel="noopener noreferrer">
-      <span class="glyph" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 8h12.8l-1 11.1a2 2 0 0 1-2 1.9H8.6a2 2 0 0 1-2-1.9L5.6 8z"/><path d="M9.2 8V6.2a2.8 2.8 0 0 1 5.6 0V8"/></svg>
-      </span>
-      <span>
-        <span class="t" style="display:block">믹스마켓</span>
-        <span class="s" style="display:block">오늘의 특가마켓</span>
-      </span>
-    </a>
-
-    <a class="mini" href="https://kwordlab.blogspot.com/" target="_blank" rel="noopener noreferrer">
-      <span class="glyph" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5.2 8.5 4.5 6 4.5H4v14h2c2.5 0 4.5.7 6 2 1.5-1.3 3.5-2 6-2h2v-14h-2c-2.5 0-4.5.7-6 2z"/><path d="M12 6.5v14"/></svg>
-      </span>
-      <span>
-        <span class="t" style="display:block">Daily Korean Word</span>
-        <span class="s" style="display:block">K-팝·K-드라마 한국어 퀴즈</span>
-      </span>
-    </a>
-
-  </div>
-
-  <footer>© 2026 모아온</footer>
-
 </div>
+
+<div id="mount" hidden></div>
+<button class="relock" id="relock" type="button" hidden>🔒 잠금</button>
+
 <script>
-  (function () {
+(function () {
+  'use strict';
+
+  // ── 암호문(AES-GCM)과 그 열쇠 유도 값. 본문은 이 안에만 있고 HTML 소스에는 없다.
+  var ITER = 310000;
+  var SALT = 'SZKk/BI993e32ICMQcqgyA==';
+  var IV   = 'zRB3RcD5JMTB33TO';
+  var CT   = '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';
+  var KEY_LS = 'moaon-hub-key-v1';
+
+  var mount  = document.getElementById('mount');
+  var lock   = document.getElementById('lock');
+  var relock = document.getElementById('relock');
+  var form   = document.getElementById('lockform');
+  var pinEl  = document.getElementById('pin');
+  var btn    = document.getElementById('unlock');
+  var errEl  = document.getElementById('err');
+
+  function b64d(s) {
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function b64e(u) {
+    var s = '', CH = 0x8000;
+    for (var i = 0; i < u.length; i += CH) s += String.fromCharCode.apply(null, u.subarray(i, i + CH));
+    return btoa(s);
+  }
+
+  var subtle = (window.crypto && window.crypto.subtle) || null;
+
+  function derive(pin) {
+    return subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey'])
+      .then(function (base) {
+        return subtle.deriveKey(
+          { name: 'PBKDF2', salt: b64d(SALT), iterations: ITER, hash: 'SHA-256' },
+          base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']
+        );
+      });
+  }
+
+  function decryptWith(key) {
+    return subtle.decrypt({ name: 'AES-GCM', iv: b64d(IV) }, key, b64d(CT))
+      .then(function (buf) { return new TextDecoder().decode(buf); });
+  }
+
+  function rawOf(key) {
+    return subtle.exportKey('raw', key).then(function (r) { return b64e(new Uint8Array(r)); });
+  }
+
+  function initTabs() {
     var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
     var apps = Array.prototype.slice.call(document.querySelectorAll('.app[data-cat]'));
     var grids = Array.prototype.slice.call(document.querySelectorAll('.grid'));
@@ -631,7 +440,67 @@
     });
     window.addEventListener('resize', function () { apply(current); });
     apply('all');
-  })();
+  }
+
+  function show(html) {
+    mount.innerHTML = html;
+    mount.hidden = false;
+    lock.hidden = true;
+    relock.hidden = false;
+    document.title = '모아온 미니앱';
+    try { initTabs(); } catch (e) {}
+  }
+
+  function wrong(msg) {
+    if (msg) errEl.textContent = msg;
+    errEl.hidden = false;
+    pinEl.value = '';
+    pinEl.focus();
+  }
+
+  function unlockWith(pin, remember) {
+    btn.disabled = true;
+    errEl.hidden = true;
+    return derive(pin).then(function (key) {
+      return decryptWith(key).then(function (html) {
+        show(html);
+        if (remember && rawOf) return rawOf(key).then(function (raw) {
+          try { localStorage.setItem(KEY_LS, raw); } catch (e) {}
+        });
+      });
+    }).catch(function () {
+      try { localStorage.removeItem(KEY_LS); } catch (e) {}
+      wrong('비밀번호가 맞지 않습니다.');
+    }).then(function () { btn.disabled = false; });
+  }
+
+  function importRaw(raw) {
+    return subtle.importKey('raw', b64d(raw), 'AES-GCM', true, ['decrypt']);
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pin = pinEl.value.trim();
+    if (!pin) { wrong('비밀번호를 입력해 주세요.'); return; }
+    unlockWith(pin, true);
+  });
+
+  relock.addEventListener('click', function () {
+    try { localStorage.removeItem(KEY_LS); } catch (e) {}
+    location.reload();
+  });
+
+  // 이 기기에서 이미 열어 본 적이 있으면 비밀번호 없이 바로 연다.
+  var saved = null;
+  try { saved = localStorage.getItem(KEY_LS); } catch (e) {}
+  if (saved && subtle) {
+    importRaw(saved).then(decryptWith).then(show).catch(function () {
+      try { localStorage.removeItem(KEY_LS); } catch (e) {}
+    }).then(function () { if (lock.hidden === false) pinEl.focus(); });
+  } else {
+    pinEl.focus();
+  }
+})();
 </script>
 </body>
 </html>
