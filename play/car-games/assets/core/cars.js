@@ -167,11 +167,11 @@ export function buildWheel(mats, o = {}) {
 
 function fenderArch(paintMat, darkMat, x, y, z, radius = 0.44, side = 1) {
   const g = new THREE.Group();
-  const well = new THREE.Mesh(new THREE.CircleGeometry(radius * 0.62, 20, 0, Math.PI), darkMat);
+  const well = new THREE.Mesh(new THREE.CircleGeometry(radius * 0.5, 20, 0, Math.PI), darkMat);
   well.rotation.y = (side * Math.PI) / 2;
   well.position.set(x + side * 0.004, y, z);
   g.add(well);
-  const lip = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.03, 6, 24, Math.PI), paintMat);
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.022, 6, 26, Math.PI), paintMat);
   lip.rotation.set(0, Math.PI / 2, 0);
   lip.position.set(x + side * 0.02, y, z);
   lip.castShadow = true;
@@ -260,18 +260,19 @@ export function buildSportCar(mats, color = 0xd21f2c) {
   const paint = mats.paint(color);
   const carbon = mats.carbon;
 
+  // wedge profile: long low nose, wide rear haunches, narrow waist at the doors
   const secs = [
-    { z: -2.26, w: 0.56, y0: 0.42, y1: 0.62, p: 0.9 },
-    { z: -2.12, w: 0.8, y0: 0.3, y1: 0.72, p: 0.72 },
-    { z: -1.88, w: 0.9, y0: 0.22, y1: 0.8, p: 0.62 },
-    { z: -1.5, w: 0.92, y0: 0.19, y1: 0.83, p: 0.58 },
-    { z: -0.95, w: 0.87, y0: 0.18, y1: 0.81, p: 0.58 },
-    { z: -0.3, w: 0.85, y0: 0.18, y1: 0.77, p: 0.58 },
-    { z: 0.5, w: 0.86, y0: 0.18, y1: 0.75, p: 0.58 },
-    { z: 1.2, w: 0.91, y0: 0.19, y1: 0.72, p: 0.58 },
-    { z: 1.76, w: 0.88, y0: 0.22, y1: 0.64, p: 0.62 },
-    { z: 2.06, w: 0.79, y0: 0.24, y1: 0.56, p: 0.72 },
-    { z: 2.24, w: 0.6, y0: 0.28, y1: 0.46, p: 0.9 },
+    { z: -2.26, w: 0.62, y0: 0.3, y1: 0.66, p: 0.72 },
+    { z: -2.12, w: 0.86, y0: 0.22, y1: 0.74, p: 0.6 },
+    { z: -1.88, w: 0.95, y0: 0.18, y1: 0.79, p: 0.55 },
+    { z: -1.5, w: 0.97, y0: 0.17, y1: 0.8, p: 0.52 },
+    { z: -0.95, w: 0.9, y0: 0.17, y1: 0.78, p: 0.52 },
+    { z: -0.3, w: 0.84, y0: 0.17, y1: 0.74, p: 0.52 },
+    { z: 0.5, w: 0.85, y0: 0.17, y1: 0.7, p: 0.52 },
+    { z: 1.2, w: 0.9, y0: 0.18, y1: 0.63, p: 0.52 },
+    { z: 1.76, w: 0.88, y0: 0.19, y1: 0.56, p: 0.56 },
+    { z: 2.06, w: 0.78, y0: 0.2, y1: 0.48, p: 0.66 },
+    { z: 2.24, w: 0.58, y0: 0.22, y1: 0.4, p: 0.82 },
   ];
   const hull = new THREE.Mesh(loftSections(secs, 36), paint);
   hull.castShadow = true;
@@ -279,13 +280,13 @@ export function buildSportCar(mats, color = 0xd21f2c) {
   g.add(hull);
 
   const cabSecs = [
-    { z: -1.44, w: 0.4, y0: 0.72, y1: 0.77, p: 0.9 },
-    { z: -1.16, w: 0.58, y0: 0.72, y1: 0.87, p: 0.62 },
-    { z: -0.72, w: 0.65, y0: 0.72, y1: 0.96, p: 0.5 },
-    { z: -0.12, w: 0.66, y0: 0.72, y1: 1.0, p: 0.48 },
-    { z: 0.38, w: 0.65, y0: 0.72, y1: 0.94, p: 0.5 },
-    { z: 0.7, w: 0.61, y0: 0.72, y1: 0.83, p: 0.62 },
-    { z: 0.86, w: 0.45, y0: 0.72, y1: 0.76, p: 0.9 },
+    { z: -1.5, w: 0.42, y0: 0.6, y1: 0.66, p: 0.85 },
+    { z: -1.2, w: 0.62, y0: 0.6, y1: 0.84, p: 0.56 },
+    { z: -0.72, w: 0.7, y0: 0.6, y1: 0.93, p: 0.46 },
+    { z: -0.12, w: 0.71, y0: 0.6, y1: 0.97, p: 0.44 },
+    { z: 0.4, w: 0.7, y0: 0.6, y1: 0.9, p: 0.46 },
+    { z: 0.78, w: 0.64, y0: 0.6, y1: 0.78, p: 0.58 },
+    { z: 0.96, w: 0.48, y0: 0.6, y1: 0.68, p: 0.85 },
   ];
   // the greenhouse itself is glass, with a painted roof skin and pillars on top
   const cabin = new THREE.Mesh(loftSections(cabSecs, 26), mats.glass);
@@ -396,7 +397,7 @@ export function buildSportCar(mats, color = 0xd21f2c) {
     [0.89, -1.42, false],
     [-0.89, -1.42, false],
   ].forEach(([x, z, front]) => {
-    const w = buildWheel(mats, { r: 0.41, w: front ? 0.3 : 0.38, rimR: 0.285, spokes: 5 });
+    const w = buildWheel(mats, { r: 0.41, w: front ? 0.28 : 0.36, rimR: 0.315, spokes: 5, monster: false });
     w.pivot.position.set(x, 0.41, z);
     w.front = front;
     g.add(w.pivot);
