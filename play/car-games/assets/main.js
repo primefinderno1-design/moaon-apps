@@ -572,7 +572,26 @@ class App {
     }
     this.fxIntensity = this.mode ? this.mode.fxIntensity || 0 : 0;
     this.speedLines.update(dt, this.fxIntensity);
+    this.watchPerf(dt);
     requestAnimationFrame(this.loop);
+  }
+
+  /** drop resolution (and then shadows) once if the device can't keep up */
+  watchPerf(dt) {
+    if (this.perfDone) return;
+    this.perfT = (this.perfT || 0) + dt;
+    this.perfN = (this.perfN || 0) + 1;
+    if (this.perfT < 3.5) return;
+    const fps = this.perfN / this.perfT;
+    this.perfDone = true;
+    if (fps < 26) {
+      this.renderer.shadowMap.enabled = false;
+      this.renderer.setPixelRatio(1);
+      this.sceneObj?.scene?.traverse?.((o) => { if (o.material) o.material.needsUpdate = true; });
+    } else if (fps < 46) {
+      this.renderer.setPixelRatio(Math.max(1, Math.min(window.devicePixelRatio || 1, 2) * 0.8));
+    }
+    this.resize();
   }
 }
 
