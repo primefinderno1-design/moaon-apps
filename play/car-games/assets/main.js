@@ -25,6 +25,7 @@ const isTouchDevice =
   /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
   (navigator.maxTouchPoints || 0) > 1 ||
   window.matchMedia?.('(pointer: coarse)').matches;
+const isMobile = isTouchDevice;
 if (isTouchDevice) document.body.classList.add('touch-device');
 window.addEventListener(
   'pointerdown',
