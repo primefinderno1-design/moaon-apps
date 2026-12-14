@@ -2,8 +2,17 @@
 
 앱 설치 없이 토스에서 바로 여는 미니앱을 한곳에 모은 허브 페이지입니다.
 
-- 공개 주소: https://primefinderno1-design.github.io/moaon-apps/
+- 주소: https://primefinderno1-design.github.io/moaon-apps/ (**비밀번호 잠금 · 정훈 님 전용**, 2026-12-14부터)
 - 파일: `index.html` 한 장 + `icons/` (앱별 webp 아이콘). 외부 폰트·스크립트·트래커 없음.
+
+## 잠금 구조 (2026-12-14)
+
+허브는 **정훈 님만 보는 페이지**입니다. 외부에 주소를 알리지 않으며, 주소를 알아도 비밀번호 없이는 열리지 않습니다.
+
+- 앱 목록·링크는 `index.html` 안에 **AES-GCM 암호문(base64)** 으로만 들어 있습니다. 페이지 소스를 열어도 앱 이름·주소는 나오지 않습니다.
+- 비밀번호는 PBKDF2-SHA256 310,000회로 열쇠를 유도합니다. 맞히면 내용이 복호화되어 그려지고, 같은 기기에서는 localStorage(`moaon-hub-key-v1`)에 열쇠가 저장돼 다음부터는 바로 열립니다. 우측 하단 `🔒 잠금` 버튼을 누르면 저장이 지워집니다.
+- 틀리면 "비공개 관리 페이지입니다"만 뜨고 앱 카드는 하나도 그려지지 않습니다.
+- **`index.html` 을 직접 고치지 마세요.** 평문을 넣는 순간 잠금이 풀립니다. 평문 원본은 저장소 밖 `work/moaon-hub-src/source.html` 에 있고, `HUB_PIN=<비밀번호> python3 work/moaon-hub-src/build.py --deploy` 로 다시 굽습니다.
 
 ## 배포 구조
 
