@@ -358,11 +358,11 @@ body.cockpit-view .speedo::before{background:radial-gradient(circle at 50% 34%,r
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* =================================================== RESPONSIVE */
-body.touch-device .hint{display:none}
-body.touch-device .hint.mob{display:flex}
-body.touch-device .touch{display:block}
-body:not(.touch-device) .touch{display:none}
-body:not(.touch-device) .stage-hint{display:block}
+.touch-device .hint{display:none}
+.touch-device .hint.mob{display:flex}
+.touch-device .touch{display:block}
+html:not(.touch-device) body:not(.touch-device) .touch{display:none}
+html:not(.touch-device) body:not(.touch-device) .stage-hint{display:block}
 
 /* touch-device class controls .touch visibility across all widths (including tablets >= 901px) */
 

@@ -11,7 +11,13 @@
 <meta property="og:image" content="assets/art/hero.jpg">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=20261214_2100">
+<script>
+  if ('ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) {
+    document.documentElement.classList.add('touch-device');
+    window.addEventListener('DOMContentLoaded', () => document.body.classList.add('touch-device'));
+  }
+</script>
 </head>
 <body>
 <div id="app">
@@ -233,6 +239,6 @@
   </div>
 </div>
 
-<script type="module" src="assets/main.js"></script>
+<script type="module" src="assets/main.js?v=20261214_2100"></script>
 </body>
 </html>

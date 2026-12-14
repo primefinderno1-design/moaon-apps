@@ -22,15 +22,22 @@ const MODES = {
 };
 
 const isTouchDevice =
+  'ontouchstart' in window ||
+  (navigator.maxTouchPoints || 0) > 0 ||
   /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
-  (navigator.maxTouchPoints || 0) > 1 ||
   window.matchMedia?.('(pointer: coarse)').matches;
 const isMobile = isTouchDevice;
-if (isTouchDevice) document.body.classList.add('touch-device');
+if (isTouchDevice) {
+  document.documentElement.classList.add('touch-device');
+  document.body.classList.add('touch-device');
+}
 window.addEventListener(
   'pointerdown',
   (e) => {
-    if (e.pointerType === 'touch') document.body.classList.add('touch-device');
+    if (e.pointerType === 'touch') {
+      document.documentElement.classList.add('touch-device');
+      document.body.classList.add('touch-device');
+    }
   },
   { passive: true },
 );
