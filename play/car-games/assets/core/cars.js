@@ -71,6 +71,7 @@ export function carMaterials(envMap) {
     housing: new THREE.MeshStandardMaterial({ color: 0x0a0c10, metalness: 0.75, roughness: 0.26, envMap, envMapIntensity: 1.2 }),
     white: new THREE.MeshPhysicalMaterial({ color: 0xe8ecf2, metalness: 0.2, roughness: 0.3, clearcoat: 1, envMap, envMapIntensity: 1 }),
     cabin: new THREE.MeshStandardMaterial({ color: 0x1c1f25, metalness: 0.25, roughness: 0.78, envMap, envMapIntensity: 0.5 }),
+    bedliner: new THREE.MeshStandardMaterial({ color: 0x33373d, metalness: 0.2, roughness: 0.85, envMap, envMapIntensity: 0.45 }),
   };
 }
 
@@ -811,23 +812,24 @@ export function buildMonsterTruck(mats, color = 0x1f63d6) {
   const paint = mats.paint(color, { metalness: 0.55, roughness: 0.26 });
   const chrome = mats.chrome;
 
-  // ---- pickup body (cab + hood) as one smooth shell
+  // ---- pickup body: hood, cab and bed deck as one smooth shell
   const cab = buildShell(
     {
-      stations: 84,
+      stations: 96,
       domeFront: 0.02,
+      domeRear: 0.02,
       profile: {
-        z: [-0.42, -0.2, 0.1, 0.42, 0.72, 0.95, 1.3, 1.75, 2.05, 2.2],
-        w: [0.92, 0.95, 0.96, 0.96, 0.95, 0.94, 0.92, 0.88, 0.8, 0.68],
-        yTop: [1.96, 2.02, 2.3, 2.36, 2.3, 2.06, 1.98, 1.94, 1.9, 1.8],
-        wTop: [0.78, 0.8, 0.78, 0.76, 0.76, 0.8, 0.82, 0.82, 0.76, 0.62],
-        yBelt: [1.7, 1.74, 1.86, 1.9, 1.86, 1.78, 1.72, 1.68, 1.62, 1.52],
-        yFloor: [1.3, 1.28, 1.26, 1.26, 1.28, 1.3, 1.34, 1.4, 1.46, 1.52],
-        yRocker: [1.34, 1.32, 1.3, 1.3, 1.32, 1.34, 1.38, 1.44, 1.5, 1.56],
-        crown: [0.0, 0.006, 0.012, 0.016, 0.012, 0.006, 0.004, 0.0, 0.0, 0.0],
+        z: [-2.3, -2.16, -1.95, -1.6, -1.2, -0.78, -0.55, -0.28, 0.04, 0.36, 0.66, 0.9, 1.28, 1.72, 2.04, 2.18, 2.28],
+        w: [0.8, 0.9, 0.93, 0.94, 0.94, 0.93, 0.93, 0.94, 0.95, 0.95, 0.94, 0.93, 0.91, 0.87, 0.8, 0.7, 0.6],
+        yTop: [1.8, 1.83, 1.85, 1.86, 1.88, 1.9, 1.98, 2.18, 2.34, 2.38, 2.3, 2.08, 2.0, 1.96, 1.92, 1.86, 1.78],
+        wTop: [0.66, 0.76, 0.8, 0.82, 0.82, 0.82, 0.8, 0.78, 0.77, 0.77, 0.79, 0.82, 0.84, 0.84, 0.8, 0.72, 0.6],
+        yBelt: [1.58, 1.6, 1.61, 1.62, 1.63, 1.65, 1.7, 1.8, 1.88, 1.9, 1.86, 1.8, 1.74, 1.7, 1.65, 1.58, 1.5],
+        yFloor: [1.3, 1.29, 1.28, 1.27, 1.26, 1.26, 1.26, 1.26, 1.26, 1.27, 1.28, 1.3, 1.33, 1.38, 1.44, 1.5, 1.56],
+        yRocker: [1.34, 1.33, 1.32, 1.31, 1.3, 1.3, 1.3, 1.3, 1.3, 1.31, 1.32, 1.34, 1.37, 1.42, 1.48, 1.54, 1.6],
+        crown: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.006, 0.012, 0.016, 0.016, 0.012, 0.006, 0.004, 0.0, 0.0, 0.0, 0.0],
       },
       arches: [],
-      glass: { side: [0.06, 0.72], front: [0.76, 1.02], rear: [] },
+      glass: { side: [0.1, 0.72], front: [0.76, 1.0], rear: [-0.62, -0.3] },
       trim: true,
     },
     paint,
@@ -835,23 +837,16 @@ export function buildMonsterTruck(mats, color = 0x1f63d6) {
   );
   g.add(cab.group);
 
-  // ---- bed: floor, side walls, tailgate
-  // outer bed skins in paint, inner liner dark
+  // ---- bed walls + tailgate on the painted deck
   g.add(plate([
-    boxPart(1.8, 0.44, 0.09, 0, 1.76, -2.19),
-    boxPart(0.09, 0.44, 1.86, 0.9, 1.76, -1.28),
-    boxPart(0.09, 0.44, 1.86, -0.9, 1.76, -1.28),
+    boxPart(0.1, 0.3, 1.72, 0.87, 1.96, -1.42),
+    boxPart(0.1, 0.3, 1.72, -0.87, 1.96, -1.42),
+    boxPart(1.84, 0.3, 0.1, 0, 1.96, -2.26),
   ], paint));
   g.add(plate([
-    boxPart(1.68, 0.06, 1.72, 0, 1.56, -1.28),
-    boxPart(0.03, 0.36, 1.72, 0.84, 1.76, -1.28),
-    boxPart(0.03, 0.36, 1.72, -0.84, 1.76, -1.28),
-    boxPart(1.68, 0.36, 0.03, 0, 1.76, -2.13),
-  ], mats.cabin));
-  g.add(plate([
-    boxPart(0.05, 0.05, 1.8, 0.92, 1.99, -1.28),
-    boxPart(0.05, 0.05, 1.8, -0.92, 1.99, -1.28),
-  ], mats.plastic));
+    boxPart(0.04, 0.16, 1.6, 0.79, 1.94, -1.42),
+    boxPart(0.04, 0.16, 1.6, -0.79, 1.94, -1.42),
+  ], mats.bedliner));
 
   // ---- chassis rails + links (tucked under the body)
   g.add(plate([
@@ -902,7 +897,7 @@ export function buildMonsterTruck(mats, color = 0x1f63d6) {
   g.add(new THREE.Mesh(mergeSimple(cage), mats.steel));
 
   // ---- face: grille, lights, bumper
-  g.add(plate([boxPart(1.3, 0.34, 0.05, 0, 1.72, 2.2)], mats.housing));
+  g.add(plate([boxPart(1.18, 0.26, 0.05, 0, 1.7, 2.19)], mats.housing));
   g.add(plate([boxPart(1.34, 0.1, 0.09, 0, 1.5, 2.18), boxPart(1.1, 0.12, 0.09, 0, 1.9, 2.18)], mats.plastic));
   [1, -1].forEach((s) => {
     const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.03), mats.headlight);
@@ -947,11 +942,10 @@ export function buildMonsterTruck(mats, color = 0x1f63d6) {
     kit.front = front;
     g.add(holder);
     wheels.push(kit);
-    // arch flare over each corner
-    const flare = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.045, 7, 20, Math.PI * 0.78), mats.plastic);
-    flare.rotation.set(0, Math.PI / 2, 0);
-    flare.position.set(x * 0.86, 1.34, z);
-    g.add(flare);
+    // rub strip along the rocker above each corner
+    const rub = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 1.5), mats.plastic);
+    rub.position.set(x * 0.72, 1.42, z);
+    g.add(rub);
   });
 
   return {
