@@ -518,9 +518,16 @@ export function buildPoliceCar(mats, color = 0xf4f6fa) {
   const polMat = new THREE.MeshStandardMaterial({ map: polTex, transparent: true, roughness: 0.35, metalness: 0.1, depthWrite: false });
   [1, -1].forEach((side) => {
     g.add(new THREE.Mesh(shell.patch(-1.35, 0.55, 9, 20, side, 0.004), black));
-    const sign = new THREE.Mesh(shell.patch(-0.55, 0.0, 12, 16, side, 0.008), polMat);
-    sign.rotation.set(0, 0, 0);
+    const a = shell.surfacePoint(-0.3, 13, side);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.2), polMat);
+    sign.position.set(a.pos.x + side * 0.012, 0.6, -0.3);
+    sign.rotation.y = side * Math.PI * 0.5;
+    if (side > 0) sign.scale.x = -1;
     g.add(sign);
+    const stripe = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.1), mats.white);
+    stripe.position.set(a.pos.x + side * 0.012, 0.46, -0.3);
+    stripe.rotation.y = side * Math.PI * 0.5;
+    g.add(stripe);
     g.add(new THREE.Mesh(shell.patch(1.86, 2.3, 15, 20, side, 0.006), mats.headlight));
     const p = shell.surfacePoint(2.12, 18, side);
     addGlow(g, 0xfff2d4, 0.8, p.pos.x * 1.03, p.pos.y, p.pos.z + 0.02, 0.28);
